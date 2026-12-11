@@ -32,6 +32,7 @@ Gọi `POST /api` với `Content-Type: application/json`, cùng nguồn với we
 | `getLessons` | `grade` | `{grade,topics,lessons:[{id,number,title,topic,read}]}` |
 | `getLesson` | `grade, lessonId` | `{lesson,theory,materials}` |
 | `markLessonRead` | `grade, lessonId` | `{ok:true}` |
+| `getClassLearningProgress` | `classId` | `{students:[{id,name,read,completed,lessons,average}]}`, giáo viên phụ trách lớp |
 | `listMaterials` | `classId?` | `{materials}` đã lọc theo lớp |
 | `materialSave` | `id?, classId, lessonId, title, body, url?, version?` | `{material}`, chỉ GV phụ trách |
 | `materialDelete` | `id, version?` | `{ok:true}`, chủ học liệu trong phạm vi lớp |

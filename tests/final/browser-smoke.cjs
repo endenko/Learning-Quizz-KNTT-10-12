@@ -66,6 +66,11 @@ function executable() {
     await student.getByRole('button',{name:'Câu sau'}).click();await student.getByText(/^Câu 2 \//).waitFor();
     await student.getByRole('button',{name:'Nộp bài luyện'}).click();await student.getByRole('heading',{name:'Đã nộp bài luyện'}).waitFor();
     await student.getByRole('button',{name:'Xem lịch sử'}).click();await student.getByRole('heading',{name:'Lịch sử luyện tập'}).waitFor();
+    await route(teacher,'Lớp phụ trách');
+    await teacher.getByLabel('Lớp phụ trách').selectOption('c12');
+    await teacher.getByRole('heading',{name:'Tiến độ học của lớp'}).waitFor();
+    const progress=await teacher.getByRole('row').filter({hasText:'hs01'}).getByRole('cell').allTextContents();
+    assert.deepEqual(progress.slice(2,5),['1','1','1']);
     assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await student.getByRole('button',{name:'Kiểm tra chính thức'}).click();
     await student.getByText(/Kết quả do giáo viên công bố/).waitFor();
