@@ -18,7 +18,7 @@
       ]
     },
     {
-      "title": "Thiết bị thông minh và vai trò của tin học",
+      "title": "Vai trò của thiết bị thông minh và tin học đối với xã hội",
       "facts": [
         [
           "Cảm biến",
@@ -35,7 +35,7 @@
       ]
     },
     {
-      "title": "Kiểu dữ liệu và dữ liệu văn bản",
+      "title": "Một số kiểu dữ liệu và dữ liệu văn bản",
       "facts": [
         [
           "Unicode",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "title": "Số nguyên và hệ nhị phân",
+      "title": "Hệ nhị phân và dữ liệu số nguyên",
       "facts": [
         [
           "Bit",
@@ -86,7 +86,7 @@
       ]
     },
     {
-      "title": "Biểu diễn âm thanh và hình ảnh",
+      "title": "Dữ liệu âm thanh và hình ảnh",
       "facts": [
         [
           "Điểm ảnh",
@@ -103,7 +103,7 @@
       ]
     },
     {
-      "title": "Thực hành với thiết bị số",
+      "title": "Thực hành sử dụng thiết bị số thông dụng",
       "facts": [
         [
           "Bluetooth",
@@ -120,7 +120,7 @@
       ]
     },
     {
-      "title": "Mạng máy tính trong đời sống",
+      "title": "Mạng máy tính trong cuộc sống hiện đại",
       "facts": [
         [
           "LAN",
@@ -137,7 +137,7 @@
       ]
     },
     {
-      "title": "An toàn khi dùng mạng",
+      "title": "An toàn trên không gian mạng",
       "facts": [
         [
           "Lừa đảo qua mạng",
@@ -154,7 +154,7 @@
       ]
     },
     {
-      "title": "Khai thác tài nguyên trực tuyến",
+      "title": "Thực hành khai thác tài nguyên trên Internet",
       "facts": [
         [
           "Từ khóa",
@@ -171,7 +171,7 @@
       ]
     },
     {
-      "title": "Ứng xử số và bản quyền",
+      "title": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền",
       "facts": [
         [
           "Quyền tác giả",
@@ -205,7 +205,7 @@
       ]
     },
     {
-      "title": "Bổ sung đối tượng đồ họa",
+      "title": "Bổ sung các đối tượng đồ họa",
       "facts": [
         [
           "Màu tô",
@@ -222,7 +222,7 @@
       ]
     },
     {
-      "title": "Đường và văn bản trong đồ họa",
+      "title": "Làm việc với đối tượng đường và văn bản",
       "facts": [
         [
           "Nút đường",
@@ -239,7 +239,7 @@
       ]
     },
     {
-      "title": "Hoàn thiện một thiết kế",
+      "title": "Hoàn thiện hình ảnh đồ họa",
       "facts": [
         [
           "Căn lề",
@@ -256,7 +256,7 @@
       ]
     },
     {
-      "title": "Ngôn ngữ bậc cao và Python",
+      "title": "Ngôn ngữ lập trình bậc cao và Python",
       "facts": [
         [
           "Ngôn ngữ bậc cao",
@@ -273,7 +273,7 @@
       ]
     },
     {
-      "title": "Biến và phép gán",
+      "title": "Biến và lệnh gán",
       "facts": [
         [
           "Biến",
@@ -290,7 +290,7 @@
       ]
     },
     {
-      "title": "Lệnh nhập và xuất",
+      "title": "Các lệnh vào ra đơn giản",
       "facts": [
         [
           "input()",
@@ -307,7 +307,7 @@
       ]
     },
     {
-      "title": "Rẽ nhánh với if",
+      "title": "Câu lệnh rẽ nhánh if",
       "facts": [
         [
           "Điều kiện",
@@ -324,7 +324,7 @@
       ]
     },
     {
-      "title": "Vòng lặp for",
+      "title": "Câu lệnh lặp for",
       "facts": [
         [
           "range(a, b)",
@@ -341,7 +341,7 @@
       ]
     },
     {
-      "title": "Vòng lặp while",
+      "title": "Câu lệnh lặp while",
       "facts": [
         [
           "Kiểm tra đầu vòng",
@@ -358,7 +358,7 @@
       ]
     },
     {
-      "title": "Kiểu danh sách",
+      "title": "Kiểu dữ liệu danh sách",
       "facts": [
         [
           "Chỉ số",
@@ -375,7 +375,7 @@
       ]
     },
     {
-      "title": "Thao tác trên danh sách",
+      "title": "Một số lệnh làm việc với dữ liệu danh sách",
       "facts": [
         [
           "append()",
@@ -409,7 +409,7 @@
       ]
     },
     {
-      "title": "Thao tác với xâu",
+      "title": "Một số lệnh làm việc với xâu kí tự",
       "facts": [
         [
           "split()",
@@ -443,7 +443,7 @@
       ]
     },
     {
-      "title": "Tham số và đối số",
+      "title": "Tham số của hàm",
       "facts": [
         [
           "Tham số",
@@ -477,7 +477,7 @@
       ]
     },
     {
-      "title": "Lỗi chương trình thường gặp",
+      "title": "Nhận biết lỗi chương trình",
       "facts": [
         [
           "Lỗi cú pháp",
@@ -494,7 +494,7 @@
       ]
     },
     {
-      "title": "Kiểm thử và gỡ lỗi",
+      "title": "Kiểm thử và gỡ lỗi chương trình",
       "facts": [
         [
           "Ca kiểm thử",
@@ -511,7 +511,7 @@
       ]
     },
     {
-      "title": "Thực hành viết chương trình",
+      "title": "Thực hành viết chương trình đơn giản",
       "facts": [
         [
           "Đầu vào",
@@ -615,7 +615,7 @@
       ]
     },
     {
-      "title": "Phần mềm nguồn mở và ứng dụng web",
+      "title": "Phần mềm nguồn mở và phần mềm chạy trên Internet",
       "facts": [
         [
           "Mã nguồn mở",
@@ -649,7 +649,7 @@
       ]
     },
     {
-      "title": "Kết nối máy tính với thiết bị số",
+      "title": "Kết nối máy tính với các thiết bị số",
       "facts": [
         [
           "USB",
@@ -666,7 +666,7 @@
       ]
     },
     {
-      "title": "Lưu trữ và chia sẻ tệp trực tuyến",
+      "title": "Lưu trữ và chia sẻ tệp tin trên Internet",
       "facts": [
         [
           "Đồng bộ hóa",
@@ -683,7 +683,7 @@
       ]
     },
     {
-      "title": "Tìm kiếm thông tin nâng cao",
+      "title": "Thực hành tìm kiếm thông tin trên Internet",
       "facts": [
         [
           "Ngoặc kép",
@@ -700,7 +700,7 @@
       ]
     },
     {
-      "title": "Thư điện tử và mạng xã hội",
+      "title": "Thực hành nâng cao sử dụng thư điện tử và mạng xã hội",
       "facts": [
         [
           "BCC",
@@ -717,7 +717,7 @@
       ]
     },
     {
-      "title": "Giao tiếp an toàn trực tuyến",
+      "title": "Giao tiếp an toàn trên Internet",
       "facts": [
         [
           "Xác minh độc lập",
@@ -734,7 +734,7 @@
       ]
     },
     {
-      "title": "Dữ liệu phục vụ quản lí",
+      "title": "Lưu trữ dữ liệu và khai thác thông tin phục vụ quản lí",
       "facts": [
         [
           "Cập nhật dữ liệu",
@@ -768,7 +768,7 @@
       ]
     },
     {
-      "title": "Hệ quản trị và hệ cơ sở dữ liệu",
+      "title": "Hệ quản trị cơ sở dữ liệu và hệ cơ sở dữ liệu",
       "facts": [
         [
           "Hệ quản trị CSDL",
@@ -802,7 +802,7 @@
       ]
     },
     {
-      "title": "Truy vấn bằng SQL",
+      "title": "SQL – Ngôn ngữ truy vấn có cấu trúc",
       "facts": [
         [
           "SELECT",
@@ -819,7 +819,7 @@
       ]
     },
     {
-      "title": "An toàn cơ sở dữ liệu",
+      "title": "Bảo mật và an toàn hệ cơ sở dữ liệu",
       "facts": [
         [
           "Đặc quyền tối thiểu",
@@ -870,7 +870,7 @@
       ]
     },
     {
-      "title": "Xác định cấu trúc bảng và trường khóa",
+      "title": "Thực hành xác định cấu trúc bảng và các trường khóa",
       "facts": [
         [
           "Kiểu cột",
@@ -887,7 +887,7 @@
       ]
     },
     {
-      "title": "Tạo cơ sở dữ liệu và bảng",
+      "title": "Thực hành tạo lập cơ sở dữ liệu và các bảng",
       "facts": [
         [
           "CREATE DATABASE",
@@ -904,7 +904,7 @@
       ]
     },
     {
-      "title": "Tạo bảng có khóa ngoài",
+      "title": "Thực hành tạo lập các bảng có khóa ngoài",
       "facts": [
         [
           "Khóa ngoài",
@@ -921,7 +921,7 @@
       ]
     },
     {
-      "title": "Cập nhật và truy vấn một bảng",
+      "title": "Thực hành cập nhật và truy xuất dữ liệu các bảng",
       "facts": [
         [
           "INSERT",
@@ -938,7 +938,7 @@
       ]
     },
     {
-      "title": "Cập nhật dữ liệu có tham chiếu",
+      "title": "Thực hành cập nhật bảng dữ liệu có tham chiếu",
       "facts": [
         [
           "Thêm bản ghi con",
@@ -955,7 +955,7 @@
       ]
     },
     {
-      "title": "Truy xuất dữ liệu qua liên kết bảng",
+      "title": "Thực hành truy xuất dữ liệu qua liên kết các bảng",
       "facts": [
         [
           "INNER JOIN",
@@ -1006,7 +1006,7 @@
       ]
     },
     {
-      "title": "Tinh chỉnh màu sắc và vùng chọn",
+      "title": "Công cụ tinh chỉnh màu sắc và công cụ chọn",
       "facts": [
         [
           "Vùng chọn",
@@ -1023,7 +1023,7 @@
       ]
     },
     {
-      "title": "Công cụ vẽ và chỉnh sửa ảnh",
+      "title": "Công cụ vẽ và một số ứng dụng",
       "facts": [
         [
           "Cọ vẽ",

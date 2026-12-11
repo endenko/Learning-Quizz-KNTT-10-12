@@ -4,9 +4,9 @@ const {app,fixtures}=require('./support.cjs');
 const {getPracticePool}=require('../../lib/learning/catalog');
 const G=require('../../lib/grade-course');
 
-test('93 bài theo đúng khối, có câu luyện cho mỗi bài và ghi nhận bài đã đọc',async t => {
+test('117 bài theo đúng khối, có câu luyện cho mỗi bài và ghi nhận bài đã đọc',async t => {
   const {call,login}=await app(t);
-  for (const [id,g,count] of [['hs10',10,34],['hs11',11,31],['hs01',12,28]]) {
+  for (const [id,g,count] of [['hs10',10,34],['hs11',11,46],['hs01',12,37]]) {
     const u=await login(id), {lessons}=await call(u,'getLessons',{grade:g});
     assert.equal(lessons.length,count);
     assert.ok(lessons.every(l=>getPracticePool(g,l.id).length>0));
@@ -41,6 +41,8 @@ test('Luyện tập cá nhân giữ thứ tự khi mở lại, phân biệt fals
   const again=await call(s,'startPractice',{grade:12,lessonId:1,requestId:'learn-once-123'});
   assert.equal(again.attemptId,start.attemptId);
   assert.deepEqual(again.questions,start.questions);
+  assert.equal(start.questions.filter(q=>q.type==='mcq').length,10);
+  assert.equal(start.questions.filter(q=>q.type==='tf').length,2);
   assert.doesNotMatch(JSON.stringify(start.questions),/"(?:answer|explanation|correct)":/);
   await call(other,'getPracticeAttempt',{attemptId:start.attemptId},404);
   const raw=await db('get','attempts',start.attemptId);
@@ -64,7 +66,7 @@ test('Luyện tập cá nhân giữ thứ tự khi mở lại, phân biệt fals
   const results=await call(s,'getPracticeResults',{grade:12});
   assert.equal(results.attempts.length,3);assert.equal(results.summary.lessons,1);assert.equal(results.summary.average,10/3);
   assert.equal(results.topicResults.length,1);assert.ok(results.reviewSuggestions.length);
-  assert.equal(results.assessment.competencies.NLa.percent,null);
+  assert.ok(Number.isFinite(results.assessment.competencies.NLa.percent));
 });
 test('Lịch sử cá nhân cũ đọc được, tách lượt thi/phòng/đề riêng và chống lẫn dữ liệu giữa các khối',async t => {
   const seed=fixtures();

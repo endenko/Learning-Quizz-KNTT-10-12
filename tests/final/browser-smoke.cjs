@@ -55,6 +55,12 @@ function executable() {
     await teacher.getByRole('cell',{name:'Học liệu kiểm tra giao diện'}).waitFor();
     const student=await session('hs01',{width:390,height:844});
     await route(student,'Học tập');await student.locator('.lesson-row').first().click();
+    await student.getByText(/Sách giáo khoa/).waitFor();
+    const video=student.locator('video.lesson-video');
+    await student.waitForFunction(()=>document.querySelector('video.lesson-video')?.readyState>=1);
+    assert.ok(await video.evaluate(v=>v.duration>20));
+    const videoRange=await student.request.get(base+'/learning/videos/1.mp4',{headers:{Range:'bytes=0-99'}});
+    assert.equal(videoRange.status(),206);assert.equal((await videoRange.body()).length,100);
     await student.getByText('Học liệu kiểm tra giao diện').click();
     await student.getByText('Xem lại mục tiêu của bài.').waitFor();
     await student.getByRole('button',{name:'Đánh dấu đã học'}).click();
@@ -79,6 +85,11 @@ function executable() {
     await student.getByRole('button',{name:'Kết quả kiểm tra'}).click();
     await student.getByText(/Kết quả do giáo viên công bố/).waitFor();
     await route(teacher,'Ngân hàng đề');
+    await teacher.getByLabel('Đề giữa kỳ và cuối kỳ').selectOption('12-cs-2-final');
+    await teacher.getByRole('button',{name:'Mở đề mẫu'}).click();
+    await teacher.locator('.assessment-editor .assessment-item').last().waitFor();
+    assert.equal(await teacher.locator('.assessment-editor .assessment-item').count(),45);
+    await teacher.getByRole('button',{name:'Đóng trình sửa'}).click();
     const template=await teacher.request.get(base+'/assessment/templates/exam-template.docx');
     assert.equal(template.status(),200);
     await teacher.getByLabel('Đề Word (.docx)').setInputFiles(path.join(__dirname,'../../public/assessment/templates/exam-template.docx'));

@@ -8,7 +8,7 @@
     : {id,type,scenario:'',statements:[...'abcd'].map(label=>({label,text:'',answer:null,level:'NB',competency:null})),score:1,topic:null,lesson:null};
   async function mountTeacherExams(ctx) {
     const {ui,root,user,api,navigate,params}=ctx,{el,button,field,input,card,table}=ui;
-    const {exams}=await api('listExams');
+    const [{exams},{templates}]=await Promise.all([api('listExams'),api('listTermTemplates')]);
     const tab=params.tab??'mine',titles={mine:'Đề của tôi',shared:'Được chia sẻ',draft:'Bản nháp'};
     const current=exams.filter(exam=>tab==='shared'?exam.ownerId!==user.id:
       exam.ownerId===user.id && (tab!=='draft' || exam.status==='draft'));
@@ -71,7 +71,7 @@
       const append=type=>{questions.push(make(type,crypto.randomUUID()));draw();};
       const form=ui.form('Lưu đề',async data=>{
         const saved=await api('saveExam',{...data,grade:Number(data.grade),kind:'official',
-          examId:exam.id,version:exam.version,questions});
+          examId:exam.id,version:exam.version,templateId:exam.templateId,questions});
         ui.toast(saved.exam.status==='published'?'Đã lưu phiên bản đề mới.':'Đã lưu bản nháp.');
         area.replaceChildren();await navigate('exams',{tab:saved.exam.status==='published'?'mine':'draft'});
       },el('div',{class:'assessment-fields'},field('Tên đề',title),field('Khối',grade)),
@@ -106,9 +106,15 @@
             await api('archiveExam',{examId:exam.id,version:exam.version});navigate('exams',{tab});
           }))];
     });
+    const termPicker=ui.select('term-template',templates.map(t=>[t.id,t.title+' · Bài '+t.from+'–'+t.to]));
+    const useTemplate=ui.form('Mở đề mẫu',async()=>{
+      const {template:chosen}=await api('getTermTemplate',{templateId:termPicker.value});
+      editor({title:chosen.title,grade:chosen.grade,questions:chosen.questions,templateId:chosen.id});
+    },field('Đề giữa kỳ và cuối kỳ',termPicker));
     root.classList.add('assessment-page');
     root.replaceChildren(card('Nhập đề',el('div',{class:'row push'},el('a',{href:template,download:'exam-template.docx',class:'btn'},'Tải mẫu Word'),
-      button('Soạn đề mới',()=>editor())),upload),area,
+      button('Soạn đề mới',()=>editor())),upload),
+      card('Đề mẫu Kết nối tri thức',el('p',{class:'hint'},'40 câu trắc nghiệm, 5 câu đúng/sai. Ma trận 50% NB, 30% TH, 20% VD.'),useTemplate),area,
       card('Kho đề',el('div',{class:'tabs'},Object.entries(titles).map(([key,label])=>{
         const b=button(label,()=>navigate('exams',{tab:key}));b.setAttribute('aria-pressed',String(key===tab));return b;
       })),table(['Tên đề','Khối','Trạng thái','Phiên bản','Thao tác'],rows,'Chưa có đề trong mục này.')));

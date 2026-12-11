@@ -7,3 +7,5 @@
 .learning-page .option:has(input:checked){background:var(--tint);border-color:var(--brand)}.learning-page .option input{accent-color:var(--brand);width:17px;height:17px;flex:none}
 .learning-page .tf-part{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.learning-page .finish-score{font-size:34px;font-weight:700;color:var(--brand-2)}
 .learning-page .review-item{border-bottom:1px solid var(--line);padding-bottom:8px}.learning-page canvas{width:min(380px,100%);height:auto}
+.lesson-video { display:block; width:min(100%, 720px); aspect-ratio:16 / 9; border-radius:10px; background:#142840; }
+.learning-page a[hidden] { display:none; }

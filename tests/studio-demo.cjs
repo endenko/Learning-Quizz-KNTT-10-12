@@ -1,12 +1,13 @@
 'use strict';
 const path = require('node:path');
 const {spawn} = require('node:child_process');
-const {localDatabase,fixtures,port,password} = require('./demo-fixtures.cjs');
+const {localDatabase,port,password} = require('./demo-fixtures.cjs');
+const {demoScenario} = require('./kntt-demo.cjs');
 process.env.LOCAL_DEV = '1';
 const {createServer} = require('../server');
 const selectedPort = Number(process.env.STUDIO_PORT || port);
 const file = process.env.LQ_DEMO_STATE || path.join(__dirname,'../.local-demo/state-'+selectedPort+'.json');
-const server = createServer(localDatabase(fixtures(),file));
+const server = createServer(localDatabase(demoScenario(),file));
 
 server.once('error',error => {
   if (error.code === 'EADDRINUSE') {

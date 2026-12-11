@@ -1,6 +1,11 @@
 # Learning Quizz · Học tập và kiểm tra Tin học THPT
 
-Website học tập và kiểm tra Tin học lớp 10–12 cho ba vai trò Admin, giáo viên và học sinh. Danh mục bám theo 34 bài Tin học 10, 31 bài Tin học 11 và 28 bài Tin học 12 của bộ Kết nối tri thức với cuộc sống. Lớp 11 và 12 theo định hướng Tin học ứng dụng. Bản bàn giao xây từ nhánh nguồn `release/ict12-local-sync` trong ZIP và hướng dẫn phân công v2.0. Người 1 phụ trách nền tảng chung, quản trị và học tập. Phần Người 2 tích hợp quy trình kiểm tra chính thức trong cùng ứng dụng.
+Website học tập và kiểm tra Tin học lớp 10–12 cho quản trị viên, giáo viên và học sinh. Danh mục Kết nối tri thức với cuộc sống có 117 bài riêng biệt trong năm cuốn sách. Lớp 10 có 34 bài. Lớp 11 có 31 bài cho mỗi định hướng. Lớp 12 có 28 bài Tin học ứng dụng và 30 bài Khoa học máy tính. Hai định hướng dùng chung 16 bài đầu ở lớp 11 và 21 bài đầu ở lớp 12.
+
+- Trong **Học tập**, chọn định hướng để xem đúng mục lục. Mỗi bài có trích dẫn trang SGK, nội dung giải thích, video ôn bài dạng slide không lời và lối vào bài luyện. Nếu có tệp PDF tương ứng, dùng nút chọn tệp để mở tại trang bài. Các bản scan SGK được cung cấp riêng.
+- Mỗi lượt luyện có 10 câu trắc nghiệm và 2 câu đúng/sai. **Kết quả thường xuyên** tổng hợp mọi lượt đã nộp trong khối để vẽ radar và gợi ý ôn. Lịch sử mở từng lượt để xem đúng, sai, bỏ trống và lời giải.
+- **Kết quả kiểm tra** hiển thị điểm và radar của mỗi đề đã công bố. Trong **Báo cáo kiểm tra**, giáo viên lọc danh sách đã nộp và chưa nộp rồi mở bài của từng học sinh khi cần.
+- **Ngân hàng đề → Đề mẫu Kết nối tri thức** có giữa kỳ và cuối kỳ của hai học kỳ cho từng cuốn. Mỗi đề có 40 câu trắc nghiệm (20 NB, 12 TH, 8 VD) và 5 nhóm đúng/sai (10 mệnh đề NB, 6 TH, 4 VD). Phạm vi gợi ý lấy nửa đầu học kỳ cho GK và toàn bộ học kỳ cho CK. Giáo viên có thể sửa nội dung trước khi phát hành.
 
 ## Chạy bản demo trên Windows
 
@@ -17,7 +22,7 @@ Demo khởi động trực tiếp bằng Node. Dữ liệu mẫu và các thay �
 | Giáo viên | `gv-demo` | `ICT12-Local-2026` | Học liệu → chọn lớp 12A1 → Đăng học liệu |
 | Học sinh | `hs01` | `ICT12-Local-2026` | Học tập → Bài 1 → xem học liệu vừa đăng |
 
-Các tài khoản `hs10` và `hs11` cho phép thử nội dung khối 10 và 11. Giáo viên `gv-hai` phụ trách 11A1. Các tài khoản này dùng cùng mật khẩu demo.
+Lần đầu chạy demo có 25 học sinh `hs01`–`hs25`, 9 giáo viên (`gv-demo`, `gv-hai`, `gv03`–`gv09`) và hai quản trị viên (`qtv-demo`, `qtv02`). Các tài khoản dùng cùng mật khẩu demo ở bảng trên. `hs10` và `hs11` cho phép thử khối 10 và 11. `hs25` thuộc 12A1 và chưa có bài nộp. Các tài khoản còn lại có lịch sử luyện khác nhau và bài GK/CK mẫu theo lớp. Toàn bộ dữ liệu minh họa được tạo trên máy khi khởi chạy demo.
 
 ## Thử trọn phần Người 1
 

@@ -79,7 +79,7 @@ for (const backend of backends) test(backend+' · Nhập/chia sẻ, hai HS làm,
     assert.equal(Buffer.from(base64,'base64').subarray(0,2).toString(),'PK');
     const {material}=await call(teacher,'materialSave',{classId,lessonId,title:'Học liệu kiểm thử',body:'Luyện tập sau kiểm tra.'});
     assert.ok((await call(newDevice,'getLesson',{grade,lessonId})).materials.some(m=>m.id===material.id));
-    const catalog=await call(newDevice,'getLessons',{grade});
+    const catalog=await call(newDevice,'getLessons',{grade,track:grade===10?'core':'ict'});
     assert.equal(catalog.lessons.length,count);
     await call(newDevice,'getLessons',{grade:otherGrade},403);
     for (let first=0;first<catalog.lessons.length;first+=6) {

@@ -6,7 +6,7 @@ const api = require('./api');
 const {WORD_LIMIT} = require('./lib/core/http');
 const headers = require('./vercel.json').headers[0].headers;
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
-  '.css':'text/css; charset=utf-8','.woff':'font/woff','.webp':'image/webp',
+  '.css':'text/css; charset=utf-8','.woff':'font/woff','.webp':'image/webp','.mp4':'video/mp4',
   '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
 const root = path.join(__dirname,'public');
 
@@ -14,7 +14,8 @@ function assetPath(url) {
   if (['/','/index.html','/admin','/teacher','/student','/admin/','/teacher/','/student/'].includes(url)) return 'index.html';
   if (['/lq-mark.webp','/ict12-study-hero.webp','/assessment/templates/exam-template.docx'].includes(url) ||
       /^\/fonts\/BeVietnamPro-(Regular|SemiBold|Bold)\.woff$/.test(url) ||
-      /^\/(common|management|learning|assessment)\/[a-z0-9-]+\.(css|js)$/.test(url)) return url.slice(1);
+      /^\/(common|management|learning|assessment)\/[a-z0-9-]+\.(css|js)$/.test(url) ||
+      /^\/learning\/videos\/\d{1,4}\.mp4$/.test(url)) return url.slice(1);
 }
 function createServer(adapter,options) {
   const handler = adapter ? api.createApi(adapter,options) : api;
@@ -31,6 +32,21 @@ function createServer(adapter,options) {
       const file = assetPath(url);
       if (!file) {res.writeHead(404);return res.end();}
       const bytes = await fs.promises.readFile(path.join(root,file));
+      if (file.endsWith('.mp4')) {
+        const media={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'no-cache'};
+        if (req.headers.range) {
+          const span=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+          const start=span?.[1] ? Number(span[1]) : Math.max(0,bytes.length-Number(span?.[2]));
+          const end=span?.[1] && span[2] ? Math.min(Number(span[2]),bytes.length-1) : bytes.length-1;
+          if (!span || start>end || !Number.isSafeInteger(start)) {
+            res.writeHead(416,{...media,'Content-Range':'bytes */'+bytes.length});return res.end();
+          }
+          res.writeHead(206,{...media,'Content-Range':`bytes ${start}-${end}/${bytes.length}`,'Content-Length':end-start+1});
+          return res.end(req.method==='HEAD'?undefined:bytes.subarray(start,end+1));
+        }
+        res.writeHead(200,{...media,'Content-Length':bytes.length});
+        return res.end(req.method==='HEAD'?undefined:bytes);
+      }
       res.writeHead(200,{'Content-Type':types[path.extname(file)],'Content-Length':bytes.length,'Cache-Control':'no-cache'});
       res.end(req.method === 'HEAD' ? undefined : bytes);
     } catch (err) {res.writeHead(err.code === 'ENOENT' ? 404 : 500);res.end();}

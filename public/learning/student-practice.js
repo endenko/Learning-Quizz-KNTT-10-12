@@ -16,23 +16,39 @@
     root.classList.add('learning-page');
     if (!params.attemptId) {
       const [catalog,results]=await Promise.all([api('getLessons',{grade}),api('getPracticeResults',{grade})]);
+      const initialTrack=catalog.lessons.find(l=>String(l.id)===String(params.lessonId))?.track;
+      const track=ui.select('edition',catalog.tracks.map(t=>[t.id,t.title]),params.track||
+        (initialTrack==='cs'?'cs':grade===10?'core':'ict'));
+      const editions=new Map();
       const mode=ui.select('mode',[['lesson','Theo bài học'],['topic','Theo chủ đề']],params.topic?'topic':'lesson');
       const target=ui.select('target',[]);
-      function fill() {
+      async function fill() {
+        const wanted=track.value;
+        if (!editions.has(wanted)) editions.set(wanted,api('getLessons',{grade,track:wanted}).catch(error=>{
+          editions.delete(wanted);throw error;
+        }));
+        const edition=await editions.get(wanted);
+        if (wanted!==track.value) return;
         const topic=mode.value==='topic';
-        const rows=topic?Object.entries(catalog.topics).map(([k,v]) => [k,k+' · '+v]):catalog.lessons.map(l => [l.id,'Bài '+l.number+' · '+l.title]);
+        const rows=topic?Object.entries(edition.topics).map(([k,v]) => [k,k+' · '+v]):edition.lessons.map(l => [l.id,'Bài '+l.number+' · '+l.title]);
         target.replaceChildren(...rows.map(([id,text]) => el('option',{value:id},text)));
         const initial=topic?params.topic:params.lessonId;if (initial && rows.some(r => String(r[0])===String(initial))) target.value=initial;
       }
-      mode.onchange=fill;fill();
+      await fill();
       let requestId=crypto.randomUUID();target.onchange=() => {requestId=crypto.randomUUID();};
-      mode.addEventListener('change',() => {requestId=crypto.randomUUID();});
+      async function change() {
+        requestId=crypto.randomUUID();target.disabled=true;
+        try {await fill();} catch (error) {ui.toast(error.message,'bad');}
+        finally {target.disabled=false;}
+      }
+      mode.onchange=change;track.onchange=change;
       const form=ui.form('Bắt đầu luyện tập',async () => {
+        if (target.disabled || !target.value) return;
         const scope=mode.value==='topic'?{topic:target.value}:{lessonId:Number(target.value)};
-        const data=await api('startPractice',{grade,...scope,requestId});navigate('practice',{attemptId:data.attemptId});
-      },ui.field('Phạm vi luyện',mode),ui.field('Bài học hoặc chủ đề',target));
+        const data=await api('startPractice',{grade,track:track.value,...scope,requestId});navigate('practice',{attemptId:data.attemptId});
+      },catalog.tracks.length>1?ui.field('Định hướng',track):null,ui.field('Phạm vi luyện',mode),ui.field('Bài học hoặc chủ đề',target));
       const active=results.attempts.filter(a => a.status==='active');
-      root.replaceChildren(card('Chọn bài luyện',form));
+      root.replaceChildren(card('Chọn bài luyện',el('p',{class:'muted'},'10 câu trắc nghiệm và 2 câu đúng/sai, mỗi câu có 4 mệnh đề.'),form));
       if (active.length) root.append(card('Đang làm',ui.table(['Bài luyện','Mở'],active.map(a => [a.title,button('Tiếp tục',() => navigate('practice',{attemptId:a.id}))]))));
       return;
     }
