@@ -33,6 +33,7 @@ Gọi `POST /api` với `Content-Type: application/json`, cùng nguồn với we
 | `getLesson` | `grade, lessonId` | `{lesson,theory,materials}` |
 | `markLessonRead` | `grade, lessonId` | `{ok:true}` |
 | `getClassLearningProgress` | `classId` | `{students:[{id,name,read,completed,lessons,average}]}`, giáo viên phụ trách lớp |
+| `getStudentLearningAssessment` | `classId, userId` | `{summary,assessment,reviewSuggestions}` của học sinh trong lớp được phân công |
 | `listMaterials` | `classId?` | `{materials}` đã lọc theo lớp |
 | `materialSave` | `id?, classId, lessonId, title, body, url?, version?` | `{material}`, chỉ GV phụ trách |
 | `materialDelete` | `id, version?` | `{ok:true}`, chủ học liệu trong phạm vi lớp |
@@ -42,7 +43,7 @@ Gọi `POST /api` với `Content-Type: application/json`, cùng nguồn với we
 | `submitPractice` | `attemptId, revision?` | `{result,review}`, gửi lại trả cùng kết quả |
 | `getPracticeResults` | `grade, lessonId?` | `{attempts,summary,assessment,topicResults,reviewSuggestions}` |
 
-ID bài giữ theo `grade-course.js`. Ví dụ Bài 1 của khối 10, 11 và 12 lần lượt có ID `1001`, `1101` và `1`. API xác nhận khối từ lớp của học sinh. Câu nhiều lựa chọn gửi giá trị phương án gốc từ `questions[].options[].value`. Đúng/sai gửi một hoặc nhiều nhãn, ví dụ `{"a":false,"b":null}`. Mỗi lần lưu thành công trả phiên bản cho lần kế tiếp. Mở lại lượt luyện khi server trả `409`.
+ID bài giữ theo `grade-course.js`. Ví dụ Bài 1 của khối 10, 11 và 12 lần lượt có ID `1001`, `1101` và `1`. API xác nhận khối từ lớp của học sinh. Câu nhiều lựa chọn gửi giá trị phương án gốc từ `questions[].options[].value`. Đúng/sai gửi một hoặc nhiều nhãn, ví dụ `{"a":false,"b":null}`. Mỗi lần lưu thành công trả phiên bản cho lần kế tiếp. Thống kê thường xuyên gồm mọi lượt đã nộp, kể cả lượt luyện lại và theo chủ đề. Lọc theo bài chỉ giới hạn danh sách lịch sử. Mở lại lượt luyện khi server trả `409`.
 
 ## Phần Người 2 kết nối
 

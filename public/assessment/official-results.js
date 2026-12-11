@@ -6,11 +6,11 @@
     const from=params.from?Date.parse(params.from+'T00:00:00+07:00'):undefined;
     const to=params.to?Date.parse(params.to+'T00:00:00+07:00')+86400000:undefined;
     if (Number.isNaN(from) || Number.isNaN(to)) throw Error('Ngày lọc kết quả không hợp lệ.');
-    const {results,assessment}=await api('getMyOfficialResults',{roomId:params.roomId,from,to});
+    const {results}=await api('getMyOfficialResults',{roomId:params.roomId,from,to});
     const selected=results.find(r=>r.id===params.attemptId);
     root.classList.add('assessment-page');
     if (selected) {
-      root.replaceChildren(button('Về kết quả kiểm tra',()=>navigate('results',{tab:'official'})),
+      root.replaceChildren(button('Về kết quả kiểm tra',()=>navigate('results',{tab:'official',from:params.from,to:params.to})),
         el('section',{class:'workspace-intro'},
           el('div',{class:'stack'},el('h2',{},selected.title),el('p',{},selected.className+' · '+ui.date(selected.finishedAt))),
           el('strong',{class:'assessment-score'},ui.score(selected.score)+' / 10')),
@@ -31,10 +31,9 @@
     const listing=results.length?el('ul',{class:'workspace-list'},results.map(row=>el('li',{class:'workspace-list-item assessment-result-row'},
       el('div',{},el('h3',{},row.title),el('p',{class:'hint'},row.className+' · '+ui.date(row.finishedAt))),
       el('div',{class:'assessment-result-actions'},el('strong',{class:'assessment-score'},ui.score(row.score)+'/10'),
-        button('Xem bài',()=>navigate('results',{tab:'official',roomId:row.roomId,attemptId:row.id})))))):
+        button('Xem bài',()=>navigate('results',{tab:'official',roomId:row.roomId,attemptId:row.id,from:params.from,to:params.to})))))):
       ui.empty('Kết quả do giáo viên công bố sẽ hiển thị tại đây.');
     root.replaceChildren(card('Kết quả đã công bố',filters,listing));
-    if (results.length) root.append(card(params.roomId?'Năng lực theo phòng thi':'Tổng hợp năng lực kiểm tra',chartGroup(assessment)));
     if (params.roomId) root.prepend(button('Xem mọi kết quả',()=>navigate('results',{tab:'official'})));
   };
 })();

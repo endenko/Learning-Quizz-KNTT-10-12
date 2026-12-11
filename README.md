@@ -25,7 +25,7 @@ Các tài khoản `hs10` và `hs11` cho phép thử nội dung khối 10 và 11.
 2. Vào **Tài khoản → Học sinh**, chọn lớp 12B1. Dán danh sách dưới đây, bấm **Xem trước danh sách** rồi **Nhập 1 học sinh**. Ghi lại mật khẩu tạm hiện trong hộp thoại.
 3. Đăng nhập `gv-demo`, vào **Lớp phụ trách** để xem sĩ số. Trong **Học liệu**, chọn 12B1, đăng một học liệu cho Bài 1.
 4. Đăng nhập học sinh vừa tạo, vào **Học tập → Bài 1**. Mở học liệu, đánh dấu đã học, chọn **Luyện tập bài này**. Chọn đáp án, chờ báo **Đã lưu**, thử tải lại trang rồi nộp bài.
-5. Mở **Kết quả → Luyện tập** để xem điểm, lời giải và lịch sử. Làm lại cùng một bài để kiểm tra điểm tổng hợp từ lượt mới nhất.
+5. Mở **Kết quả → Kết quả thường xuyên** để xem điểm, lời giải và lịch sử. Làm lại cùng một bài để kiểm tra điểm tổng hợp từ cả hai lượt.
 
 ```csv
 Họ tên,Tài khoản
@@ -37,7 +37,7 @@ Nguyễn Minh An,minhan12b1
 1. Đăng nhập `gv-demo`. Vào **Ngân hàng đề**, tải mẫu Word hoặc chọn tệp mẫu ở thư mục `public/assessment/templates`. Nhập tệp, chọn khối 10, 11 hoặc 12 theo nội dung đề, xem lỗi, chỉnh các câu rồi lưu và **Phát hành**.
 2. Vào **Phòng kiểm tra**, chọn đề và lớp cùng khối, ví dụ 12A1, đặt giờ Việt Nam, tạo phòng và ghi mã. Mở phòng chờ từ giờ đã đặt. Đăng nhập `hs01` và `hs02` trên hai hồ sơ trình duyệt, vào **Kiểm tra**, nhập mã và gửi yêu cầu.
 3. Tại **Theo dõi phòng**, duyệt học sinh và mở đề. Học sinh chọn đáp án, chờ xác nhận đã lưu, tải lại để tiếp tục. Giáo viên có thể bù giờ hoặc cho đổi máy có lý do.
-4. Giáo viên kết thúc phòng và mở **Báo cáo kiểm tra** để xem ma trận, tải XLSX, công bố điểm và chọn quyền xem đáp án. Học sinh vào **Kết quả → Kiểm tra chính thức** để xem điểm và năng lực.
+4. Giáo viên kết thúc phòng và mở **Báo cáo kiểm tra** để xem ma trận, tải XLSX, công bố điểm và chọn quyền xem đáp án. Học sinh vào **Kết quả → Kết quả kiểm tra** để xem điểm và năng lực.
 
 [Hướng dẫn triển khai](docs/IMPLEMENTATION_GUIDE.md) mô tả chỗ ghép mã nguồn. [Hợp đồng API](docs/API_CONTRACT.md) ghi dữ liệu truyền giữa các màn hình.
 

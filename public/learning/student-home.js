@@ -15,7 +15,7 @@
         el('div',{class:'row'},button('Xem bài học',()=>navigate('lessons',{lessonId:next.id}),'primary'),
           button('Chọn bài luyện',()=>navigate('practice'))))]:[]),
       el('div',{class:'cards overview-metrics'},ui.metric('Bài đã học',read.length+' / '+catalog.lessons.length),
-        ui.metric('Lượt luyện đã nộp',results.summary.completed),ui.metric('Điểm luyện theo bài',ui.score(results.summary.average))),
+        ui.metric('Lượt luyện đã nộp',results.summary.completed),ui.metric('Điểm trung bình mỗi lượt',ui.score(results.summary.average))),
       el('div',{class:'overview-columns'},
         card('Luyện tập gần đây',table(['Bài luyện','Trạng thái','Điểm','Mở'],recent.map(a=>[a.title,a.status==='submitted'?'Đã nộp':'Đang làm',ui.score(a.score),
           button(a.status==='submitted'?'Xem lại':'Tiếp tục',()=>navigate('practice',{attemptId:a.id}))]),'Bạn chưa có lượt luyện tập.')),

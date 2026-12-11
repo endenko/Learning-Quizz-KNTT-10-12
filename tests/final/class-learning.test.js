@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {app}=require('./support.cjs');
 
-test('Giáo viên thấy tiến độ lớp mình, gồm điểm gần nhất và học sinh chưa luyện',async t=>{
+test('Giáo viên thấy tiến độ lớp mình, gồm điểm toàn bộ lượt nộp và học sinh chưa luyện',async t=>{
   const {call,login,db}=await app(t);
   const [teacher,outsider,student]=await Promise.all(['gv-demo','gv-hai','hs01'].map(id=>login(id)));
   await call(student,'markLessonRead',{grade:12,lessonId:1});
@@ -20,6 +20,11 @@ test('Giáo viên thấy tiến độ lớp mình, gồm điểm gần nhất v�
   const {summary}=await call(student,'getPracticeResults',{grade:12});
   assert.deepEqual(first,{id:'hs01',name:'Lê An',read:1,completed:2,lessons:1,average:summary.average});
   assert.deepEqual(empty,{id:'hs02',name:'Ngô Bình',read:0,completed:0,lessons:0,average:null});
+  const own=await call(teacher,'getStudentLearningAssessment',{classId:'c12',userId:'hs01'});
+  assert.deepEqual(own.assessment,(await call(student,'getPracticeResults',{grade:12})).assessment);
+  assert.equal(own.units,undefined);
+  await call(teacher,'getStudentLearningAssessment',{classId:'c12',userId:'hs10'},403);
+  await call(outsider,'getStudentLearningAssessment',{classId:'c12',userId:'hs01'},403);
   await call(outsider,'getClassLearningProgress',{classId:'c12'},403);
   await call(student,'getClassLearningProgress',{classId:'c12'},403);
 });

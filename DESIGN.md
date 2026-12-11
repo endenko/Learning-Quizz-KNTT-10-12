@@ -25,7 +25,7 @@ Trình duyệt gọi `POST /api` với tên action và dữ liệu. Bộ điều
 
 Một lượt lấy tối đa tám câu nhiều lựa chọn và hai nhóm đúng/sai từ ngân hàng luyện của bài hoặc chủ đề. Số câu thực tế phụ thuộc dữ liệu gốc. Mỗi câu nhiều lựa chọn đúng nhận số điểm của câu. Nhóm đúng/sai có 0, 1, 2, 3 hoặc 4 ý đúng lần lượt nhận 0%, 10%, 25%, 50% hoặc 100% điểm nhóm. Kết quả luyện quy về thang 10. Hệ thống phân biệt giá trị `false` với câu bỏ trống.
 
-Lịch sử hiển thị mọi lượt cá nhân. Điểm trung bình và thống kê năng lực lấy lượt đã nộp gần nhất của mỗi bài. Lượt theo chủ đề có bảng riêng. Mỗi câu nhiều lựa chọn hoặc mỗi ý đúng/sai là một đơn vị thống kê. Giao diện hiển thị tỷ lệ đúng, tổng đơn vị và ghi chú khi ít dữ liệu. Khi đủ cả năm năng lực có biểu đồ radar. Nhãn năng lực trống trong ngân hàng cũ được giữ nguyên.
+Lịch sử hiển thị mọi lượt cá nhân. Điểm trung bình, radar thường xuyên và gợi ý ôn tập lấy tất cả lượt luyện đã nộp, gồm cả luyện lại và theo chủ đề. Bộ lọc theo bài chỉ ảnh hưởng lịch sử. Mỗi câu nhiều lựa chọn hoặc mỗi ý đúng/sai là một đơn vị thống kê. Giao diện hiển thị tỷ lệ đúng, tổng đơn vị và ghi chú khi ít dữ liệu. Khi đủ cả năm năng lực có biểu đồ radar. Nhãn năng lực trống trong ngân hàng cũ được giữ nguyên.
 
 ## Phạm vi tích hợp
 

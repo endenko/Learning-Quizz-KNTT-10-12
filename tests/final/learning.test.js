@@ -62,7 +62,7 @@ test('Luyện tập cá nhân giữ thứ tự khi mở lại, phân biệt fals
   assert.equal(blank.result.score,0);assert.ok(blank.review.every(u=>u.selected===null&&!u.correct));
   const topic=await call(s,'startPractice',{grade:12,topic:'A'});await call(s,'submitPractice',{attemptId:topic.attemptId});
   const results=await call(s,'getPracticeResults',{grade:12});
-  assert.equal(results.attempts.length,3);assert.equal(results.summary.lessons,1);assert.equal(results.summary.average,0);
+  assert.equal(results.attempts.length,3);assert.equal(results.summary.lessons,1);assert.equal(results.summary.average,10/3);
   assert.equal(results.topicResults.length,1);assert.ok(results.reviewSuggestions.length);
   assert.equal(results.assessment.competencies.NLa.percent,null);
 });
@@ -83,19 +83,24 @@ test('Lịch sử cá nhân cũ đọc được, tách lượt thi/phòng/đề 
   assert.equal((await call(s,'getPracticeResults',{grade:10})).attempts.length,2);
   await call(s,'startPractice',{grade:10,lessonId:1},404);
 });
-test('Năng lực lấy lượt gần nhất theo bài; tách chủ đề, nhãn trống và năm trục',async t=>{
+test('Năng lực và gợi ý dùng toàn bộ lượt luyện đã nộp, kể cả luyện lại và luyện theo chủ đề',async t=>{
   const seed=fixtures();
   const units=Array.from({length:20},(_,i)=>({questionId:'u'+i,lesson:1,topic:'A',level:'NB',competency:'NLc',correct:i<14,selected:i<14?0:null}));
   const history=(id,at,items,extra={})=>({id,schemaVersion:2,mode:'practice',userId:'hs01',className:'12A1',grade:12,
     lessonId:1,title:'Bài 1',topic:null,status:'submitted',startedAt:at-100,finishedAt:at,result:{raw:1,max:2,score:5,units:items},_version:1,...extra});
-  seed.attempts=[history('one',200,[]),history('new',500,[...units,{questionId:'none',level:'TH',lesson:1,competency:null,correct:false}]),
-    history('topic',600,units,{lessonId:null,topic:'A'}),history('test',700,units,{mode:'official',roomId:'room'})];
+  seed.attempts=[history('one',200,units.slice(0,2)),history('new',500,[...units,{questionId:'none',level:'TH',lesson:1,competency:null,correct:false}]),
+    history('topic',600,units,{lessonId:null,topic:'A'}),history('test',700,units,{mode:'official',roomId:'room'}),
+    history('active',800,units,{status:'active',result:null})];
   const {call,login}=await app(t,seed),s=await login('hs01');
   const {assessment,attempts,topicResults,reviewSuggestions}=await call(s,'getPracticeResults',{grade:12});
-  assert.equal(attempts.length,3);assert.equal(topicResults.length,1);
-  assert.equal(assessment.competencies.NLc.total,20);assert.equal(assessment.matrix.NLc.NB.percent,70);
+  assert.equal(attempts.length,4);assert.equal(topicResults.length,1);
+  assert.equal(assessment.competencies.NLc.total,42);assert.equal(assessment.matrix.NLc.NB.correct,30);
   assert.equal(assessment.competencies.NLa.percent,null);assert.equal(assessment.levels.TH.percent,0);
-  assert.equal(reviewSuggestions[0].wrong,7);
+  assert.equal(reviewSuggestions[0].wrong,13);
+  const filtered=await call(s,'getPracticeResults',{grade:12,lessonId:1});
+  assert.ok(filtered.attempts.every(a=>a.lessonId===1));
+  assert.deepEqual(filtered.assessment,assessment);
+  assert.deepEqual(filtered.reviewSuggestions,reviewSuggestions);
 });
 test('Thang điểm đúng/sai và câu bỏ trống dùng cùng quy tắc với đề gốc',async t=>{
   const {call,login,db}=await app(t),s=await login('hs01');
