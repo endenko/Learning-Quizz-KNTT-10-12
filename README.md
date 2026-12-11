@@ -11,7 +11,7 @@ Website học tập và kiểm tra Tin học lớp 10–12 cho quản trị viê
 
 1. Nếu máy đã có Node.js, bạn có thể mở ngay demo. Demo đã được thử với Node 22, 24 và 26. Nhóm dùng Node 24.x khi phát triển và chạy bộ kiểm thử.
 2. Giải nén toàn bộ ZIP vào một thư mục. Mở thư mục có `package.json` trong VS Code.
-3. Chạy `npm ci` nếu muốn chạy toàn bộ kiểm thử, sau đó nhấp đúp `mo-local.cmd` hoặc mở Terminal tại thư mục này và chạy `npm run demo`. Nếu PowerShell chặn npm.ps1, dùng `npm.cmd run demo`.
+3. Nhấp đúp `mo-local.cmd`. Lần đầu nút mở demo sẽ tải các thư viện cần chạy qua Internet. Nếu dùng Terminal, chạy `npm ci` rồi `npm run demo`. Nếu PowerShell chặn npm.ps1, dùng `npm.cmd ci` và `npm.cmd run demo`.
 4. Khi nhấp đúp, demo mở trình duyệt sau khi máy chủ khởi động. Bạn cũng có thể tự mở <http://127.0.0.1:38422>. Giữ cửa sổ Terminal mở trong lúc sử dụng. Nhấn Ctrl+C để dừng.
 
 Demo khởi động trực tiếp bằng Node. Dữ liệu mẫu và các thay đổi trong demo lưu ở `.local-demo/state-38422.json` trên máy. Khi khởi động lại cùng thư mục và cổng, tài khoản và bài làm đã tạo vẫn còn. Muốn thử lại từ đầu có thể giải nén ZIP sang thư mục mới. Để mở một demo riêng trên cổng khác, chạy `mo-local.cmd 38423`.

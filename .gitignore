@@ -39,6 +39,7 @@ deployment-uploads/
 upgrades/
 dev-3010.js
 VERCEL*
+!vercel.json
 *.base64
 *request*.json
 deployment-*.json

@@ -19,8 +19,19 @@ if not defined LQ_NODE goto no_node
 echo Đang dùng Node tại "%LQ_NODE%"
 "%LQ_NODE%" --version
 if errorlevel 1 goto node_error
-"%LQ_NODE%" -e "process.exit(typeof fetch === 'function' && typeof structuredClone === 'function' ? 0 : 1)"
+"%LQ_NODE%" -e "process.exit(typeof fetch === 'function' && typeof Map.groupBy === 'function' ? 0 : 1)"
 if errorlevel 1 goto old_node
+"%LQ_NODE%" -e "require.resolve('adm-zip'); require.resolve('fast-xml-parser')" >nul 2>&1
+if not errorlevel 1 goto dependencies_ready
+for %%N in ("%LQ_NODE%") do set "LQ_NPM=%%~dpNnpm.cmd"
+if not exist "%LQ_NPM%" for %%N in (npm.cmd) do set "LQ_NPM=%%~$PATH:N"
+if not defined LQ_NPM goto dependency_error
+if not exist "%LQ_NPM%" goto dependency_error
+echo Đang cài thư viện cho lần chạy đầu. Bước này cần kết nối Internet.
+call "%LQ_NPM%" ci --omit=dev
+if errorlevel 1 goto dependency_error
+
+:dependencies_ready
 if not "%~1"=="" set "STUDIO_PORT=%~1"
 set "LQ_OPEN_BROWSER=1"
 echo Đang mở Learning Quizz. Giữ cửa sổ này mở khi dùng demo.
@@ -42,6 +53,10 @@ goto failed
 
 :old_node
 echo Phiên bản Node phía trên thiếu chức năng mà demo sử dụng. Dự án dùng Node.js 24.x để phát triển.
+goto failed
+
+:dependency_error
+echo Chưa cài được thư viện. Kiểm tra npm đi kèm Node.js và kết nối Internet, rồi mở lại mo-local.cmd.
 goto failed
 
 :launch_error
