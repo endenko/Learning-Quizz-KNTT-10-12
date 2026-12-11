@@ -63,3 +63,5 @@ npm run test:browser
 ## Kết nối Supabase
 
 Xem [hướng dẫn cài và nghiệm thu Supabase](docs/SUPABASE.md) để chọn đúng migration cho DB mới, ICT12 v5 hoặc Learning Quizz Người 1 v6. Tài liệu có bước tạo Admin test, cấu hình máy chủ, triển khai HTTPS và kiểm tra ghi đọc theo từng vai trò.
+
+Triển khai thông thường dùng RPC `ict12_access` và `ict12_p1_write`. Bản Vercel demo hiện có dùng `SUPABASE_RPC_PREFIX=ict12_demo` để truy cập đúng dữ liệu mẫu trong Supabase.
