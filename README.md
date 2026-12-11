@@ -3,8 +3,8 @@
 Website học tập và kiểm tra Tin học lớp 10–12 cho quản trị viên, giáo viên và học sinh. Danh mục Kết nối tri thức với cuộc sống có 117 bài riêng biệt trong năm cuốn sách. Lớp 10 có 34 bài. Lớp 11 có 31 bài cho mỗi định hướng. Lớp 12 có 28 bài Tin học ứng dụng và 30 bài Khoa học máy tính. Hai định hướng dùng chung 16 bài đầu ở lớp 11 và 21 bài đầu ở lớp 12.
 
 - Trong **Học tập**, chọn định hướng để xem đúng mục lục. Mỗi bài có trích dẫn trang SGK, nội dung giải thích, video ôn bài dạng slide không lời và lối vào bài luyện. Nếu có tệp PDF tương ứng, dùng nút chọn tệp để mở tại trang bài. Các bản scan SGK được cung cấp riêng.
-- Mỗi lượt luyện có 10 câu trắc nghiệm và 2 câu đúng/sai. **Kết quả thường xuyên** tổng hợp mọi lượt đã nộp trong khối để vẽ radar và gợi ý ôn. Lịch sử mở từng lượt để xem đúng, sai, bỏ trống và lời giải.
-- **Kết quả kiểm tra** hiển thị điểm và radar của mỗi đề đã công bố. Trong **Báo cáo kiểm tra**, giáo viên lọc danh sách đã nộp và chưa nộp rồi mở bài của từng học sinh khi cần.
+- Mỗi lượt luyện có 10 câu trắc nghiệm và 2 câu đúng/sai. **Kết quả thường xuyên** dùng lượt đã nộp gần nhất của từng bài học để tính biểu đồ và gợi ý ôn. Bài luyện theo chủ đề có thống kê riêng. Lịch sử giữ mọi lượt để xem điểm, phân tích theo mức độ và lời giải.
+- **Kết quả kiểm tra** có tổng hợp theo học kỳ, lọc giữa kỳ hoặc cuối kỳ và chi tiết từng đề đã công bố. **Báo cáo kiểm tra** có bảng điểm, phân bố, ma trận của lớp và bài làm từng học sinh. Năng lực chỉ có 1–2 câu hoặc ý được đánh dấu ít dữ liệu.
 - **Ngân hàng đề → Đề mẫu Kết nối tri thức** có giữa kỳ và cuối kỳ của hai học kỳ cho từng cuốn. Mỗi đề có 40 câu trắc nghiệm (20 NB, 12 TH, 8 VD) và 5 nhóm đúng/sai (10 mệnh đề NB, 6 TH, 4 VD). Phạm vi gợi ý lấy nửa đầu học kỳ cho GK và toàn bộ học kỳ cho CK. Giáo viên có thể sửa nội dung trước khi phát hành.
 
 ## Chạy bản demo trên Windows
@@ -30,7 +30,7 @@ Lần đầu chạy demo có 25 học sinh `hs01`–`hs25`, 9 giáo viên (`gv-d
 2. Vào **Tài khoản → Học sinh**, chọn lớp 12B1. Dán danh sách dưới đây, bấm **Xem trước danh sách** rồi **Nhập 1 học sinh**. Ghi lại mật khẩu tạm hiện trong hộp thoại.
 3. Đăng nhập `gv-demo`, vào **Lớp phụ trách** để xem sĩ số. Trong **Học liệu**, chọn 12B1, đăng một học liệu cho Bài 1.
 4. Đăng nhập học sinh vừa tạo, vào **Học tập → Bài 1**. Mở học liệu, đánh dấu đã học, chọn **Luyện tập bài này**. Chọn đáp án, chờ báo **Đã lưu**, thử tải lại trang rồi nộp bài.
-5. Mở **Kết quả → Kết quả thường xuyên** để xem điểm, lời giải và lịch sử. Làm lại cùng một bài để kiểm tra điểm tổng hợp từ cả hai lượt.
+5. Mở **Kết quả → Kết quả thường xuyên** để xem điểm, lời giải và lịch sử. Làm lại cùng một bài để kiểm tra cả hai lượt vẫn có trong lịch sử và báo cáo chỉ lấy lượt gần nhất.
 
 ```csv
 Họ tên,Tài khoản

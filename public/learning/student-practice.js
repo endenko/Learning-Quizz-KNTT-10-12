@@ -4,12 +4,33 @@
   const answerText=(u,v) => v==null?'Bỏ trống':u.type==='tf'?(v?'Đúng':'Sai'):u.options?.[v]??String(v);
   function reviewPage(data,ui,navigate) {
     const {el,card,button}=ui;
+    const {statBars,points}=LQ.assessment??{};
     const rows=data.review.map(u => el('details',{class:'review-item'},el('summary',{},el('span',{class:u.correct?'badge':'badge warn'},u.correct?'Đúng':u.selected==null?'Bỏ trống':'Sai'), ' ',u.question || u.questionId),
       el('p',{},'Bạn chọn: '+answerText(u,u.selected)),el('p',{},'Đáp án: '+answerText(u,u.answer)),u.explanation?el('p',{class:'hint'},u.explanation):null));
-    return [card('Đã nộp bài luyện',el('div',{class:'finish-score'},ui.score(data.result.score)+' / 10'),
-      el('p',{class:'muted'},'Điểm gốc '+ui.score(data.result.raw)+' / '+ui.score(data.result.max)),
-      el('div',{class:'row'},button('Luyện lại',() => navigate('practice',data.lessonId?{lessonId:data.lessonId}:data.topic?{topic:data.topic}:{}),'primary'),
-        button('Xem lịch sử',() => navigate('results',{tab:'practice'})))),card('Đáp án và lời giải',rows)];
+    const wrong=data.review.filter(u=>!u.correct),list=el('div',{class:'stack'},rows);
+    const wrongOnly=ui.input('wrong-only',{type:'checkbox'});
+    wrongOnly.onchange=()=>rows.forEach((row,i)=>{row.hidden=wrongOnly.checked&&data.review[i].correct;});
+    const solutions=card('Đáp án và lời giải',el('label',{class:'assessment-check'},wrongOnly,'Chỉ hiện câu sai hoặc bỏ trống'),list);
+    const lessonTopics=data.reviewSuggestions??[],levels=data.assessment?.levels??{};
+    const weak=Object.entries(levels).filter(([,row])=>row.total&&row.correct<row.total).sort((a,b)=>a[1].percent-b[1].percent)[0];
+    const hint=weak?{NB:'Ôn lại khái niệm',TH:'Củng cố cách giải thích',VD:'Thử thêm câu vận dụng'}[weak[0]]:null;
+    return [el('section',{class:'assessment-report-banner'},
+      el('div',{class:'stack'},el('h2',{},'Đã nộp bài luyện'),el('p',{},data.title||'Kết quả luyện tập'),
+        el('p',{},'Điểm gốc '+ui.score(data.result.raw)+' / '+ui.score(data.result.max))),
+      el('strong',{class:'assessment-score'},(points??ui.score)(data.result.score)+' / 10')),
+      statBars&&el('div',{class:'assessment-report-grid'},
+        card('Mức độ nhận thức',statBars(data.assessment,'levels')),
+        card('Năng lực được đánh giá trong bài',statBars(data.assessment,'competencies',{onlyMeasured:true}))),
+      card('Nội dung cần củng cố',el('p',{},wrong.length?
+        (hint?hint+' · ':'')+wrong.length+' câu hoặc ý sai hay bỏ trống.':'Em đã làm đúng tất cả câu và ý trong lượt này.'),
+        lessonTopics.length>0&&el('ul',{class:'assessment-review-links'},lessonTopics.map(r=>el('li',{},
+          button(r.title,()=>navigate('lessons',{lessonId:r.lessonId})),el('span',{},r.wrong+' câu hoặc ý cần ôn')))),
+        el('div',{class:'row'},
+          wrong.length>0&&button('Xem câu sai',()=>{
+            wrongOnly.checked=true;wrongOnly.onchange();wrongOnly.focus();
+          }),button('Luyện lại',()=>navigate('practice',{lessonId:data.lessonId||undefined,topic:data.topic||undefined,track:data.track||undefined}),'primary'),
+          button('Xem lịch sử',()=>navigate('results',{tab:'practice'})))),
+      solutions].filter(Boolean);
   }
   LQ.registerPage('student','practice',async ctx => {
     const {root,ui,api,navigate,user,params}=ctx, {el,card,button}=ui, grade=ui.grade(user);
@@ -89,7 +110,7 @@
         busy=true;form.disabled=true;
         try {
           const result=await api('submitPractice',{attemptId:doc.attemptId,revision:doc.revision});
-          root.replaceChildren(...reviewPage({...result,lessonId:doc.lessonId,topic:doc.topic},ui,navigate));
+          root.replaceChildren(...reviewPage({...result,lessonId:doc.lessonId,topic:doc.topic,track:doc.track},ui,navigate));
         } catch(error) {if(error.status===409) await LQ.router.render();throw error;}
         finally {busy=false;form.disabled=false;}
       },'primary');

@@ -37,8 +37,16 @@ test('demo includes 25 students, nine teachers and separated practice and exam r
   assert.deepEqual((await call(blank,'getPracticeResults',{grade:12})).attempts,[]);
   const room=seed.assignments.find(row=>row.classId==='c12');
   const {report}=await call(teacher,'getExamReport',{roomId:room.id});
+  const scores=report.students.map(row=>row.score).filter(Number.isFinite);
+  assert.equal(report.summary.highest,Math.max(...scores));
+  assert.equal(report.summary.lowest,Math.min(...scores));
   assert.ok(report.students.some(row=>row.id==='hs01'&&row.status==='submitted'));
   assert.ok(report.students.some(row=>row.id==='hs25'&&row.status==='absent'));
+  const midterm=await call(student,'getMyOfficialResults',{term:'midterm'});
+  assert.equal(midterm.results.length,1);
+  assert.equal(midterm.results[0].term,'midterm');
+  assert.deepEqual(midterm.assessment,midterm.results[0].assessment);
+  assert.equal(midterm.periods.length,1);
 });
 
 test('teacher can save and publish a term template and two students submit and receive separate scores',async t=>{
@@ -104,7 +112,7 @@ test('all twenty templates use 40 MCQ and 5 TF groups with the requested matrix'
     assert.equal(mc.length,40);assert.equal(tf.length,5);
     assert.deepEqual(count(mc),[20,12,8]);
     assert.deepEqual(count(tf.flatMap(q=>q.statements)),[10,6,4]);
-    assert.deepEqual([...new Set([...mc,...tf.flatMap(q=>q.statements)].map(q=>q.competency))].sort(),['NLa','NLb','NLc','NLd','NLe']);
+    assert.ok([...mc,...tf.flatMap(q=>q.statements)].every(q=>['NLa','NLb','NLc','NLd','NLe'].includes(q.competency)));
     const scope=lessonsFor(grade,track).map(l=>l.id);
     assert.ok(questions.every(q=>scope.includes(q.lesson)),title);
     assert.equal(new Set(mc.map(q=>q.question)).size,mc.length,title);

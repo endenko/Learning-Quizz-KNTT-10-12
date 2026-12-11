@@ -36,6 +36,8 @@
       const title=input('title',{required:true,maxlength:150,value:exam.title??''});
       const grade=ui.select('grade',[['','Chọn khối'],[10,'Khối 10'],[11,'Khối 11'],[12,'Khối 12']],exam.grade??'');
       grade.required=true;
+      const term=ui.select('term',[['','Tự nhận theo tên đề'],['midterm','Giữa kỳ'],['final','Cuối kỳ']],exam.term??'');
+      const semester=ui.select('semester',[['','Tự nhận theo tên hoặc lịch thi'],['1','Học kỳ I'],['2','Học kỳ II']],exam.semester??'');
       const list=el('div',{class:'stack'}),totals=el('p',{class:'hint',role:'status'});
       const errors=imported?.errors?.length?card('Lỗi cần sửa',table(['Phần','Câu','Ý','Đoạn Word','Thông báo'],
         imported.errors.map(e=>[e.section,e.question,e.label,e.paragraph,e.message]))):null;
@@ -74,7 +76,7 @@
           examId:exam.id,version:exam.version,templateId:exam.templateId,questions});
         ui.toast(saved.exam.status==='published'?'Đã lưu phiên bản đề mới.':'Đã lưu bản nháp.');
         area.replaceChildren();await navigate('exams',{tab:saved.exam.status==='published'?'mine':'draft'});
-      },el('div',{class:'assessment-fields'},field('Tên đề',title),field('Khối',grade)),
+      },el('div',{class:'assessment-fields'},field('Tên đề',title),field('Khối',grade),field('Kỳ kiểm tra',term),field('Học kỳ',semester)),
       totals,list,el('div',{class:'row'},button('Thêm câu trắc nghiệm',()=>append('mcq')),button('Thêm câu đúng/sai',()=>append('tf'))));
       form.addEventListener('invalid',event=>{const details=event.target.closest('details');if (details) details.open=true;},true);
       draw();
@@ -109,7 +111,7 @@
     const termPicker=ui.select('term-template',templates.map(t=>[t.id,t.title+' · Bài '+t.from+'–'+t.to]));
     const useTemplate=ui.form('Mở đề mẫu',async()=>{
       const {template:chosen}=await api('getTermTemplate',{templateId:termPicker.value});
-      editor({title:chosen.title,grade:chosen.grade,questions:chosen.questions,templateId:chosen.id});
+      editor({title:chosen.title,grade:chosen.grade,questions:chosen.questions,templateId:chosen.id,term:chosen.term,semester:chosen.semester});
     },field('Đề giữa kỳ và cuối kỳ',termPicker));
     root.classList.add('assessment-page');
     root.replaceChildren(card('Nhập đề',el('div',{class:'row push'},el('a',{href:template,download:'exam-template.docx',class:'btn'},'Tải mẫu Word'),

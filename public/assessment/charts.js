@@ -4,43 +4,80 @@
   const keys=['NLa','NLb','NLc','NLd','NLe'], levels=['NB','TH','VD'];
   const status={scheduled:'Đã lên lịch',waiting:'Đang chờ',active:'Đang thi',finished:'Đã kết thúc',
     published:'Đã công bố',cancelled:'Đã hủy',submitted:'Đã nộp',absent:'Vắng',approved:'Đã duyệt',pending:'Chờ duyệt',none:'Chưa vào'};
-  const reportCell=row=>row?.total?score(row.percent??100*row.correct/row.total)+'% ('+row.correct+'/'+row.total+')'+(row.total<3?' · ít dữ liệu':''):'—';
+  const levelNames={NB:'Nhận biết',TH:'Thông hiểu',VD:'Vận dụng'};
+  const percent=row=>row?.total?score(row.percent)+'%':'—';
+  const band=row=>!row?.total?'missing':row.percent>=80?'high':row.percent>=50?'mid':'low';
+  const points=n=>Number.isFinite(n)?n.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+  const termLabel=(term,semester)=>term?(term==='midterm'?'Giữa kỳ':'Cuối kỳ')+(semester?' '+(semester==='2'?'II':'I'):''):'Kiểm tra';
   function renderBars(root,rows) {
     const maximum=Math.max(1,...rows.map(row=>row.count));
     root.replaceChildren(el('div',{class:'assessment-bars'},rows.map(row=>el('div',{class:'assessment-bar'},
-      el('span',{},row.label),el('progress',{max:row.max??maximum,value:row.count,'aria-label':row.label}),el('strong',{},row.value??row.count)))));
+      el('div',{class:'assessment-bar-label'},el('span',{},row.label),row.note&&el('small',{},row.note)),
+      el('progress',{max:row.max??maximum,value:row.count??0,'aria-hidden':'true','data-band':row.band}),
+      el('strong',{},row.value??row.count)))));
+  }
+  function statBars(stats,kind,{onlyMeasured=false}={}) {
+    const root=el('div'),labels=kind==='levels'?levels:keys;
+    const rows=labels.map(key=>[key,stats?.[kind]?.[key]]).filter(([,row])=>!onlyMeasured||row?.total);
+    if (!rows.length) return empty('Chưa có dữ liệu được gắn nhãn.');
+    renderBars(root,rows.map(([key,row])=>({
+      label:levelNames[key]??key,count:row?.percent??0,max:100,band:band(row),value:row?.total?row.correct+'/'+row.total+' · '+percent(row):'Chưa đánh giá',
+      note:row?.lowSample?'Ít dữ liệu':null
+    })));
+    return root;
   }
   function renderRadar(root,assessment) {
     const data=assessment.competencies??{},present=keys.filter(key=>data[key]?.total);
     if (!present.length) {root.replaceChildren(empty('Chưa có dữ liệu năng lực.'));return;}
-    if (present.length!==5) {
-      renderBars(root,present.map(label=>({label,count:data[label].percent,max:100,value:reportCell(data[label])})));return;
+    const sparse=present.filter(key=>data[key].lowSample);
+    if (present.length!==5||sparse.length) {
+      root.replaceChildren(statBars(assessment,'competencies'),sparse.length&&el('p',{class:'assessment-sample'},
+        'Ít dữ liệu ở '+sparse.map(key=>key+' ('+data[key].total+')').join(', ')+'. Mỗi năng lực này chỉ có 1–2 câu hoặc ý được đánh giá.'));
+      return;
     }
-    const canvas=el('canvas',{width:450,height:305,role:'img','aria-label':'Radar năm năng lực. Số liệu chi tiết trong bảng ma trận.'});
-    const g=canvas.getContext('2d'),cx=225,cy=151,r=98;
+    const canvas=el('canvas',{width:800,height:560,role:'img','aria-label':'Radar năng lực. '+keys.map(k=>k+' '+percent(data[k])).join(', ')});
+    const g=canvas.getContext('2d'),cx=200,cy=135,r=93;
+    g.scale(2,2);
     const xy=(i,t)=>[cx+r*t*Math.cos(-Math.PI/2+i*2*Math.PI/5),cy+r*t*Math.sin(-Math.PI/2+i*2*Math.PI/5)];
     function polygon(values,line,fill) {
       g.beginPath();values.forEach((v,i)=>g[i?'lineTo':'moveTo'](...xy(i,v)));g.closePath();
       if (fill) {g.fillStyle=fill;g.fill();} g.strokeStyle=line;g.stroke();
     }
-    const styles=getComputedStyle(document.documentElement);
-    for (const t of [.25,.5,.75,1]) polygon(keys.map(()=>t),styles.getPropertyValue('--line').trim());
-    g.font='14px "Be Vietnam Pro", sans-serif';g.fillStyle=styles.getPropertyValue('--ink').trim();g.textAlign='center';
-    keys.forEach((key,i)=>{const [x,y]=xy(i,1.25);g.fillText(key+' '+score(data[key].percent)+'%',x,y+4);});
-    polygon(keys.map(key=>data[key].percent/100),styles.getPropertyValue('--brand').trim(),'#1763bc38');
+    for (const t of [1,.75,.5,.25]) polygon(keys.map(()=>t),'#c7d8e4',t===1?'#f2f7fa':null);
+    keys.forEach((_,i)=>{
+      const [x,y]=xy(i,1);g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.strokeStyle='#cad9e5';g.stroke();
+    });
+    g.lineWidth=2;
+    polygon(keys.map(key=>data[key].percent/100),'#15758a','#4594ae45');
+    g.font='bold 13px "Be Vietnam Pro", sans-serif';g.fillStyle='#173855';g.textAlign='center';
+    keys.forEach((key,i)=>{
+      const [x,y]=xy(i,1.29),[px,py]=xy(i,data[key].percent/100);
+      g.fillText(key+' '+percent(data[key]),x,y+4);
+      g.beginPath();g.arc(px,py,3,0,Math.PI*2);g.fill();
+    });
     root.replaceChildren(canvas);
+  }
+  function heatCell(row) {
+    return el('div',{class:'assessment-heat','data-band':band(row)},
+      el('strong',{},percent(row)),row?.total&&el('small',{},row.correct+'/'+row.total),
+      row?.lowSample&&el('small',{class:'heat-sample'},'Ít dữ liệu'),
+      !row?.total&&el('span',{class:'assessment-sr-only'},'Chưa đánh giá'));
   }
   function renderMatrix(root,assessment) {
     root.classList.add('assessment-matrix');
-    root.replaceChildren(table(['Năng lực','Tổng','NB','TH','VD'],
-      keys.map(key=>[key,reportCell(assessment.competencies?.[key]),...levels.map(level=>reportCell(assessment.matrix?.[key]?.[level]))])),
-      el('p',{class:'hint'},'NB: Nhận biết · TH: Thông hiểu · VD: Vận dụng'));
+    root.replaceChildren(table(['Năng lực','NB','TH','VD','Tổng'],
+      keys.map(key=>[el('strong',{},key),...levels.map(level=>heatCell(assessment.matrix?.[key]?.[level])),heatCell(assessment.competencies?.[key])])),
+      el('div',{class:'assessment-legend'},[['high','80–100%'],['mid','50–<80%'],['low','Dưới 50%'],['missing','Chưa đánh giá']].map(([b,text])=>
+        el('span',{'data-band':b},text))),
+      el('p',{class:'hint'},'NB · Nhận biết, TH · Thông hiểu, VD · Vận dụng. Màu hỗ trợ đọc tỷ lệ đúng.'));
   }
   const badge=key=>el('span',{class:'assessment-status','data-status':key},status[key]??key);
   function chartGroup(stats) {
     const radar=el('div'),matrix=el('div');
     renderRadar(radar,stats);renderMatrix(matrix,stats);
-    return el('div',{class:'stack assessment-charts'},radar,matrix);
+    return el('div',{class:'assessment-charts'},
+      el('section',{class:'assessment-chart-pane'},el('h3',{},'Tỷ lệ đúng theo năng lực'),radar),
+      el('section',{class:'assessment-chart-pane'},el('h3',{},'Ma trận kết quả theo năng lực'),matrix));
   }
   function localDate(value) {
     if (!value) return '';
@@ -59,5 +96,5 @@
       [u.question,answer(u,u.selected),answer(u,u.answer),u.correct?'Đúng':'Sai']));
   }
   LQ.charts={renderRadar,renderMatrix,renderBars};
-  LQ.assessment={badge,chartGroup,localDate,parseDate,download,review};
+  LQ.assessment={badge,chartGroup,statBars,points,termLabel,localDate,parseDate,download,review};
 })();

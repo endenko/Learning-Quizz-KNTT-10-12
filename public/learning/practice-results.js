@@ -11,12 +11,15 @@
       button(a.status==='active'?'Tiếp tục':'Xem lại',()=>navigate('practice',{attemptId:a.id}))]),'Chưa có lượt luyện trong phạm vi này.');
     const assessment=LQ.assessment?.chartGroup(data.assessment);
     root.replaceChildren(
-      el('div',{class:'cards overview-metrics'},ui.metric('Lượt đã nộp',data.summary.completed),
-        ui.metric('Bài đã luyện',data.summary.lessons),ui.metric('Điểm trung bình mỗi lượt',ui.score(data.summary.average))),
-      card('Năng lực tổng hợp',el('p',{class:'hint'},'Tổng hợp tất cả lượt luyện đã nộp, gồm luyện lại và luyện theo chủ đề.'),
-        data.summary.completed?assessment??ui.empty('Chưa thể hiển thị biểu đồ.'):ui.empty('Chưa có bài luyện đã nộp.')),
+      el('div',{class:'assessment-metrics official-metrics'},ui.metric('Lượt đã nộp',data.summary.completed),
+        ui.metric('Bài đã luyện',data.summary.lessons),ui.metric('Điểm trung bình gần nhất theo bài',ui.score(data.summary.latestAverage))),
+      card('Năng lực tổng hợp',el('p',{class:'hint'},'Mỗi bài học đóng góp lượt đã nộp gần nhất.'),
+        data.summary.lessons?assessment??ui.empty('Chưa thể hiển thị biểu đồ.'):ui.empty('Chưa có bài luyện theo bài học đã nộp.')),
       card('Gợi ý ôn tập',data.reviewSuggestions.length?table(['Bài cần ôn','Số ý sai','Ôn tập'],data.reviewSuggestions.map(s=>[s.title,s.wrong,
-        button('Xem bài',()=>navigate('lessons',{lessonId:s.lessonId}))])):ui.empty('Chưa có câu sai trong các lượt luyện đã nộp.')),
+        button('Xem bài',()=>navigate('lessons',{lessonId:s.lessonId}))])):ui.empty('Chưa có câu cần ôn từ lượt nộp gần nhất theo bài.')),
+      data.topicResults.length>0&&card('Luyện tập theo chủ đề',el('p',{class:'hint'},'Lượt đã nộp gần nhất của từng chủ đề.'),
+        data.topicResults.map(a=>el('details',{class:'assessment-topic'},el('summary',{},a.title+' · '+ui.score(a.score)+' / 10'),
+          LQ.assessment?.statBars(a.assessment,'levels'),button('Xem bài',()=>navigate('practice',{attemptId:a.id}))))),
       card('Lịch sử bài tập',ui.field('Lọc lịch sử theo bài',selector),history));
   };
 })();

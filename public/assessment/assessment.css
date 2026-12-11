@@ -26,10 +26,15 @@
 .assessment-question-nav button {font-size:13px;padding-inline:4px}
 .assessment-question-nav [data-answered="true"] {background:var(--tint);border-color:#a8c8ee}
 .assessment-question-nav [aria-current="step"] {outline:2px solid var(--brand);outline-offset:0}
-.assessment-charts canvas {display:block;max-width:100%;height:auto;margin-inline:auto}
+.assessment-charts canvas {display:block;width:min(100%,400px);height:auto;margin-inline:auto}
 .assessment-bars {display:grid;gap:10px}
-.assessment-bar {display:grid;grid-template-columns:max(50px,7ch) minmax(32px,1fr) minmax(2ch,auto);gap:10px;align-items:center}
-.assessment-bar progress {width:100%;accent-color:var(--brand)}
+.assessment-bar {display:grid;grid-template-columns:minmax(78px,auto) minmax(32px,1fr) minmax(2ch,auto);gap:12px;align-items:center;padding-block:4px;font-size:.86rem}
+.assessment-bar-label {display:grid;gap:2px}
+.assessment-bar small {color:#85520c;font-weight:600}
+.assessment-bar progress {width:100%;height:9px;appearance:none;border:0;border-radius:10px;background:#e9f0f6;overflow:hidden;color:#277a8d}
+.assessment-bar progress::-webkit-progress-bar {background:#e9f0f6}
+.assessment-bar progress::-webkit-progress-value {background:var(--bar-fill,#277a8d);border-radius:10px}
+.assessment-bar progress::-moz-progress-bar {background:var(--bar-fill,#277a8d);border-radius:10px}
 .assessment-bar strong {text-align:right}
 .assessment-sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:720px) {
@@ -52,7 +57,68 @@
   .assessment-result-actions .btn {padding-inline:10px}
 }
 
-.assessment-matrix table {min-width:345px}
+.assessment-report {min-width:0}
+.assessment-report-banner {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px;
+  background:#132c46;color:#f5f9fe;border-radius:14px;padding:clamp(16px,3vw,28px);
+  box-shadow:inset 4px 0 #55aab2;
+}
+.assessment-report-banner h2 {margin:0;font-size:clamp(1.25rem,2.5vw,1.85rem);line-height:1.3;color:inherit}
+.assessment-report-banner p {margin:0;color:#c8dce9}
+.assessment-report-banner .stack {gap:6px}
+.assessment-report-banner .field {color:#e3edf4}
+.assessment-report-banner .assessment-status {justify-self:start}
+.assessment-report-banner .assessment-score {font-size:clamp(1.2rem,3vw,2.1rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+.assessment-toolbar {justify-content:flex-end}
+.assessment-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:10px}
+.assessment-metrics .metric {border-top:3px solid #6eabb9;padding:clamp(12px,2vw,17px);gap:8px}
+.assessment-metrics .metric strong,.assessment-table-score {color:#184f70;font-variant-numeric:tabular-nums}
+.assessment-report-grid,.assessment-charts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+.assessment-charts {grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start}
+.assessment-chart-pane {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;padding:14px;background:#f8fbfd;border:1px solid #dce7ef;border-radius:12px}
+.assessment-chart-pane h3 {font-size:.97rem;margin:0}
+.assessment-sample {margin:12px 0 0;padding:9px 12px;background:#fff4de;color:#6d4205;border-radius:8px;font-size:.83rem}
+.assessment-matrix table {min-width:365px;background:#fff}
+.assessment-matrix,.assessment-report > *, .assessment-results-body > *, .assessment-chart-pane > * {min-width:0}
+.assessment-results-body {display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.assessment-results-tabs {padding:5px;background:#e8f1f6;border-radius:12px;width:fit-content;max-width:100%}
+.assessment-results-tabs .btn {border-color:transparent;background:transparent}
+.assessment-results-tabs .btn[aria-pressed="true"] {border-color:#a2c1d1;background:#fff;color:#154d6d}
+.assessment-matrix td,.assessment-matrix th {padding:6px;text-align:center}
+.assessment-matrix td:first-child,.assessment-matrix th:first-child {text-align:left;padding-left:10px}
+.assessment-heat {display:grid;gap:2px;border-radius:6px;padding:7px 5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.assessment-heat small {line-height:1.1}
+.assessment-heat .heat-sample {font-size:.65rem}
+.assessment-heat[data-band="high"],.assessment-legend [data-band="high"] {background:#d9f2e8;color:#125641}
+.assessment-heat[data-band="mid"],.assessment-legend [data-band="mid"] {background:#fff1d3;color:#744409}
+.assessment-heat[data-band="low"],.assessment-legend [data-band="low"] {background:#fbe3df;color:#853a2d}
+.assessment-heat[data-band="missing"],.assessment-legend [data-band="missing"] {background:#edf2f6;color:#486174}
+.assessment-bar [data-band="high"] {--bar-fill:#248578}
+.assessment-bar [data-band="mid"] {--bar-fill:#b47730}
+.assessment-bar [data-band="low"] {--bar-fill:#bb624f}
+.assessment-legend {display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;font-size:.73rem}
+.assessment-legend span {border-radius:5px;padding:4px 6px}
+.assessment-name {display:grid}
+.assessment-name small,.assessment-review-links span {color:var(--muted);font-size:.8rem}
+.assessment-period-tabs .btn {padding-inline:14px}
+.assessment-result-row .assessment-status {margin-top:4px}
+.assessment-topic {padding:9px 14px;border:1px solid var(--line);border-radius:10px}
+.assessment-topic summary {cursor:pointer;font-weight:600}
+.assessment-topic[open] > div {margin-block:8px}
+.assessment-review-links {list-style:none;padding:0;margin:0}
+.assessment-review-links li {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:4px}
+.review-item[hidden] {display:none}
+@media(max-width:950px) {
+  .assessment-charts {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px) {
+  .assessment-report-grid,.assessment-report-banner {grid-template-columns:minmax(0,1fr)}
+  .assessment-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .assessment-metrics .metric:last-child:nth-child(odd) {grid-column:1/-1}
+  .assessment-results-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:4px}
+  .assessment-results-tabs .btn {white-space:normal;min-width:0;padding-inline:7px;text-align:center}
+  .assessment-chart-pane {padding:10px}
+}
 .assessment-matrix > .hint {margin-top:8px}
 
 .assessment-detail-dialog {width:min(92vw,850px)}

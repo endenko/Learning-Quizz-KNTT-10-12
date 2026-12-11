@@ -85,7 +85,7 @@ test('Lịch sử cá nhân cũ đọc được, tách lượt thi/phòng/đề 
   assert.equal((await call(s,'getPracticeResults',{grade:10})).attempts.length,2);
   await call(s,'startPractice',{grade:10,lessonId:1},404);
 });
-test('Năng lực và gợi ý dùng toàn bộ lượt luyện đã nộp, kể cả luyện lại và luyện theo chủ đề',async t=>{
+test('Radar dùng lượt nộp gần nhất của từng bài, lịch sử và luyện theo chủ đề vẫn đầy đủ',async t=>{
   const seed=fixtures();
   const units=Array.from({length:20},(_,i)=>({questionId:'u'+i,lesson:1,topic:'A',level:'NB',competency:'NLc',correct:i<14,selected:i<14?0:null}));
   const history=(id,at,items,extra={})=>({id,schemaVersion:2,mode:'practice',userId:'hs01',className:'12A1',grade:12,
@@ -96,9 +96,13 @@ test('Năng lực và gợi ý dùng toàn bộ lượt luyện đã nộp, kể
   const {call,login}=await app(t,seed),s=await login('hs01');
   const {assessment,attempts,topicResults,reviewSuggestions}=await call(s,'getPracticeResults',{grade:12});
   assert.equal(attempts.length,4);assert.equal(topicResults.length,1);
-  assert.equal(assessment.competencies.NLc.total,42);assert.equal(assessment.matrix.NLc.NB.correct,30);
+  assert.equal(assessment.competencies.NLc.total,20);assert.equal(assessment.matrix.NLc.NB.correct,14);
   assert.equal(assessment.competencies.NLa.percent,null);assert.equal(assessment.levels.TH.percent,0);
-  assert.equal(reviewSuggestions[0].wrong,13);
+  assert.equal(reviewSuggestions[0].wrong,7);
+  assert.equal(topicResults[0].assessment.competencies.NLc.total,20);
+  assert.deepEqual((await call(s,'getPracticeAttempt',{attemptId:'new'})).assessment,assessment);
+  const teacher=await login('gv-demo');
+  assert.deepEqual((await call(teacher,'getStudentLearningAssessment',{classId:'c12',userId:'hs01'})).assessment,assessment);
   const filtered=await call(s,'getPracticeResults',{grade:12,lessonId:1});
   assert.ok(filtered.attempts.every(a=>a.lessonId===1));
   assert.deepEqual(filtered.assessment,assessment);
