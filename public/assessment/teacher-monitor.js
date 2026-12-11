@@ -23,7 +23,7 @@
           waiting&&button('Bắt đầu thi',run('startRoom'),'primary'),
           active&&button('Kết thúc ngay',()=>operation('Kết thúc phòng','finishRoom')),
           ['scheduled','waiting','active'].includes(room.status)&&button('Hủy phòng',()=>operation('Hủy phòng','cancelRoom'),'danger'),
-          ['finished','published'].includes(room.status)&&button('Mở bảng điểm',()=>navigate('reports',{roomId}),'primary'))),
+          ['finished','published'].includes(room.status)&&button('Mở bảng điểm',()=>navigate('reports',{roomId,tab:'scores'}),'primary'))),
       card('Học sinh',el('p',{class:'hint'},'Cảnh báo chuyển tab và thoát toàn màn hình cần giáo viên xác minh.'),
         table(['Học sinh','Trạng thái','Tiến độ','Cảnh báo','Hạn nộp','Thao tác'],students.map(s=>[
           s.name,s.locked?'Đã khóa tài khoản':badge(s.status),s.answered+'/'+s.total,s.violations?

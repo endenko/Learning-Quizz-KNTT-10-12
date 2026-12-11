@@ -6,6 +6,10 @@
     "api/index.js": {
       "includeFiles": "{lib/**,public/theory.json,public/assessment/**}",
       "maxDuration": 60
+    },
+    "api/textbook.js": {
+      "includeFiles": "{lib/**,public/theory.json}",
+      "maxDuration": 20
     }
   },
   "rewrites": [

@@ -15,6 +15,30 @@
       default: return el('p',{class:b.t==='note'?'notice':''},rich(b.text));
     }
   }
+  function textbookViewer(ui,lesson,book) {
+    const {el}=ui,[first,last=first]=book.pages.split('–').map(Number);
+    let page=first;
+    const image=el('img',{class:'textbook-page-image',decoding:'async'});
+    const message=el('p',{class:'hint',role:'status'});
+    const original=el('a',{class:'btn',target:'_blank',rel:'noopener'},'Mở ảnh gốc');
+    const picker=ui.select('printed-page',Array.from({length:last-first+1},(_,i)=>[first+i,'Trang '+(first+i)]),first);
+    const previous=el('button',{type:'button',class:'btn',onclick:()=>show(page-1)},'Trang trước');
+    const next=el('button',{type:'button',class:'btn',onclick:()=>show(page+1)},'Trang sau');
+    function show(number) {
+      page=number;picker.value=page;
+      previous.disabled=page===first;next.disabled=page===last;
+      image.hidden=false;message.textContent='Đang tải trang '+page+'…';
+      const route='/api/textbook?'+new URLSearchParams({grade:lesson.grade,lessonId:lesson.id,track:book.track,page});
+      image.alt=book.title+' · Trang '+page;image.src=route;
+      original.href=route;
+    }
+    image.onload=()=>{message.textContent='Trang '+page+' đã tải.';};
+    image.onerror=()=>{image.hidden=true;message.textContent='Chưa tải được trang '+page+'. Em có thể mở tệp PDF bên dưới.';};
+    picker.onchange=()=>show(Number(picker.value));
+    show(first);
+    return el('div',{class:'textbook-viewer'},
+      el('div',{class:'row textbook-toolbar'},previous,ui.field('Trang SGK',picker),next,original),message,image);
+  }
   LQ.registerPage('student','lessons',async ({root,api,user,ui,navigate,params}) => {
     const {el,card,button}=ui,grade=ui.grade(user);
     const track=grade===10?'core':params.track==='cs'?'cs':'ict';
@@ -69,7 +93,7 @@
       catalog.classList.add('lesson-catalog');
       draw();root.replaceChildren(catalog);return;
     }
-    const {lesson,theory,materials}=await api('getLesson',{grade,lessonId:params.lessonId});
+    const {lesson,theory,materials,textbookImages}=await api('getLesson',{grade,lessonId:params.lessonId});
     const book=lesson.books.find(b=>b.track===track)||lesson.books[0], selectedTrack=book.track;
     const pdf=el('input',{type:'file',accept:'.pdf,application/pdf'}),open=el('a',{class:'btn',target:'_blank',rel:'noopener',hidden:true},'Mở PDF tại trang bài');
     let url;
@@ -86,7 +110,10 @@
     }))),
       card('Bài '+lesson.number+' · '+lesson.title,el('p',{class:'muted'},'Chủ đề '+(topics[lesson.topic]||lesson.topic)),
         el('h3',{},'Mục tiêu'),el('ul',{},(theory.goals||[]).map(t => el('li',{},rich(t))))),
-      card('Sách giáo khoa',el('p',{},book.title+' · Trang '+book.pages),ui.field('Chọn tệp SGK PDF trên máy',pdf),open),
+      card('Sách giáo khoa',el('p',{},book.title+' · Trang '+book.pages),
+        textbookImages&&textbookViewer(ui,lesson,book),
+        el('details',{class:'report-disclosure',open:!textbookImages},el('summary',{},'Mở bằng tệp PDF trên máy'),
+          ui.field('Chọn tệp SGK PDF trên máy',pdf),open)),
       card('Video ôn bài',el('p',{class:'muted'},'Các ý chính và một câu vận dụng có đáp án. Nội dung trình bày trên slide.'),
         el('video',{class:'lesson-video',controls:true,playsinline:true,preload:'metadata',src:lesson.video,'aria-label':'Video bài '+lesson.number})),
       ...theory.sections.map(s => card(s.title,...s.blocks.map(b => block(b,ui)))),

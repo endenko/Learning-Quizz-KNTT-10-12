@@ -2,7 +2,7 @@
   'use strict';
   const LQ=window.LQ;
   const answerText=(u,v) => v==null?'Bỏ trống':u.type==='tf'?(v?'Đúng':'Sai'):u.options?.[v]??String(v);
-  function reviewPage(data,ui,navigate) {
+  function reviewPage(data,ui,navigate,returnScope) {
     const {el,card,button}=ui;
     const {statBars,points}=LQ.assessment??{};
     const rows=data.review.map(u => el('details',{class:'review-item'},el('summary',{},el('span',{class:u.correct?'badge':'badge warn'},u.correct?'Đúng':u.selected==null?'Bỏ trống':'Sai'), ' ',u.question || u.questionId),
@@ -20,22 +20,27 @@
         el('p',{class:'hint'},'Điểm gốc '+ui.score(data.result.raw)+' / '+ui.score(data.result.max))),
       el('div',{class:'practice-score-dial',style:'--score-fill:'+Math.max(0,Math.min(100,data.result.score*10))+'%'},
         el('div',{},el('strong',{},score),el('span',{},'/ 10 điểm')))),
+      el('div',{class:'assessment-metrics practice-response-counts'},
+        ui.metric('Đúng',data.counts.correct),ui.metric('Sai',data.counts.wrong),ui.metric('Bỏ trống',data.counts.blank)),
       statBars&&el('div',{class:'assessment-report-grid'},
         card('Mức độ nhận thức',statBars(data.assessment,'levels',{layout:'stacked'})),
         card('Năng lực được đánh giá trong bài',statBars(data.assessment,'competencies',{onlyMeasured:true,layout:'stacked'}))),
-      card('Nội dung cần củng cố',el('p',{},wrong.length?
+      card('Em cần ôn tập thêm',el('p',{},wrong.length?
         (hint?hint+' · ':'')+wrong.length+' câu hoặc ý sai hay bỏ trống.':'Em đã làm đúng tất cả câu và ý trong lượt này.'),
         lessonTopics.length>0&&el('ul',{class:'assessment-review-links'},lessonTopics.map(r=>el('li',{},
           button(r.title,()=>navigate('lessons',{lessonId:r.lessonId})),el('span',{},r.wrong+' câu hoặc ý cần ôn')))),
         el('div',{class:'row'},
           wrong.length>0&&button('Xem câu sai',()=>{
             wrongOnly.checked=true;wrongOnly.onchange();wrongOnly.focus();
-          }),button('Luyện lại',()=>navigate('practice',{lessonId:data.lessonId||undefined,topic:data.topic||undefined,track:data.track||undefined}),'primary'),
-          button('Xem lịch sử',()=>navigate('results',{tab:'practice'})))),
+          },'primary'),data.lessonId&&button('Ôn lại lý thuyết',()=>navigate('lessons',{lessonId:data.lessonId})),
+          button('Luyện lại',()=>navigate('practice',{lessonId:data.lessonId||undefined,topic:data.topic||undefined,track:data.track||undefined,
+            resultsTrack:returnScope.track,resultsLesson:returnScope.lessonId})),
+          button('Xem lịch sử',()=>navigate('results',{...returnScope,history:'1'})))),
       solutions].filter(Boolean);
   }
   LQ.registerPage('student','practice',async ctx => {
     const {root,ui,api,navigate,user,params}=ctx, {el,card,button}=ui, grade=ui.grade(user);
+    const returnScope={tab:'practice',track:params.resultsTrack,lessonId:params.resultsLesson};
     root.classList.add('learning-page');
     if (!params.attemptId) {
       const [catalog,results]=await Promise.all([api('getLessons',{grade}),api('getPracticeResults',{grade})]);
@@ -68,7 +73,8 @@
       const form=ui.form('Bắt đầu luyện tập',async () => {
         if (target.disabled || !target.value) return;
         const scope=mode.value==='topic'?{topic:target.value}:{lessonId:Number(target.value)};
-        const data=await api('startPractice',{grade,track:track.value,...scope,requestId});navigate('practice',{attemptId:data.attemptId});
+        const data=await api('startPractice',{grade,track:track.value,...scope,requestId});
+        navigate('practice',{attemptId:data.attemptId,resultsTrack:returnScope.track,resultsLesson:returnScope.lessonId});
       },catalog.tracks.length>1?ui.field('Định hướng',track):null,ui.field('Phạm vi luyện',mode),ui.field('Bài học hoặc chủ đề',target));
       const active=results.attempts.filter(a => a.status==='active');
       root.replaceChildren(card('Chọn bài luyện',el('p',{class:'muted'},'10 câu trắc nghiệm và 2 câu đúng/sai, mỗi câu có 4 mệnh đề.'),form));
@@ -76,7 +82,7 @@
       return;
     }
     let doc=await api('getPracticeAttempt',{attemptId:params.attemptId});
-    if (doc.status==='submitted') {root.replaceChildren(...reviewPage(doc,ui,navigate));return;}
+    if (doc.status==='submitted') {root.replaceChildren(...reviewPage(doc,ui,navigate,returnScope));return;}
     let index=0, busy=false;
     function draw() {
       const q=doc.questions[index], chosen=doc.answers[q.id],status=el('small',{class:'hint',role:'status'});
@@ -112,7 +118,7 @@
         busy=true;form.disabled=true;
         try {
           const result=await api('submitPractice',{attemptId:doc.attemptId,revision:doc.revision});
-          root.replaceChildren(...reviewPage({...result,lessonId:doc.lessonId,topic:doc.topic,track:doc.track},ui,navigate));
+          root.replaceChildren(...reviewPage({...result,lessonId:doc.lessonId,topic:doc.topic,track:doc.track},ui,navigate,returnScope));
         } catch(error) {if(error.status===409) await LQ.router.render();throw error;}
         finally {busy=false;form.disabled=false;}
       },'primary');

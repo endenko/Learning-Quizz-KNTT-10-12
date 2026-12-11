@@ -91,21 +91,27 @@ test('Radar dùng lượt nộp gần nhất của từng bài, lịch sử và 
   const history=(id,at,items,extra={})=>({id,schemaVersion:2,mode:'practice',userId:'hs01',className:'12A1',grade:12,
     lessonId:1,title:'Bài 1',topic:null,status:'submitted',startedAt:at-100,finishedAt:at,result:{raw:1,max:2,score:5,units:items},_version:1,...extra});
   seed.attempts=[history('one',200,units.slice(0,2)),history('new',500,[...units,{questionId:'none',level:'TH',lesson:1,competency:null,correct:false}]),
+    history('lesson-two',550,[{questionId:'different',lesson:2,level:'VD',competency:'NLa',correct:true,selected:0}],{lessonId:2}),
     history('topic',600,units,{lessonId:null,topic:'A'}),history('test',700,units,{mode:'official',roomId:'room'}),
     history('active',800,units,{status:'active',result:null})];
   const {call,login}=await app(t,seed),s=await login('hs01');
   const {assessment,attempts,topicResults,reviewSuggestions}=await call(s,'getPracticeResults',{grade:12});
-  assert.equal(attempts.length,4);assert.equal(topicResults.length,1);
+  assert.equal(attempts.length,5);assert.equal(topicResults.length,1);
   assert.equal(assessment.competencies.NLc.total,20);assert.equal(assessment.matrix.NLc.NB.correct,14);
-  assert.equal(assessment.competencies.NLa.percent,null);assert.equal(assessment.levels.TH.percent,0);
+  assert.equal(assessment.competencies.NLa.percent,100);assert.equal(assessment.levels.TH.percent,0);
   assert.equal(reviewSuggestions[0].wrong,7);
   assert.equal(topicResults[0].assessment.competencies.NLc.total,20);
-  assert.deepEqual((await call(s,'getPracticeAttempt',{attemptId:'new'})).assessment,assessment);
+  const own=await call(s,'getPracticeAttempt',{attemptId:'new'});
+  assert.equal(own.assessment.competencies.NLa.percent,null);
+  assert.equal(own.counts.total,21);
   const teacher=await login('gv-demo');
   assert.deepEqual((await call(teacher,'getStudentLearningAssessment',{classId:'c12',userId:'hs01'})).assessment,assessment);
   const filtered=await call(s,'getPracticeResults',{grade:12,lessonId:1});
   assert.ok(filtered.attempts.every(a=>a.lessonId===1));
-  assert.deepEqual(filtered.assessment,assessment);
+  assert.deepEqual(filtered.assessment,own.assessment);
+  assert.equal(filtered.summary.lessons,1);
+  assert.deepEqual(filtered.latest.map(row=>row.id),['new']);
+  assert.deepEqual(filtered.topicResults,[]);
   assert.deepEqual(filtered.reviewSuggestions,reviewSuggestions);
 });
 test('Thang điểm đúng/sai và câu bỏ trống dùng cùng quy tắc với đề gốc',async t=>{

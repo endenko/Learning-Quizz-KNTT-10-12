@@ -61,7 +61,8 @@ function demoScenario(now=Date.now()) {
     }
     for (const [j,term] of ['midterm','final'].entries()) {
       const sample=termTemplates.find(t=>t.grade===g && t.track===track && t.semester===String(1+i%2) && t.term===term);
-      const exam={id:'mock-'+c.id+'-'+term,title:sample.title,grade:g,kind:'official',questions:sample.questions,examVersion:1};
+      const exam={id:'mock-'+c.id+'-'+term,title:sample.title,grade:g,kind:'official',questions:sample.questions,examVersion:1,
+        semester:sample.semester,term};
       const startsAt=now-(16-j*5+i)*DAY, endsAt=startsAt+3600000, id='room-'+exam.id;
       const submitted=roster.filter((student,k)=>k===0||(i+j+k)%3!==0);
       db.exams.push({...exam,ownerId:c.ownerId,status:'published',templateId:sample.id,sharedTeacherIds:[],

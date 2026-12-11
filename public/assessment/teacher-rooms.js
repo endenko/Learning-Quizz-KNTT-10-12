@@ -19,7 +19,9 @@
       const scheduleFields=el('div',{class:'assessment-fields'},
         field('Giờ mở chờ (VN)',input('waitingAt',{type:'datetime-local',required:true,value:localDate(room?.waitingAt??nowMinute)})),
         field('Giờ bắt đầu (VN)',input('startsAt',{type:'datetime-local',required:true,value:localDate(room?.startsAt??(nowMinute+60000))})),
-        field('Thời lượng (phút)',input('durationMinutes',{type:'number',required:true,min:1,max:240,value:room?.durationMinutes??45})));
+        field('Thời lượng (phút)',input('durationMinutes',{type:'number',required:true,min:1,max:240,value:room?.durationMinutes??45})),
+        field('Năm bắt đầu năm học',input('schoolYear',{type:'number',min:2000,max:2099,placeholder:'Theo ngày tổ chức',value:room?.schoolYear??''})),
+        field('Học kỳ báo cáo',ui.select('semester',[['','Theo đề hoặc lịch thi'],['1','Học kỳ I'],['2','Học kỳ II']],room?.semester??'')));
       const examSelect=ui.select('examId',compatible.map(e=>[e.id,e.title+' · Khối '+e.grade+' · v'+e.examVersion]));
       const classSelect=ui.select('classId',[]);
       function setClasses() {
@@ -35,7 +37,8 @@
       return ui.form(room?'Lưu phòng':'Tạo phòng',async data=>{
         const result=await api(room?'updateExamRoom':'createExamRoom',{roomId:room?.id,version:room?.version,
           examId:data.examId,classId:data.classId,waitingAt:parseDate(data.waitingAt),startsAt:parseDate(data.startsAt),
-          durationMinutes:Number(data.durationMinutes),shuffleQuestions:!!data.shuffleQuestions,shuffleOptions:!!data.shuffleOptions,
+          durationMinutes:Number(data.durationMinutes),schoolYear:data.schoolYear,semester:data.semester,
+          shuffleQuestions:!!data.shuffleQuestions,shuffleOptions:!!data.shuffleOptions,
           rotateCode:!!data.rotateCode,examVersion:data.refreshSnapshot?exam.examVersion:undefined});
         document.querySelector('dialog[open]')?.close();
         if (result.joinCode) showCode(result.joinCode,result.room);
@@ -54,7 +57,7 @@
       room.title,room.className,ui.date(room.startsAt),ui.date(room.endsAt),badge(room.status),
       el('div',{class:'row'},button('Theo dõi',()=>navigate('monitor',{roomId:room.id})),
         ['scheduled','waiting'].includes(room.status)&&button('Chỉnh lịch',()=>ui.modal('Chỉnh lịch thi',form(room))),
-        ['finished','published'].includes(room.status)&&button('Bảng điểm',()=>navigate('reports',{roomId:room.id})))
+        ['finished','published'].includes(room.status)&&button('Bảng điểm',()=>navigate('reports',{roomId:room.id,tab:'scores'})))
     ]),'Chưa có phòng thi.')));
   }
   LQ.registerPage('teacher','rooms',mountTeacherRooms);

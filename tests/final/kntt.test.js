@@ -37,6 +37,10 @@ test('demo includes 25 students, nine teachers and separated practice and exam r
   assert.deepEqual((await call(blank,'getPracticeResults',{grade:12})).attempts,[]);
   const room=seed.assignments.find(row=>row.classId==='c12');
   const {report}=await call(teacher,'getExamReport',{roomId:room.id});
+  assert.ok(report.questionAnalysis.some(q=>q.label==='a'&&q.total>0));
+  const index=await call(teacher,'getClassExamReportIndex',{classId:'c12'});
+  assert.ok(index.rooms.some(r=>r.id===room.id&&r.submitted>0&&Number.isFinite(r.average)));
+  await call(student,'getClassExamReportIndex',{classId:'c12'},403);
   const scores=report.students.map(row=>row.score).filter(Number.isFinite);
   assert.equal(report.summary.highest,Math.max(...scores));
   assert.equal(report.summary.lowest,Math.min(...scores));
@@ -47,6 +51,10 @@ test('demo includes 25 students, nine teachers and separated practice and exam r
   assert.equal(midterm.results[0].term,'midterm');
   assert.deepEqual(midterm.assessment,midterm.results[0].assessment);
   assert.equal(midterm.periods.length,1);
+  const emptyYear=await call(student,'getMyOfficialResults',{schoolYear:'2099',period:'latest'});
+  assert.deepEqual(emptyYear.results,[]);
+  assert.deepEqual(emptyYear.periods,[]);
+  assert.ok(emptyYear.years.includes(midterm.results[0].schoolYear));
 });
 
 test('teacher can save and publish a term template and two students submit and receive separate scores',async t=>{
@@ -79,6 +87,10 @@ test('teacher can save and publish a term template and two students submit and r
   await call(first,'submitExam',{attemptId:a.attemptId});
   await call(second,'submitExam',{attemptId:b.attemptId});
   assert.deepEqual((await call(first,'getMyOfficialResults')).results,[]);
+  const hidden=(await call(first,'getMyOfficialResults')).pending[0];
+  assert.equal(hidden.roomId,roomId);
+  assert.equal(hidden.score,undefined);
+  assert.equal(hidden.units,undefined);
   await call(teacher,'finishRoom',{roomId,reason:'Kết thúc kiểm thử'});
   await call(teacher,'publishResults',{roomId});
   const [result1,result2]=await Promise.all([first,second].map(hs=>call(hs,'getMyOfficialResults',{roomId})));

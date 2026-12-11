@@ -152,9 +152,39 @@
 .practice-score-dial > div {display:grid;place-content:center;text-align:center;width:86px;height:86px;border-radius:50%;background:var(--card,#fff)}
 .practice-score-dial strong {font-size:1.37rem;line-height:1.2}
 .practice-score-dial span {font-size:.72rem;color:#49627a}
+.report-workspace {gap:20px;color:#172d49}
+.report-workspace .card {border-radius:12px}
+.report-workspace .card > h2 {font-size:1.125rem}
+.report-workspace .assessment-report-banner {background:#172d49}
+.report-workspace .assessment-metrics .metric {border-top:1px solid var(--line)}
+.assessment-results-tabs {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.assessment-results-tabs .btn {display:grid;justify-items:start;gap:3px;text-align:left;white-space:normal}
+.assessment-results-tabs small {font-weight:400;color:#405d79}
+.report-disclosure > summary {cursor:pointer;font-weight:600;color:#172d49}
+.report-disclosure > summary h2 {display:inline;font-size:1.125rem}
+.report-disclosure[open] > summary {margin-bottom:10px}
+.assessment-charts-folded {grid-template-columns:minmax(0,1fr)}
+.assessment-charts-folded > details {min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px}
+.matrix-weak {border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.matrix-weak h4 {font-size:.9rem;margin:0}
+.matrix-weak ul,.learning-page .matrix-weak ul {list-style:none;padding:0;margin:7px 0 0}
+.matrix-weak li {display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;padding:4px 0;color:#324b65}
+.matrix-weak small {color:#794c13}
+.report-entries {gap:10px}
+.report-entry {padding:14px!important;border:1px solid var(--line);border-radius:10px}
+.report-entry-action {display:grid;justify-items:end;gap:5px;font-size:.86rem}
+.report-entry-action strong {font-size:1.25rem;color:#1763bc}
+.report-tabs .btn[aria-pressed="true"] {background:#e8f2fd;border-color:#8db6df}
+.official-trend canvas {width:min(100%,600px);height:auto;display:block}
+.official-highlight .btn {justify-self:start}
 @media(max-width:620px) {
   .official-controls {grid-template-columns:minmax(0,1fr)}
   .official-section .assessment-result-row {padding-inline:9px}
   .practice-score-dial {width:88px;height:88px}
   .practice-score-dial > div {width:74px;height:74px}
+}
+@media(max-width:540px) {
+  .report-entry {flex-direction:column;align-items:stretch}
+  .report-entry-action {justify-items:start}
+  .report-workspace .assessment-report-grid {grid-template-columns:minmax(0,1fr)}
 }

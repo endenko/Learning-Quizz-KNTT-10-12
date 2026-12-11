@@ -27,6 +27,7 @@ function createServer(adapter,options) {
         if (+req.headers['content-length'] > WORD_LIMIT) {res.writeHead(413,{'Content-Type':'application/json'});return res.end(JSON.stringify({error:'Yêu cầu quá lớn.',code:'PAYLOAD_TOO_LARGE'}));}
         return await handler(req,res);
       }
+      if (url === '/api/textbook') return await require('./api/textbook')(req,res,adapter);
       if (!['GET','HEAD'].includes(req.method)) {res.writeHead(405);return res.end();}
       if (url === '/healthz') {res.writeHead(200,{'Content-Type':'application/json'});return res.end(req.method === 'HEAD' ? '' : '{"status":"ok"}');}
       const file = assetPath(url);

@@ -37,7 +37,7 @@
       const grade=ui.select('grade',[['','Chọn khối'],[10,'Khối 10'],[11,'Khối 11'],[12,'Khối 12']],exam.grade??'');
       grade.required=true;
       const term=ui.select('term',[['','Tự nhận theo tên đề'],['midterm','Giữa kỳ'],['final','Cuối kỳ']],exam.term??'');
-      const semester=ui.select('semester',[['','Tự nhận theo tên hoặc lịch thi'],['1','Học kỳ I'],['2','Học kỳ II']],exam.semester??'');
+      const semester=ui.select('semester',[['','Theo lịch thi'],['1','Học kỳ I'],['2','Học kỳ II']],exam.semester??'');
       const list=el('div',{class:'stack'}),totals=el('p',{class:'hint',role:'status'});
       const errors=imported?.errors?.length?card('Lỗi cần sửa',table(['Phần','Câu','Ý','Đoạn Word','Thông báo'],
         imported.errors.map(e=>[e.section,e.question,e.label,e.paragraph,e.message]))):null;
