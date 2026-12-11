@@ -2,7 +2,7 @@
   'use strict';
   const LQ=window.LQ;
   LQ.mountOfficialResults=async ({root,ui,api,navigate,params})=>{
-    const {el,button,table,card}=ui,{chartGroup,review,points,termLabel,badge}=LQ.assessment;
+    const {el,button,table,card}=ui,{chartGroup,review,points,statBars,termLabel,badge}=LQ.assessment;
     const term=['midterm','final'].includes(params.term)?params.term:undefined;
     const state={tab:'official',term,period:params.period,from:params.from,to:params.to};
     const period=params.roomId||params.period==='all'?undefined:params.period||'latest';
@@ -39,7 +39,7 @@
     pick.onchange=()=>navigate('results',{...state,period:pick.value,roomId:undefined});
     const filtering=params.from||params.to;
     const filters=!params.roomId&&el('details',{class:'assessment-result-filter',open:!!filtering},
-      el('summary',{},filtering?'Lọc kết quả theo kỳ · Đang áp dụng':'Lọc kết quả theo kỳ'),
+      el('summary',{},filtering?'Lọc theo ngày · Đang áp dụng':'Lọc theo ngày'),
       ui.form('Áp dụng',data=>navigate('results',{...state,period:undefined,from:data.from||undefined,to:data.to||undefined}),
         el('div',{class:'assessment-fields'},ui.field('Từ ngày (VN)',ui.input('from',{type:'date',value:params.from??''})),
           ui.field('Đến ngày (VN)',ui.input('to',{type:'date',value:params.to??''}))),
@@ -50,16 +50,20 @@
         button('Xem bài',()=>navigate('results',{...state,roomId:row.roomId,attemptId:row.id})))))):
       ui.empty('Kết quả do giáo viên công bố sẽ hiển thị tại đây.');
     const recent=term?[term]:['midterm','final'];
-    root.replaceChildren(
-      !params.roomId&&card('Kết quả kiểm tra chính thức',el('div',{class:'row push'},tabs,ui.field('Học kỳ',pick)),filters),
-      results.length>0&&el('div',{class:'assessment-metrics official-metrics'},recent.map(type=>{
+    const highlights=results.length>0&&!params.roomId&&el('div',{class:'official-highlights'},recent.map(type=>{
         const row=results.find(r=>r.term===type);
-        return ui.metric((type==='midterm'?'Giữa kỳ':'Cuối kỳ')+' gần nhất',row?points(row.score)+' / 10':'—');
-      }),ui.metric('Bài đã công bố',results.length)),
-      card('Lịch sử kiểm tra',listing),
-      results.length>0&&card(selectedPeriod?'Kết quả trả lời tổng hợp trong học kỳ':'Kết quả trả lời tổng hợp',
+        return el('div',{class:'official-highlight'},el('span',{},row?termLabel(type,row.semester):termLabel(type)),
+          el('strong',{},row?points(row.score):'—'),row&&el('small',{},'Điểm bài gần nhất'));
+      }));
+    const overview=card(params.roomId?'Lịch sử kiểm tra':'Kết quả kiểm tra chính thức',
+      !params.roomId&&el('div',{class:'official-controls'},tabs,ui.field('Học kỳ',pick)),filters,highlights,
+      el('section',{class:'official-section'},!params.roomId&&el('h3',{},'Lịch sử kiểm tra'),listing),
+      !params.roomId&&results.length>0&&el('section',{class:'official-section official-aggregate'},
+        el('h3',{},selectedPeriod?'Kết quả trả lời tổng hợp trong học kỳ':'Kết quả trả lời tổng hợp'),
         el('p',{class:'hint'},'Số liệu từ '+results.length+' bài kiểm tra đã công bố'+(selectedPeriod?' · '+periodLabel(selectedPeriod):'')+'.'),
-        chartGroup(assessment)));
+        statBars(assessment,'competencies',{layout:'stacked'})));
+    overview.classList.add('official-overview');
+    root.replaceChildren(overview);
     if (params.roomId) root.prepend(button('Xem mọi kết quả',()=>navigate('results',{tab:'official'})));
   };
 })();

@@ -21,16 +21,53 @@
     const {lessons,topics,tracks}=await api('getLessons',{grade,track});
     root.classList.add('learning-page');
     if (!params.lessonId) {
-      const filter=ui.select('topic',[['','Tất cả chủ đề'],...Object.entries(topics).map(([id,title]) => [id,id+' · '+title])],params.topic||'');
-      filter.onchange=() => navigate('lessons',{track,...(filter.value?{topic:filter.value}:{})});
+      const statusOptions=new Map([['all','Tất cả trạng thái'],['read','Đã học'],['unread','Chưa học']]);
+      const filter=ui.select('topic',[['','Tất cả chủ đề'],...Object.entries(topics).map(([id,title]) => [id,title])],
+        Object.hasOwn(topics,params.topic)?params.topic:'');
+      const status=ui.select('lesson-status',[...statusOptions],statusOptions.has(params.status)?params.status:'all');
       const edition=ui.select('edition',tracks.map(t=>[t.id,t.title]),track);
-      edition.onchange=()=>navigate('lessons',{track:edition.value});
-      const list=lessons.filter(l => !params.topic || params.topic===l.topic).map(l => el('a',{class:'lesson-row',href:'#lessons?lessonId='+l.id+'&track='+track},
-        el('div',{},el('small',{class:'muted'},'Bài '+l.number+' · SGK trang '+l.pages),el('h3',{},l.title)),
-        el('span',{class:'badge'},l.read?'Đã học':'Mở bài')));
-      root.replaceChildren(card('Tin học '+grade,el('p',{class:'muted'},'Kết nối tri thức với cuộc sống'),
-        el('div',{class:'assessment-fields'},tracks.length>1?ui.field('Định hướng',edition):null,ui.field('Lọc theo chủ đề',filter)),
-        el('div',{class:'lesson-list'},list)));return;
+      const state=()=>({track,...(filter.value&&{topic:filter.value}),...(status.value!=='all'&&{status:status.value})});
+      edition.onchange=()=>navigate('lessons',{...state(),track:edition.value});
+      const list=el('div',{class:'lesson-list'}),total=el('p',{class:'lesson-filter-count',role:'status','aria-live':'polite'});
+      const reset=button('Xóa bộ lọc',()=>{filter.value='';status.value='all';update();status.focus();});
+      reset.classList.add('lesson-reset');
+      function draw() {
+        const scoped=lessons.filter(l=>!filter.value||l.topic===filter.value);
+        const completed=scoped.filter(l=>l.read).length;
+        for (const [i,count] of [scoped.length,completed,scoped.length-completed].entries()) {
+          status.options[i].textContent=[...statusOptions.values()][i]+' ('+count+')';
+        }
+        const visible=scoped.filter(l=>status.value==='all'||Boolean(l.read)===(status.value==='read'));
+        total.textContent='Hiển thị '+visible.length+' / '+scoped.length+' bài';
+        reset.hidden=!filter.value&&status.value==='all';
+        const empty={read:'Chưa có bài đã học trong phạm vi này.',unread:'Không còn bài chưa học trong phạm vi này.',all:'Chưa có bài trong phạm vi này.'};
+        list.replaceChildren(...(visible.length?visible.map(l=>{
+          const label=l.read?'Đã học':'Chưa học';
+          return el('a',{
+            class:'lesson-row','data-lesson-id':l.id,'aria-label':'Mở bài '+l.number+' · '+l.title+' · '+label,
+            href:'#lessons?'+new URLSearchParams({...state(),lessonId:l.id})
+          },el('span',{class:'lesson-number','aria-hidden':'true'},String(l.number).padStart(2,'0')),
+            el('div',{class:'lesson-row-copy'},el('h3',{},l.title),el('small',{class:'muted'},
+              el('span',{class:'lesson-compact-number'},'Bài '+l.number+' · '),'SGK trang '+l.pages)),
+            el('span',{class:'lesson-state','data-read':String(Boolean(l.read))},label),
+            el('span',{class:'lesson-chevron','aria-hidden':'true'}));
+        }):[ui.empty(empty[status.value])]));
+      }
+      function update() {
+        history.replaceState(history.state,'','#lessons?'+new URLSearchParams(state()));
+        draw();
+      }
+      filter.onchange=update;status.onchange=update;
+      const completed=lessons.filter(l=>l.read).length;
+      const catalog=card(null,el('div',{class:'lesson-catalog-head'},el('div',{},
+        el('h2',{},'Tin học '+grade),el('p',{},'Kết nối tri thức với cuộc sống')),
+        el('div',{class:'lesson-progress'},el('strong',{},completed+' / '+lessons.length+' bài đã học'),
+          el('progress',{max:Math.max(1,lessons.length),value:completed,'aria-label':'Tiến độ học của định hướng'}))),
+        el('div',{class:'lesson-filters'},tracks.length>1?ui.field('Định hướng',edition):null,
+          ui.field('Lọc theo chủ đề',filter),ui.field('Trạng thái học',status)),
+        el('div',{class:'lesson-list-tools'},total,reset),list);
+      catalog.classList.add('lesson-catalog');
+      draw();root.replaceChildren(catalog);return;
     }
     const {lesson,theory,materials}=await api('getLesson',{grade,lessonId:params.lessonId});
     const book=lesson.books.find(b=>b.track===track)||lesson.books[0], selectedTrack=book.track;
@@ -44,7 +81,9 @@
     const catalogTrack=selectedTrack==='core'?track:selectedTrack;
     let read=lessons.find(l=>l.id===lesson.id)?.read;
     if (read===undefined) read=(await api('getLessons',{grade,track:catalogTrack})).lessons.find(l=>l.id===lesson.id)?.read;
-    root.replaceChildren(el('div',{class:'row'},button('Danh sách bài',() => navigate('lessons',{track:catalogTrack}))),
+    root.replaceChildren(el('div',{class:'row'},button('Danh sách bài',() => navigate('lessons',{
+      track:catalogTrack,topic:params.topic,status:params.status
+    }))),
       card('Bài '+lesson.number+' · '+lesson.title,el('p',{class:'muted'},'Chủ đề '+(topics[lesson.topic]||lesson.topic)),
         el('h3',{},'Mục tiêu'),el('ul',{},(theory.goals||[]).map(t => el('li',{},rich(t))))),
       card('Sách giáo khoa',el('p',{},book.title+' · Trang '+book.pages),ui.field('Chọn tệp SGK PDF trên máy',pdf),open),

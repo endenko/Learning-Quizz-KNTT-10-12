@@ -9,21 +9,21 @@
   const band=row=>!row?.total?'missing':row.percent>=80?'high':row.percent>=50?'mid':'low';
   const points=n=>Number.isFinite(n)?n.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
   const termLabel=(term,semester)=>term?(term==='midterm'?'Giữa kỳ':'Cuối kỳ')+(semester?' '+(semester==='2'?'II':'I'):''):'Kiểm tra';
-  function renderBars(root,rows) {
+  function renderBars(root,rows,layout) {
     const maximum=Math.max(1,...rows.map(row=>row.count));
-    root.replaceChildren(el('div',{class:'assessment-bars'},rows.map(row=>el('div',{class:'assessment-bar'},
+    root.replaceChildren(el('div',{class:'assessment-bars','data-layout':layout},rows.map(row=>el('div',{class:'assessment-bar'},
       el('div',{class:'assessment-bar-label'},el('span',{},row.label),row.note&&el('small',{},row.note)),
       el('progress',{max:row.max??maximum,value:row.count??0,'aria-hidden':'true','data-band':row.band}),
       el('strong',{},row.value??row.count)))));
   }
-  function statBars(stats,kind,{onlyMeasured=false}={}) {
+  function statBars(stats,kind,{onlyMeasured=false,layout}={}) {
     const root=el('div'),labels=kind==='levels'?levels:keys;
     const rows=labels.map(key=>[key,stats?.[kind]?.[key]]).filter(([,row])=>!onlyMeasured||row?.total);
     if (!rows.length) return empty('Chưa có dữ liệu được gắn nhãn.');
     renderBars(root,rows.map(([key,row])=>({
       label:levelNames[key]??key,count:row?.percent??0,max:100,band:band(row),value:row?.total?row.correct+'/'+row.total+' · '+percent(row):'Chưa đánh giá',
       note:row?.lowSample?'Ít dữ liệu':null
-    })));
+    })),layout);
     return root;
   }
   function renderRadar(root,assessment) {
@@ -43,12 +43,15 @@
       g.beginPath();values.forEach((v,i)=>g[i?'lineTo':'moveTo'](...xy(i,v)));g.closePath();
       if (fill) {g.fillStyle=fill;g.fill();} g.strokeStyle=line;g.stroke();
     }
-    for (const t of [1,.75,.5,.25]) polygon(keys.map(()=>t),'#c7d8e4',t===1?'#f2f7fa':null);
+    const ticks=[1,.8,.6,.4,.2];
+    for (const t of ticks) polygon(keys.map(()=>t),'#c7d8e4',t===1?'#f2f7fa':null);
     keys.forEach((_,i)=>{
       const [x,y]=xy(i,1);g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.strokeStyle='#cad9e5';g.stroke();
     });
     g.lineWidth=2;
     polygon(keys.map(key=>data[key].percent/100),'#15758a','#4594ae45');
+    g.font='10px "Be Vietnam Pro", sans-serif';g.textAlign='left';g.fillStyle='#43607a';
+    for (const t of ticks) g.fillText(Math.round(t*100)+'%',cx+8,xy(0,t)[1]+3);
     g.font='bold 13px "Be Vietnam Pro", sans-serif';g.fillStyle='#173855';g.textAlign='center';
     keys.forEach((key,i)=>{
       const [x,y]=xy(i,1.29),[px,py]=xy(i,data[key].percent/100);
@@ -56,6 +59,15 @@
       g.beginPath();g.arc(px,py,3,0,Math.PI*2);g.fill();
     });
     root.replaceChildren(canvas);
+  }
+  function distributionChart(rows) {
+    const maximum=Math.max(1,...rows.map(row=>row.count));
+    return el('div',{class:'assessment-histogram',role:'list','aria-label':'Phân bố điểm theo số học sinh'},
+      rows.map(row=>el('div',{class:'histogram-column',role:'listitem'},
+        el('strong',{},row.count,el('span',{class:'assessment-sr-only'},' học sinh')),
+        el('div',{class:'histogram-track','aria-hidden':'true'},
+          el('span',{style:'--column-fill:'+100*row.count/maximum+'%'})),
+        el('span',{class:'histogram-label'},row.label))));
   }
   function heatCell(row) {
     return el('div',{class:'assessment-heat','data-band':band(row)},
@@ -96,5 +108,5 @@
       [u.question,answer(u,u.selected),answer(u,u.answer),u.correct?'Đúng':'Sai']));
   }
   LQ.charts={renderRadar,renderMatrix,renderBars};
-  LQ.assessment={badge,chartGroup,statBars,points,termLabel,localDate,parseDate,download,review};
+  LQ.assessment={badge,chartGroup,statBars,distributionChart,points,termLabel,localDate,parseDate,download,review};
 })();

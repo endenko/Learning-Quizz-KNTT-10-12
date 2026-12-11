@@ -14,13 +14,15 @@
     const lessonTopics=data.reviewSuggestions??[],levels=data.assessment?.levels??{};
     const weak=Object.entries(levels).filter(([,row])=>row.total&&row.correct<row.total).sort((a,b)=>a[1].percent-b[1].percent)[0];
     const hint=weak?{NB:'Ôn lại khái niệm',TH:'Củng cố cách giải thích',VD:'Thử thêm câu vận dụng'}[weak[0]]:null;
-    return [el('section',{class:'assessment-report-banner'},
+    const score=(points??ui.score)(data.result.score);
+    return [el('section',{class:'card practice-result-head'},
       el('div',{class:'stack'},el('h2',{},'Đã nộp bài luyện'),el('p',{},data.title||'Kết quả luyện tập'),
-        el('p',{},'Điểm gốc '+ui.score(data.result.raw)+' / '+ui.score(data.result.max))),
-      el('strong',{class:'assessment-score'},(points??ui.score)(data.result.score)+' / 10')),
+        el('p',{class:'hint'},'Điểm gốc '+ui.score(data.result.raw)+' / '+ui.score(data.result.max))),
+      el('div',{class:'practice-score-dial',style:'--score-fill:'+Math.max(0,Math.min(100,data.result.score*10))+'%'},
+        el('div',{},el('strong',{},score),el('span',{},'/ 10 điểm')))),
       statBars&&el('div',{class:'assessment-report-grid'},
-        card('Mức độ nhận thức',statBars(data.assessment,'levels')),
-        card('Năng lực được đánh giá trong bài',statBars(data.assessment,'competencies',{onlyMeasured:true}))),
+        card('Mức độ nhận thức',statBars(data.assessment,'levels',{layout:'stacked'})),
+        card('Năng lực được đánh giá trong bài',statBars(data.assessment,'competencies',{onlyMeasured:true,layout:'stacked'}))),
       card('Nội dung cần củng cố',el('p',{},wrong.length?
         (hint?hint+' · ':'')+wrong.length+' câu hoặc ý sai hay bỏ trống.':'Em đã làm đúng tất cả câu và ý trong lượt này.'),
         lessonTopics.length>0&&el('ul',{class:'assessment-review-links'},lessonTopics.map(r=>el('li',{},

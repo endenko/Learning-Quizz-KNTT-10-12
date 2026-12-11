@@ -2,7 +2,7 @@
   'use strict';
   const LQ=window.LQ;
   async function mountTeacherReports({root,ui,api,navigate,params}) {
-    const {el,button,field,table,card}=ui,{badge,chartGroup,review,download,statBars,points,termLabel}=LQ.assessment;
+    const {el,button,field,table,card}=ui,{badge,chartGroup,review,download,statBars,distributionChart,points,termLabel}=LQ.assessment;
     const {rooms}=await api('listExamRooms'),chosen=rooms.find(r=>r.id===params.roomId)??rooms.find(r=>r.classId===params.classId)??rooms[0];
     root.classList.add('assessment-page','assessment-report');
     if (!chosen) {root.replaceChildren(ui.empty('Chưa có phòng thi để xem báo cáo.'));return;}
@@ -37,8 +37,6 @@
     }
     filtered.onchange=showStudents;
     showStudents();
-    const histogram=el('div');
-    LQ.charts.renderBars(histogram,distribution.map(s=>({...s,value:s.count+' HS'})));
     const depth=el('div'),covered=Object.entries(coverage),small=covered.filter(([,row])=>row.lowSample);
     LQ.charts.renderBars(depth,covered.map(([label,row])=>({label,count:row.total,value:row.total||'Chưa đánh giá',
       note:row.lowSample?'Ít dữ liệu':null})));
@@ -57,8 +55,8 @@
         ui.metric('Đã nộp bài',summary.submitted+'/'+summary.roster),ui.metric('Điểm trung bình',points(summary.average)),
         ui.metric('Điểm cao nhất',points(summary.highest)),ui.metric('Điểm thấp nhất',points(summary.lowest))),
       card('Bảng điểm lớp '+room.className,field('Lọc trạng thái',filtered),roster),
-      el('div',{class:'assessment-report-grid'},card('Phân bố điểm',summary.submitted?histogram:ui.empty('Chưa có bài nộp để tính phân bố điểm.')),
-        card('Kết quả theo mức độ nhận thức',statBars(assessment,'levels'))),
+      el('div',{class:'assessment-report-grid'},card('Phân bố điểm',summary.submitted?distributionChart(distribution):ui.empty('Chưa có bài nộp để tính phân bố điểm.')),
+        card('Kết quả theo mức độ nhận thức',statBars(assessment,'levels',{layout:'stacked'}))),
       card('Đánh giá toàn lớp',el('p',{class:'hint'},'Tính trên toàn bộ câu và ý trong các bài đã nộp.'),chartGroup(assessment),
         el('details',{class:'assessment-topic'},el('summary',{},'Độ phủ năng lực của đề'),depth,
           small.length>0&&el('p',{class:'assessment-sample'},small.map(([label])=>label).join(', ')+' chỉ có 1–2 câu hoặc ý trong đề.'))));

@@ -54,7 +54,16 @@ function executable() {
     await dlg.getByLabel('Nội dung').fill('Xem lại mục tiêu của bài.');await dlg.getByRole('button',{name:'Đăng học liệu'}).click();
     await teacher.getByRole('cell',{name:'Học liệu kiểm tra giao diện'}).waitFor();
     const student=await session('hs01',{width:390,height:844});
-    await route(student,'Học tập');await student.locator('.lesson-row').first().click();
+    await route(student,'Học tập');
+    const lessonStatus=student.getByLabel('Trạng thái học');
+    const lessonTopic=student.getByLabel('Lọc theo chủ đề');
+    await lessonStatus.selectOption('read');
+    await student.getByText('Chưa có bài đã học trong phạm vi này.',{exact:true}).waitFor();
+    await lessonStatus.selectOption('unread');
+    await lessonTopic.selectOption('A');
+    assert.ok(await student.locator('.lesson-row').count()>0);
+    assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await student.locator('.lesson-row').first().click();
     await student.getByText(/Sách giáo khoa/).waitFor();
     const video=student.locator('video.lesson-video');
     await student.waitForFunction(()=>document.querySelector('video.lesson-video')?.readyState>=1);
@@ -65,6 +74,13 @@ function executable() {
     await student.getByText('Xem lại mục tiêu của bài.').waitFor();
     await student.getByRole('button',{name:'Đánh dấu đã học'}).click();
     await student.getByText('Đã học',{exact:true}).waitFor();
+    await student.getByRole('button',{name:'Danh sách bài'}).click();
+    assert.equal(await lessonStatus.inputValue(),'unread');
+    assert.equal(await lessonTopic.inputValue(),'A');
+    assert.equal(await student.locator('.lesson-row[data-lesson-id="1"]').count(),0);
+    await lessonStatus.selectOption('read');
+    assert.equal(await student.locator('.lesson-row').count(),1);
+    await student.locator('.lesson-row').first().click();
     await student.getByRole('button',{name:'Luyện tập bài này'}).click();
     await student.getByRole('button',{name:'Bắt đầu luyện tập'}).click();await student.getByRole('radio').first().check();
     await student.getByText('Đã lưu.',{exact:true}).waitFor();await student.reload();
@@ -73,6 +89,7 @@ function executable() {
     await student.getByRole('button',{name:'Nộp bài luyện'}).click();await student.getByRole('heading',{name:'Đã nộp bài luyện'}).waitFor();
     await student.getByRole('heading',{name:'Mức độ nhận thức'}).waitFor();
     await student.getByRole('heading',{name:'Năng lực được đánh giá trong bài'}).waitFor();
+    assert.equal(await student.locator('.practice-score-dial').count(),1);
     assert.equal(await student.locator('canvas').count(),0);
     await student.getByRole('button',{name:'Xem câu sai',exact:true}).click();
     assert.ok(await student.getByLabel('Chỉ hiện câu sai hoặc bỏ trống').isChecked());
@@ -138,6 +155,7 @@ function executable() {
     await teacher.getByRole('heading',{name:'Bảng điểm lớp 12A1'}).waitFor();
     await teacher.getByRole('columnheader',{name:'Điểm / 10',exact:true}).waitFor();
     await teacher.getByRole('heading',{name:'Phân bố điểm'}).waitFor();
+    assert.equal(await teacher.locator('.assessment-histogram .histogram-column').count(),4);
     assert.equal(await teacher.locator('canvas').count(),0);
     await teacher.getByLabel('Lọc trạng thái').selectOption('open');
     await teacher.getByRole('cell',{name:'Chưa làm',exact:true}).waitFor();
@@ -153,6 +171,7 @@ function executable() {
     await student.getByRole('button',{name:'Xem mọi kết quả'}).click();
     await student.getByRole('button',{name:'Giữa kỳ',exact:true}).click();
     await student.getByRole('heading',{name:'Kết quả trả lời tổng hợp trong học kỳ'}).waitFor();
+    assert.equal(await student.locator('.official-aggregate progress').count(),5);
     assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.equal(await student.locator('canvas').count(),0);
     await student.getByRole('button',{name:'Xem bài',exact:true}).click();
