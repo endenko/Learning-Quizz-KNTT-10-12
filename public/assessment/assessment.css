@@ -188,3 +188,31 @@
   .report-entry-action {justify-items:start}
   .report-workspace .assessment-report-grid {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Individual exam reports */
+.report-workspace .assessment-report-banner {
+  position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,3vw,36px);
+  background:linear-gradient(115deg,#132e4d,#184d77 70%,#185e73);color:white;border:0;border-radius:16px;
+}
+.report-workspace .assessment-report-banner::before {
+  content:"";position:absolute;z-index:-1;inset:0 0 0 52%;opacity:.55;
+  background:repeating-radial-gradient(circle at 90% 155%,transparent 0 23px,#ffffff27 24px 25px,transparent 26px 43px);
+}
+.report-workspace .assessment-report-banner h2,.report-workspace .assessment-report-banner p {color:inherit}
+.report-workspace .assessment-report-banner p {color:#d3e6f5}
+.report-workspace .assessment-report-banner .assessment-score {color:white;font-variant-numeric:tabular-nums}
+.assessment-charts .radar-panel {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px 24px}
+.radar-panel > h3,.radar-panel > .hint {grid-column:1/-1;margin:0}
+.radar-stage {display:grid;place-items:center;min-width:0;padding-block:18px;border-radius:14px;
+  background-color:#f2f7fc;background-image:radial-gradient(#ccdae8 .8px,transparent .9px);background-size:12px 12px}
+.radar-key {min-width:0}
+.radar-key .assessment-bar {border-bottom:1px solid #dfe8f2;padding-block:7px}
+.radar-key .assessment-bar:last-child {border-bottom:0}
+.radar-key progress {height:6px}
+.assessment-charts:has(.radar-panel) {container-type:inline-size}
+@container (max-width:610px) {
+  .assessment-charts .radar-panel {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px) {
+  .assessment-charts .radar-panel {grid-template-columns:minmax(0,1fr)}
+}

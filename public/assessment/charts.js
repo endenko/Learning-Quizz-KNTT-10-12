@@ -55,15 +55,18 @@
       const [x,y]=xy(i,1);g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.strokeStyle='#cad9e5';g.stroke();
     });
     g.lineWidth=2;
-    polygon(keys.map(key=>data[key].percent/100),'#15758a','#4594ae45');
+    const wash=g.createLinearGradient(0,40,0,235);
+    wash.addColorStop(0,'rgba(23,99,188,.36)');wash.addColorStop(1,'rgba(16,153,152,.15)');
+    polygon(keys.map(key=>data[key].percent/100),'#1763bc',wash);
     g.font='10px "Be Vietnam Pro", sans-serif';g.textAlign='left';g.fillStyle='#43607a';
     for (const t of ticks) g.fillText(Math.round(t*100)+'%',cx+8,xy(0,t)[1]+3);
     g.font='bold 13px "Be Vietnam Pro", sans-serif';g.fillStyle='#173855';g.textAlign='center';
     keys.forEach((key,i)=>{
       const [x,y]=xy(i,1.29),[px,py]=xy(i,data[key].percent/100);
       g.fillText(key+' '+percent(data[key]),x,y+4);
-      g.beginPath();g.arc(px,py,3,0,Math.PI*2);g.fill();
+      g.beginPath();g.arc(px,py,3.5,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle='#1763bc';g.stroke();g.fillStyle='#173855';
     });
+    root.classList.add('radar-stage');
     root.replaceChildren(canvas);
   }
   function distributionChart(rows) {
@@ -123,9 +126,9 @@
     const radar=el('div'),matrix=el('div');
     renderRadar(radar,stats);renderMatrix(matrix,stats);
     const plotted=Boolean(radar.querySelector('canvas'));
-    const graph=el('section',{class:'assessment-chart-pane'},el('h3',{},'Tỷ lệ đúng theo năng lực'),
+    const graph=el('section',{class:'assessment-chart-pane'+(plotted?' radar-panel':'')},el('h3',{},'Tỷ lệ đúng theo năng lực'),
       el('p',{class:'hint'},'Tỷ lệ dùng số câu hoặc ý đúng trong từng nhóm. Mỗi nhóm mô tả phần đã được đánh giá.'),
-      radar,plotted&&statBars(stats,'competencies',{layout:'stacked'}));
+      radar,plotted&&el('div',{class:'radar-key'},statBars(stats,'competencies',{layout:'stacked'})));
     return el('div',{class:'assessment-charts'+(foldMatrix?' assessment-charts-folded':'')},graph,
       foldMatrix?el('details',{class:'report-disclosure'},el('summary',{},'Ma trận kết quả chi tiết'),matrix):
         el('section',{class:'assessment-chart-pane'},el('h3',{},'Ma trận kết quả theo năng lực'),matrix));

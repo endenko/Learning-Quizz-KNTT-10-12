@@ -125,6 +125,9 @@ test('all twenty templates use 40 MCQ and 5 TF groups with the requested matrix'
     assert.deepEqual(count(mc),[20,12,8]);
     assert.deepEqual(count(tf.flatMap(q=>q.statements)),[10,6,4]);
     assert.ok([...mc,...tf.flatMap(q=>q.statements)].every(q=>['NLa','NLb','NLc','NLd','NLe'].includes(q.competency)));
+    for (const skill of ['NLa','NLb','NLc','NLd','NLe']) {
+      assert.ok([...mc,...tf.flatMap(q=>q.statements)].filter(u=>u.competency===skill).length>=3,title+' '+skill);
+    }
     const scope=lessonsFor(grade,track).map(l=>l.id);
     assert.ok(questions.every(q=>scope.includes(q.lesson)),title);
     assert.equal(new Set(mc.map(q=>q.question)).size,mc.length,title);
