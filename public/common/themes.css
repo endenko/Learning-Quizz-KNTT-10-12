@@ -150,3 +150,75 @@ html[data-theme=night] .matrix-weak small {color:var(--warn)}
   .app-frame.menu-open:not(.exam-frame) .sidebar {width:min(280px,85vw)}
   .theme-picker {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* Shared workspace surfaces and controls */
+html[data-theme] {
+  --panel-tint:color-mix(in srgb,var(--tint) 48%,var(--surface));
+  --warn-surface:#fff0d7;
+  --warn-ink:#754303;
+  --error-surface:#ffedeb;
+  --error-ink:#922b31;
+}
+html[data-theme=night] {
+  --warn-surface:#422d1f;
+  --warn-ink:#ffce92;
+  --error-surface:#47252f;
+  --error-ink:#ffc3c4;
+}
+html[data-theme] .main,.page-body,.page-body .stack,.page-body .card {
+  min-inline-size:0;
+  grid-template-columns:minmax(0,1fr);
+}
+html[data-theme] .page-body :is(.row,.table-wrap,fieldset,.assessment-fields) {min-inline-size:0}
+html[data-theme] .main .card {padding:clamp(14px,2.3vw,24px)}
+html[data-theme] .main .card>h2 {letter-spacing:-.02em}
+html[data-theme] .main .metric {display:grid;align-content:start;gap:4px;background:linear-gradient(150deg,var(--surface) 45%,var(--panel-tint))}
+html[data-theme] .main .metric strong {font-variant-numeric:tabular-nums}
+html[data-theme] :is(.main,dialog) .table-wrap {
+  border:1px solid var(--line);border-radius:12px;overscroll-behavior-inline:contain;
+}
+html[data-theme] :is(.main,dialog) .table-wrap tr:last-child>td {border-bottom:0}
+html[data-theme] :is(.main,dialog) .table-wrap tbody tr:nth-child(even) {background:var(--panel-tint)}
+html[data-theme] :is(.main,dialog) .table-wrap tbody tr:focus-within {background:var(--tint)}
+html[data-theme] :is(.main,dialog) .table-wrap td:first-child {min-width:8ch;overflow-wrap:anywhere}
+html[data-theme] :is(.main,dialog) .table-wrap td .btn {text-wrap:balance}
+html[data-theme] :is(.main,dialog) .badge.warn,
+html[data-theme] .assessment-status:is([data-status=waiting],[data-status=pending]) {
+  background:var(--warn-surface);color:var(--warn-ink);
+}
+html[data-theme] :is(.main,dialog) .error,
+html[data-theme] :is(.assessment-clock[data-urgent=true],.assessment-status[data-status=cancelled]) {
+  background:var(--error-surface);color:var(--error-ink);
+}
+html[data-theme] .app-frame:not(.exam-frame) .page-head {align-items:center;min-height:104px}
+html[data-theme] :is(.teacher-class-banner,.student-profile-head,.teacher-room-card,.topic-progress-card) {
+  background:linear-gradient(130deg,var(--panel-tint),var(--surface));border-color:var(--line);
+}
+html[data-theme] :is(.teacher-class-banner,.student-profile-head)>div {min-width:0}
+html[data-theme] .teacher-class-banner :is(h2,p) {color:var(--ink)}
+html[data-theme] .main .assessment-report-banner {
+  background:linear-gradient(112deg,var(--sidebar),var(--brand));color:#fff;
+}
+html[data-theme] .assessment-charts .assessment-bar small {color:var(--muted)}
+html[data-theme] .assessment-bar progress,
+html[data-theme] .assessment-bar progress::-webkit-progress-bar {background:var(--tint)}
+html[data-theme] .assessment-chart-pane {border-color:var(--line);background:var(--panel-tint)}
+html[data-theme] :is(.main,dialog) .assessment-question-nav [data-answered=true] {
+  background:var(--tint);border-color:var(--brand);color:var(--brand-2);
+}
+html[data-theme] :is(.main,dialog) .assessment-question-nav [aria-current=step] {
+  outline:2px solid var(--brand-2);outline-offset:1px;
+}
+html[data-theme] .competency-choice[aria-pressed=true] {background:var(--brand);border-color:var(--brand);color:white}
+html[data-theme] :is(.assessment-bar,.competency-levels,.workspace-list-item) {overflow-wrap:anywhere}
+html[data-theme] .lesson-row-copy .topic-pill {margin-inline-end:.45em}
+[data-theme=night] :is(.main,dialog) .assessment-sample {background:var(--warn-surface);color:var(--warn-ink)}
+
+@media (max-width:620px) {
+  html[data-theme] .app-frame:not(.exam-frame) .page-head {min-height:82px}
+  html[data-theme] .main :is(.dashboard-stats,.overview-metrics) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-theme] .teacher-class-banner {align-items:stretch;flex-direction:column}
+  html[data-theme] .teacher-class-banner>.field {width:100%;min-width:0}
+  html[data-theme] .main .assessment-report-banner {gap:12px}
+  html[data-theme] .main .assessment-toolbar {align-items:stretch}
+  html[data-theme] .main .assessment-toolbar .btn {flex:1 1 auto}
+}

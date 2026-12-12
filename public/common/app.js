@@ -23,6 +23,7 @@
   }
   function renderLogin() {
     LQ.router.stop();document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    LQ.theme.reset();
     document.title='Đăng nhập · Learning Quizz';
     const form=ui.form('Đăng nhập',async data => {await LQ.api('login',data);await boot();},
       ui.field('Tên đăng nhập',ui.input('username',{required:true,autocomplete:'username'})),

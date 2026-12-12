@@ -4,7 +4,7 @@
   async function mountTeacherMonitor({api,root,ui,navigate,params}) {
     const {el,button,field,input,card,table}=ui,{badge}=LQ.assessment;
     const roomId=params.roomId,screen=el('div',{class:'stack'}),warning=el('p',{class:'hint',role:'status'});
-    let stopped=false,loading=false;
+    let stopped=false,inFlight=null;
     root.classList.add('assessment-page');
     root.replaceChildren(button('Về danh sách phòng',()=>navigate('rooms')),screen,warning);
     function operation(label,action,userId,extra=[]) {
@@ -16,6 +16,7 @@
     const run=(action,data={})=>async()=>{await api(action,{roomId,...data});await refresh(true);};
     function draw({room,students,events}) {
       const active=room.status==='active',waiting=room.status==='waiting';
+      const scrollPositions=[...screen.querySelectorAll('.table-wrap')].map(node=>node.scrollLeft);
       screen.replaceChildren(card(room.title,el('div',{class:'row push'},el('p',{class:'muted'},
         room.className+' · '+ui.date(room.startsAt)+' đến '+ui.date(room.endsAt)+' · Đề v'+room.examVersion),badge(room.status)),
         el('div',{class:'row'},
@@ -42,13 +43,27 @@
         ui.date(at),({openWaiting:'Mở phòng chờ',startRoom:'Bắt đầu',finishRoom:'Kết thúc',finishExpired:'Hết giờ',
           cancelRoom:'Hủy phòng',approveStudent:'Duyệt',extend:'Bù '+log.minutes+' phút',transfer:'Đổi máy',
           publishResults:'Công bố',answerVisibility:'Đổi quyền xem đáp án'})[log.type]??log.type,name,log.reason]))));
+      screen.querySelectorAll('.table-wrap').forEach((node,i)=>{node.scrollLeft=scrollPositions[i]??0;});
     }
     async function refresh(force=false) {
-      if (stopped || loading || (!force && screen.contains(document.activeElement))) return;
-      loading=true;
-      try {const data=await api('getRoomMonitor',{roomId});if (!stopped) {draw(data);warning.textContent='';}}
-      catch(e) {if (force) throw e;warning.textContent='Chưa cập nhật được phòng. Đang thử lại.';}
-      finally {loading=false;}
+      if (stopped || (!force && screen.contains(document.activeElement))) return;
+      if (inFlight) {
+        if (!force) return;
+        await inFlight.catch(()=>{});
+        if (stopped) return;
+        if (inFlight) return refresh(true);
+      }
+      const request=api('getRoomMonitor',{roomId});
+      inFlight=request;
+      try {
+        const data=await request;
+        if (!stopped && (force || !screen.contains(document.activeElement))) {
+          draw(data);warning.textContent='';
+        }
+      } catch(error) {
+        if (force) throw error;
+        warning.textContent='Chưa cập nhật được phòng. Đang thử lại.';
+      } finally {inFlight=null;}
     }
     await refresh(true);
     const timer=setInterval(()=>refresh(),4500);

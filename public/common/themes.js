@@ -47,5 +47,11 @@
       el('div',{class:'theme-settings-meta'},el('p',{class:'hint'},'Chọn một giao diện để đổi màu ngay trên thiết bị này.'),status),
       el('div',{class:'theme-picker',role:'group','aria-label':'Chọn giao diện'},options));
   }
-  window.LQ.theme = {init,picker};
+  function reset() {
+    delete document.documentElement.dataset.theme;
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(document.documentElement).getPropertyValue('--sidebar').trim();
+  }
+
+  window.LQ.theme = {init,picker,reset};
 })();
