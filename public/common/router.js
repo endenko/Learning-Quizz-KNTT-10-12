@@ -35,7 +35,19 @@
     host.replaceChildren(ui.el('div',{class:'page-head'},ui.el('h1',{},title)),root);
     document.title=title+' · Learning Quizz';
     document.querySelectorAll('.side-nav a').forEach(a => a.getAttribute('href')==='#'+key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-    const frame=document.querySelector('.app-frame');frame?.classList.remove('menu-open');document.querySelector('.menu-toggle')?.setAttribute('aria-expanded','false');
+    const frame=document.querySelector('.app-frame');
+    const wasOpen=frame?.classList.contains('menu-open');
+    frame?.classList.remove('menu-open');
+    const menu=frame?.querySelector('.menu-toggle');
+    if (menu) {
+      menu.setAttribute('aria-expanded','false');
+      menu.textContent='Menu';
+      if (wasOpen && document.activeElement?.closest('.sidebar')) {
+        const heading=host.querySelector('h1');
+        heading.tabIndex=-1;
+        heading.focus({preventScroll:true});
+      }
+    }
     frame?.classList.toggle('exam-frame',key==='attempt' && pages.has(user.role+'/'+key));
     const mount=pages.get(user.role+'/'+key)||pages.get('all/'+key);
     if (!mount) {root.replaceChildren(ui.empty('Chức năng kiểm tra chính thức đang chờ ghép mô-đun của Người 2.'));return;}
