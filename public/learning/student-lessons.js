@@ -71,7 +71,7 @@
             class:'lesson-row','data-lesson-id':l.id,'aria-label':'Mở bài '+l.number+' · '+l.title+' · '+label,
             href:'#lessons?'+new URLSearchParams({...state(),lessonId:l.id})
           },el('span',{class:'lesson-number','aria-hidden':'true'},String(l.number).padStart(2,'0')),
-            el('div',{class:'lesson-row-copy'},el('h3',{},l.title),el('small',{class:'muted'},
+            el('div',{class:'lesson-row-copy'},el('h3',{},l.title),el('span',{class:'topic-pill','data-topic':l.topic},l.topic+'. '+(topics[l.topic]||'')),el('small',{class:'muted'},
               el('span',{class:'lesson-compact-number'},'Bài '+l.number+' · '),'SGK trang '+l.pages)),
             el('span',{class:'lesson-state','data-read':String(Boolean(l.read))},label),
             el('span',{class:'lesson-chevron','aria-hidden':'true'}));
@@ -108,14 +108,19 @@
     root.replaceChildren(el('div',{class:'row'},button('Danh sách bài',() => navigate('lessons',{
       track:catalogTrack,topic:params.topic,status:params.status
     }))),
-      card('Bài '+lesson.number+' · '+lesson.title,el('p',{class:'muted'},'Chủ đề '+(topics[lesson.topic]||lesson.topic)),
+      card('Bài '+lesson.number+' · '+lesson.title,el('p',{class:'topic-pill','data-topic':lesson.topic},lesson.topic+'. '+(topics[lesson.topic]||lesson.topic)),
         el('h3',{},'Mục tiêu'),el('ul',{},(theory.goals||[]).map(t => el('li',{},rich(t))))),
       card('Sách giáo khoa',el('p',{},book.title+' · Trang '+book.pages),
         textbookImages&&textbookViewer(ui,lesson,book),
         el('details',{class:'report-disclosure',open:!textbookImages},el('summary',{},'Mở bằng tệp PDF trên máy'),
           ui.field('Chọn tệp SGK PDF trên máy',pdf),open)),
-      card('Video ôn bài',el('p',{class:'muted'},'Các ý chính và một câu vận dụng có đáp án. Nội dung trình bày trên slide.'),
+      card('Video ôn bài',el('p',{class:'muted'},'Video bài giảng theo chương trình Kết nối tri thức. Có thể chọn video đã tuyển chọn hoặc tìm thêm bài giảng phù hợp.'),
+        theory.video?el('div',{class:'youtube-featured'},el('iframe',{src:'https://www.youtube-nocookie.com/embed/'+theory.video.id,title:theory.video.title,loading:'lazy',allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',allowfullscreen:true}),el('p',{},theory.video.title),el('small',{class:'muted'},theory.video.author||'YouTube')):null,
+        el('a',{class:'btn primary',href:theory.videoSearch,target:'_blank',rel:'noopener'},theory.video?'Xem video khác trên YouTube':'Tìm video bài '+lesson.number+' trên YouTube'),
         el('video',{class:'lesson-video',controls:true,playsinline:true,preload:'metadata',src:lesson.video,'aria-label':'Video bài '+lesson.number})),
+      theory.example?card('Ví dụ minh họa',el('p',{},theory.example)):null,
+      theory.acronyms?.length?card('Từ viết tắt và thuật ngữ',ui.table(['Viết tắt','Ý nghĩa'],theory.acronyms.map(a=>[el('strong',{},a.key),a.definition]))):null,
+      theory.terms?.length?card('Từ khóa cần nhớ',ui.table(['Thuật ngữ','Giải thích'],theory.terms.map(t=>[el('strong',{},t.term),t.def]))):null,
       ...theory.sections.map(s => card(s.title,...s.blocks.map(b => block(b,ui)))),
       card('Ghi nhớ',el('ul',{},(theory.remember||[]).map(t => el('li',{},rich(t))))),
       card('Học liệu của lớp',materials.length?materials.map(m => el('details',{},el('summary',{},m.title),LQ.materialContent(m))):ui.empty('Giáo viên chưa đăng học liệu cho bài này.')),
