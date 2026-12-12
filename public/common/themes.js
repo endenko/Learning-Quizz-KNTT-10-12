@@ -22,7 +22,7 @@
   }
   function picker() {
     const options = themes.map(([id,name,icon]) => el('button',{
-      type:'button',class:'theme-option','data-palette':id,'aria-pressed':id === document.documentElement.dataset.theme,
+      type:'button',class:'theme-option','data-palette':id,'aria-pressed':String(id === document.documentElement.dataset.theme),
       onclick:() => {
         apply(id);
         try { localStorage.setItem(storageKey,id); } catch {}
@@ -33,3 +33,4 @@
   }
   window.LQ.theme = {init,picker};
 })();
+
