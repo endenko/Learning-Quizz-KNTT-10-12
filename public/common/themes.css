@@ -222,3 +222,10 @@ html[data-theme] .lesson-row-copy .topic-pill {margin-inline-end:.45em}
   html[data-theme] .main .assessment-toolbar {align-items:stretch}
   html[data-theme] .main .assessment-toolbar .btn {flex:1 1 auto}
 }
+
+html[data-theme] :is(.main,dialog) :is(input,textarea)::placeholder {color:var(--muted);opacity:1}
+.room-exam-field {align-self:start;gap:4px;min-width:0}
+.room-exam-selection {display:none;overflow-wrap:anywhere}
+@media(max-width:620px) {
+  .room-exam-selection:not(:empty) {display:block;margin:0}
+}

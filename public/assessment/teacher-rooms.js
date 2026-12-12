@@ -23,9 +23,11 @@
         field('Năm bắt đầu năm học',input('schoolYear',{type:'number',min:2000,max:2099,placeholder:'Theo ngày tổ chức',value:room?.schoolYear??''})),
         field('Học kỳ báo cáo',ui.select('semester',[['','Theo đề hoặc lịch thi'],['1','Học kỳ I'],['2','Học kỳ II']],room?.semester??'')));
       const examSelect=ui.select('examId',compatible.map(e=>[e.id,e.title+' · Khối '+e.grade+' · v'+e.examVersion]));
+      const selectedExam=el('p',{class:'hint room-exam-selection','aria-hidden':'true'});
       const classSelect=ui.select('classId',[]);
       function setClasses() {
         const grade=compatible.find(e=>e.id===examSelect.value)?.grade;
+        selectedExam.textContent=examSelect.selectedOptions[0]?.textContent??'';
         const matching=classes.filter(c=>ui.grade(c)===grade);
         classSelect.replaceChildren(...matching.map(c=>el('option',{value:c.id},c.name)));
       }
@@ -44,7 +46,7 @@
         if (result.joinCode) showCode(result.joinCode,result.room);
         else {ui.toast('Đã lưu phòng.');await navigate('rooms');}
       },!room&&el('div',{class:'assessment-fields'},
-        field('Đề đã phát hành',examSelect),field('Lớp dự thi',classSelect)),scheduleFields,
+        el('div',{class:'stack room-exam-field'},field('Đề đã phát hành',examSelect),selectedExam),field('Lớp dự thi',classSelect)),scheduleFields,
       check('shuffleQuestions','Đảo câu trong từng phần',room?.shuffleQuestions??true),
       check('shuffleOptions','Đảo phương án trắc nghiệm',room?.shuffleOptions??true),
       room&&check('rotateCode','Tạo mã vào phòng mới',false),
