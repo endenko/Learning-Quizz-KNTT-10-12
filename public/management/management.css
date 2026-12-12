@@ -2,3 +2,24 @@
 .management-page .card form{max-width:720px}
 .management-page .card>h2{margin-bottom:0}
 .management-page code{font-family:ui-monospace,monospace}
+
+
+.management-page .card>h2 {font-size:1.12rem}
+.teacher-dashboard .card,.teacher-class-page .card {border-radius:14px;box-shadow:0 5px 20px #18395708}
+.teacher-hero {margin-bottom:18px}
+.teacher-hero .row {flex-wrap:wrap}
+.account-hero {justify-content:flex-start;margin-bottom:18px;background:linear-gradient(120deg,#eaf3ff,#f8fbff)}
+.account-avatar {display:grid;place-items:center;flex:none;width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,#1e5c94,#4199b2);color:#fff;font-size:1.4rem;font-weight:800;box-shadow:0 8px 20px #1c609b2a}
+.account-hero>div:nth-child(2) {flex:1;min-width:0}
+.account-hero p {margin:0;color:#536b83}
+.account-status {padding:7px 12px;border-radius:30px;background:#e1f5e9;color:#216544;font-weight:750;font-size:.82rem;white-space:nowrap}
+.account-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.account-details {display:grid;gap:0;margin:0}
+.account-details>div {display:grid;grid-template-columns:minmax(110px,.7fr) minmax(0,1.3fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.account-details dt {color:var(--muted);font-size:.9rem}
+.account-details dd {margin:0;font-weight:700;overflow-wrap:anywhere}
+.account-page .card {border-radius:14px}
+@media(max-width:700px) {
+ .account-grid {grid-template-columns:minmax(0,1fr)}
+ .account-hero {align-items:flex-start;flex-wrap:wrap}
+}
