@@ -110,6 +110,7 @@
 .topic-pill {display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 10px;border-radius:30px;background:#e7f0ff;color:#275d91;font-size:.82rem;font-weight:700}
 .youtube-featured {display:grid;gap:8px}
 .youtube-featured iframe {display:block;width:min(100%,900px);aspect-ratio:16/9;border:0;border-radius:13px;background:#142840}
+.youtube-featured iframe[src^="https://www.youtube-nocookie.com/"] {min-height:200px}
 .youtube-featured p {margin:0;font-weight:700}
 .teacher-class-banner {align-items:end}
 .teacher-class-banner>.field {width:min(280px,100%)}

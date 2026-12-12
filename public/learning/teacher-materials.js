@@ -7,10 +7,11 @@
     const {el}=LQ.ui, body=el('div',{class:'material-body'});
     if (m.bodyFormat==='html') body.innerHTML=m.body;else body.textContent=m.body;
     const video=m.video;
-    const embed=video?.provider==='youtube'&&/^[\w-]{11}$/.test(video.id)?'https://www.youtube-nocookie.com/embed/'+video.id:
+    const embed=video?.provider==='youtube'&&/^[\w-]{11}$/.test(video.id)?'https://www.youtube-nocookie.com/embed/'+video.id+'?playsinline=1':
       video?.provider==='vimeo'&&/^\d{6,12}$/.test(video.id)?'https://player.vimeo.com/video/'+video.id+'?dnt=1':null;
     return el('div',{class:'stack'},m.body&&body,embed&&el('div',{class:'youtube-featured'},
-      el('iframe',{src:embed,title:m.title,loading:'lazy',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin'})),
+      el('iframe',{src:embed,title:m.title,loading:'lazy',allowfullscreen:true,allow:'encrypted-media; picture-in-picture',
+        referrerpolicy:'strict-origin-when-cross-origin'})),
       (m.links||[]).map(l => el('a',{href:l.url,target:'_blank',rel:'noopener noreferrer'},video?'Mở video ở trang gốc':l.title||l.url)));
   };
   LQ.classLessonVideo=(plan,title)=>LQ.materialContent({title,video:plan.video,links:[{url:plan.videoUrl}]});

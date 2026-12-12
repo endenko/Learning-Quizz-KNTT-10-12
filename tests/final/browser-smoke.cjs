@@ -80,6 +80,7 @@ function executable() {
     await dlg.getByLabel('Tiêu đề bài giảng').fill('Bài giảng riêng của 12A1');
     await dlg.getByLabel('Mục tiêu của lớp').fill('Giải thích ví dụ trên lớp.');
     await dlg.getByLabel('Nội dung bài giảng').fill('So sánh hai ứng dụng nhóm đã dùng.');
+    await dlg.getByLabel('Video bài học (YouTube hoặc Vimeo)').fill('https://www.youtube.com/watch?v=DWJt5krDHY8');
     await dlg.getByRole('button',{name:'Lưu bài giảng cho lớp'}).click();
     await dlg.waitFor({state:'hidden'});
     const student=await session('hs01',{width:390,height:844});
@@ -308,10 +309,16 @@ function executable() {
     await student.getByRole('button',{name:'Xem bài',exact:true}).click();
     await student.getByRole('columnheader',{name:'Đáp án',exact:true}).waitFor();
     await route(student,'Học tập');
+    await student.route('https://www.youtube-nocookie.com/**',url=>url.fulfill({body:'',contentType:'text/html'}));
     await student.locator('.lesson-row[data-lesson-id="2"]').click();
     await student.getByRole('heading',{name:'Bài 2 · Bài giảng riêng của 12A1'}).waitFor();
     await student.getByText('So sánh hai ứng dụng nhóm đã dùng.',{exact:true}).waitFor();
     await student.getByText('Xem lý thuyết và ghi nhớ mặc định',{exact:true}).waitFor();
+    const embed=student.locator('iframe[src*="DWJt5krDHY8"]');
+    assert.match(await embed.getAttribute('src'),/\?playsinline=1$/);
+    assert.ok((await embed.boundingBox()).height>=200);
+    const contentOrder=await student.locator('.page-body > section h2').allTextContents();
+    assert.ok(contentOrder.indexOf('Video bài học của lớp')<contentOrder.indexOf('Sách giáo khoa'));
     assert.deepEqual(errors,[]);console.log('PASS · Desktop và mobile · phân tích bài luyện, bảng điểm lớp, học kỳ và công bố.');
   } finally {
     if (browser) await browser.close();
