@@ -114,7 +114,7 @@ html[data-theme=night] :is(.competency-explorer h4,.competency-detail-title stro
 .report-disclosure>summary,.assessment-results-tabs small,.official-highlight>span,.official-highlight small,
 .histogram-column,.practice-score-dial span) {color:var(--ink)}
 html[data-theme=night] :is(.official-highlight strong,.assessment-metrics .metric strong,.lesson-catalog .lesson-row:hover h3,
-.teacher-class-banner .eyebrow) {color:var(--brand-2)}
+.teacher-class-banner .eyebrow,.student-profile-head .eyebrow) {color:var(--brand-2)}
 html[data-theme=night] .hero-progress {background:var(--surface);border-color:var(--line)}
 html[data-theme=night] .hero-progress strong {color:var(--brand-2)}
 html[data-theme=night] .practice-score-dial>div {background:var(--surface);color:var(--ink)}
@@ -198,7 +198,7 @@ html[data-theme] .teacher-class-banner :is(h2,p) {color:var(--ink)}
 html[data-theme] .main .assessment-report-banner {
   background:linear-gradient(112deg,var(--sidebar),var(--brand));color:#fff;
 }
-html[data-theme] .assessment-charts .assessment-bar small {color:var(--muted)}
+html[data-theme] .assessment-bar small {color:var(--muted)}
 html[data-theme] .assessment-bar progress,
 html[data-theme] .assessment-bar progress::-webkit-progress-bar {background:var(--tint)}
 html[data-theme] .assessment-chart-pane {border-color:var(--line);background:var(--panel-tint)}
