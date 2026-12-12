@@ -1,0 +1,587 @@
+{
+  "1": {
+    "id": "W5sviVD_ALg",
+    "title": "Tin học 12 Bài 1: Làm quen với Trí tuệ nhân tạo - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "2": {
+    "id": "KCVS9hsRpx4",
+    "title": "Tin học 12 Bài 2: Trí tuệ nhân tạo trong khoa học và đời sống - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "3": {
+    "id": "IOxQ2cdUlms",
+    "title": "Tin học 12 Bài 3: Một số thiết bị mạng thông dụng - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "4": {
+    "id": "ksxk5JmgXDU",
+    "title": "Tin học 12 Bài 4: Giao thức mạng - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "5": {
+    "id": "YuWoCc7_64c",
+    "title": "Tin học 12 Bài 5: Thực hành chia sẻ tài nguyên trên mạng - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "6": {
+    "id": "a0plZs4F9Y8",
+    "title": "Tin học 12 Bài 6: Giao tiếp và ứng xử trong không gian mạng - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "7": {
+    "id": "HP26y1QL-Z8",
+    "title": "Tin học 12 Bài 7: HTML và cấu trúc trang web - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "8": {
+    "id": "zQP4Ykr_vEE",
+    "title": "Tin học 12 Bài 8: Định dạng văn bản - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "9": {
+    "id": "dkJar4h-hhU",
+    "title": "Tin học 12 Bài 9: Tạo danh sách, bảng - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "10": {
+    "id": "Mr0sFQnesA4",
+    "title": "Tin học 12 Bài 10: Tạo liên kết - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "11": {
+    "id": "Im9uM6yDAB4",
+    "title": "Tin học 12 Bài 11: Chèn tệp tin đa phương tiện và khung nội tuyến vào trang web - Kết nối tri thức",
+    "channel": "VietJack THPT Official"
+  },
+  "12": {
+    "id": "i6RJLlpwwEM",
+    "title": "Tin học 12 Bài 12: Tạo biểu mẫu - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "13": {
+    "id": "vCUtu7U0EKk",
+    "title": "Tin Học 12 - Bài 13. Khái niệm, vai trò của CSS",
+    "channel": "IT-Master"
+  },
+  "14": {
+    "id": "J1OeaaB_DdY",
+    "title": "Tin Học 12 - Bài 14. Định dạng văn bản bằng CSS",
+    "channel": "IT-Master"
+  },
+  "15": {
+    "id": "zHPn0yDN_tY",
+    "title": "Tin Học 12 - Bài 15. Tạo màu cho chữ và nền",
+    "channel": "IT-Master"
+  },
+  "16": {
+    "id": "ZfdtSQ57Iqg",
+    "title": "Tin Học 12 - Bài 16. Định dạng khung",
+    "channel": "IT-Master"
+  },
+  "17": {
+    "id": "pE5krdeyg_U",
+    "title": "Tin Học 12 - Bài 17. Các mức ưu tiên của bộ chọn",
+    "channel": "IT-Master"
+  },
+  "18": {
+    "id": "3orOTbRSE3s",
+    "title": "Tin Học 12 - Bài 18: Thực hành tổng hợp thiết kế trang web",
+    "channel": "IT-Master"
+  },
+  "19": {
+    "id": "QFGJ6qLaxxA",
+    "title": "Tin Học 12 - Bài 19: Dịch vụ sửa chữa và bảo trì máy tính",
+    "channel": "IT-Master"
+  },
+  "20": {
+    "id": "V3rnG09XLU8",
+    "title": "Tin Học 12 - Bài 20: Nhóm nghề quản trị thuộc ngành Công nghệ thông tin",
+    "channel": "IT-Master"
+  },
+  "21": {
+    "id": "QRqgdl9hiYE",
+    "title": "Tin Học 12 - Bài 21: Hội thảo hướng nghiệp",
+    "channel": "IT-Master"
+  },
+  "22": {
+    "id": "Rcryg9CHnhM",
+    "title": "Tin học 12 - Tin học ứng dụng - Bài 22: Thực hành kết nối các thiết bị số",
+    "channel": "IT-Master"
+  },
+  "23": {
+    "id": "grNdxntaLEA",
+    "title": "Tin học 12 - Tin học ứng dụng - Bài 23: Chuẩn bị xây dựng trang web",
+    "channel": "IT-Master"
+  },
+  "24": {
+    "id": "zvwI35zYve4",
+    "title": "Tin học 12 - Tin học ứng dụng - Bài 24: Xây dựng phần đầu trang web",
+    "channel": "IT-Master"
+  },
+  "25": {
+    "id": "mhFFxI94CkQ",
+    "title": "Tin học 12 - Tin học ứng dụng - Bài 25: Xây dựng phần thân và chân trang web",
+    "channel": "IT-Master"
+  },
+  "26": {
+    "id": "wdBUE-oQu90",
+    "title": "Tin Học 12   Bài 26  Liên kết và thanh điều hướng",
+    "channel": "Qua Trần"
+  },
+  "27": {
+    "id": "siKFHI-GE5c",
+    "title": "Tin học 12 - Tin học ứng dụng - Bài 27: Biểu mẫu trên trang web",
+    "channel": "IT-Master"
+  },
+  "28": {
+    "id": "SIID6aJeR6M",
+    "title": "Tin Học 12 - Bài 28. Thực hành tổng hợp  | TVT Channel",
+    "channel": "TVT Channel"
+  },
+  "1001": {
+    "id": "xT90L1RjMRY",
+    "title": "Tin học 10 Bài 1: Thông tin và xử lí thông tin - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "1002": {
+    "id": "LDBk8xNaL0o",
+    "title": "📚 Tin Học 10 - KNTT | Bài 2: Vai trò của thiết bị thông minh và tin học đối với xã hội",
+    "channel": "Học liệu số online"
+  },
+  "1003": {
+    "id": "mdd_9ByVzSc",
+    "title": "Tin học 10 Bài 3: Một số kiểu dữ liệu và dữ liệu văn bản - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "1004": {
+    "id": "YrkK4U6BSrk",
+    "title": "Tin học 10 Bài 4: Hệ nhị phân và dữ liệu số nguyên - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "1005": {
+    "id": "gl3W2gwVhrU",
+    "title": "Tin Học 10 - Bài 5: Dữ liệu logic",
+    "channel": "IT-Master"
+  },
+  "1006": {
+    "id": "HZmdGAt80Zw",
+    "title": "Tin học 10 Bài 6: Dữ liệu âm thanh và hình ảnh - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "1007": {
+    "id": "fGqY1p3YuRY",
+    "title": "Tin học 10 Bài 7: Thực hành sử dụng thiết bị số thông dụng - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "1008": {
+    "id": "GsA1umN2csw",
+    "title": "Tin học 10 Bài 8: Mạng máy tính trong cuộc sống hiện đại - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "1009": {
+    "id": "E5JO8dv0zVw",
+    "title": "Tin Học 10 - Bài 9: An toàn trên không gian mạng",
+    "channel": "IT-Master"
+  },
+  "1010": {
+    "id": "xDkusYQlf2Q",
+    "title": "Tin Học 10 - Bài 10: Thực hành khai thác tài nguyên trên Internet",
+    "channel": "IT-Master"
+  },
+  "1011": {
+    "id": "V-lUKTpZg1k",
+    "title": "Tin Học 10 - Bài 11: Ứng xử trên môi trường số và nghĩa vụ tôn trọng bản quyền",
+    "channel": "IT-Master"
+  },
+  "1012": {
+    "id": "rhqtylR1zjY",
+    "title": "Tin Học 10 - Bài 12: Phần mềm thiết kế đồ họa",
+    "channel": "IT-Master"
+  },
+  "1013": {
+    "id": "A3RGE9Ry4b4",
+    "title": "Tin Học 10 - Bài 13: Bổ sung các đối tượng đồ họa",
+    "channel": "IT-Master"
+  },
+  "1014": {
+    "id": "fO5A-Q1jl-w",
+    "title": "Tin Học 10 - Bài 14: Làm việc với đối tượng đường và văn bản",
+    "channel": "IT-Master"
+  },
+  "1015": {
+    "id": "LTz90sOH2kI",
+    "title": "Tin Học 10 - Bài 15: Hoàn thiện hình ảnh đồ họa",
+    "channel": "IT-Master"
+  },
+  "1016": {
+    "id": "WAFMOxkTLqU",
+    "title": "Tin Học 10 - Bài 16: Ngôn ngữ lập trình bậc cao và Python",
+    "channel": "IT-Master"
+  },
+  "1017": {
+    "id": "fp_fQ8gNpNo",
+    "title": "Tin Học 10 - Bài 17: Biến và lệnh gán",
+    "channel": "IT-Master"
+  },
+  "1018": {
+    "id": "NyjwcV_at8Q",
+    "title": "Tin Học 10 - Bài 18: Các lệnh vào ra đơn giản",
+    "channel": "IT-Master"
+  },
+  "1019": {
+    "id": "_yXahOB6yU8",
+    "title": "BÀI 19: CÂU LỆNH RẼ NHÁNH IF | LẬP TRINH PYTHON | TIN HỌC 10 | KẾT NỐI TRI THỨC VỚI CUỘC SỐNG",
+    "channel": "365dha"
+  },
+  "1020": {
+    "id": "iIvizLSMIbQ",
+    "title": "Tin Học 10 - Bài 20: Câu lệnh lặp FOR",
+    "channel": "IT-Master"
+  },
+  "1021": {
+    "id": "8Qaw9XNGroM",
+    "title": "Tin Học 10 - Bài 21: Câu lệnh lặp WHILE",
+    "channel": "IT-Master"
+  },
+  "1022": {
+    "id": "7OMZwM_7eps",
+    "title": "Tin Học 10 - Bài 22: Kiểu dữ liệu danh sách",
+    "channel": "IT-Master"
+  },
+  "1023": {
+    "id": "fPjvxxRBKUg",
+    "title": "Tin Học 10 - Bài 23: Một số lệnh làm việc với dữ liệu danh sách",
+    "channel": "IT-Master"
+  },
+  "1024": {
+    "id": "LVQwH0p7Df4",
+    "title": "Tin Học 10 - Bài 24: Xâu kí tự",
+    "channel": "IT-Master"
+  },
+  "1025": {
+    "id": "q8pik4BaNTM",
+    "title": "Tin Học 10 - Bài 25: Một số lệnh làm việc với xâu kí tự",
+    "channel": "IT-Master"
+  },
+  "1026": {
+    "id": "3Jm_pBRzN_8",
+    "title": "Tin Học 10 - Bài 26: Hàm trong Python",
+    "channel": "IT-Master"
+  },
+  "1027": {
+    "id": "utPUELFJyvc",
+    "title": "Tin Học 10 - Bài 27: Tham số của hàm",
+    "channel": "IT-Master"
+  },
+  "1028": {
+    "id": "usTZcZL-KvU",
+    "title": "Tin Học 10 - Bài 28: Phạm vi của biến",
+    "channel": "IT-Master"
+  },
+  "1029": {
+    "id": "rmp1qMQZmtc",
+    "title": "Tin Học 10 - Bài 29: Nhận biết lỗi chương trình",
+    "channel": "IT-Master"
+  },
+  "1030": {
+    "id": "donqdiNyAq0",
+    "title": "Tin Học 10 - Bài 30: Kiểm thử và gỡ lỗi chương trình",
+    "channel": "IT-Master"
+  },
+  "1031": {
+    "id": "r9bKY5hHid0",
+    "title": "Bài 31: Thực hành viết chương trình đơn giản - Tin Học 10 - Kết nối tri thức",
+    "channel": "Tin học ĐCT"
+  },
+  "1032": {
+    "id": "TFwAkHXUhm8",
+    "title": "Tin Học 10 - Bài 32: Ôn tập lập trình Python",
+    "channel": "IT-Master"
+  },
+  "1033": {
+    "id": "MXxRXKD13Vs",
+    "title": "Tin Học 10 - Bài 33: Nghề thiết kế đồ họa máy tính",
+    "channel": "IT-Master"
+  },
+  "1034": {
+    "id": "y9iJhtknLsE",
+    "title": "Tin Học 10 - Bài 34: Nghề phát triển phần mềm",
+    "channel": "IT-Master"
+  },
+  "1101": {
+    "id": "3P-cYeTScr4",
+    "title": "Tin học 11 Bài 1: Hệ điều hành - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "1102": {
+    "id": "1aKgqqJw_yQ",
+    "title": "Tin học 11 Bài 2: Thực hành sử dụng hệ điều hành - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "1103": {
+    "id": "ZoLln6jv0ZI",
+    "title": "Tin Học 11- Bài 3. Phần mềm nguồn mở và phần mềm chạy trên Internet",
+    "channel": "IT-Master"
+  },
+  "1104": {
+    "id": "LzbmLs7XG3g",
+    "title": "Tin học 11 Bài 4: Bên trong máy tính - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "1105": {
+    "id": "-2AaRF3AjIk",
+    "title": "Tin Học 11 - Bài 5. Kết nối máy tính với các thiết bị số",
+    "channel": "IT-Master"
+  },
+  "1106": {
+    "id": "EUE_9H_3S2M",
+    "title": "TIN HỌC 11 BÀI 6: LƯU TRỮ VÀ CHIA SẺ TẬP TIN TRÊN INTERNET",
+    "channel": "Nguyễn Xuân Hồng IT"
+  },
+  "1107": {
+    "id": "cHzjerj2iAo",
+    "title": "Tin học 11 Bài 7: Thực hành tìm kiếm thông tin trên Internet - Kết nối tri thức (SGK Mới 2026)",
+    "channel": "VietJack THPT Official"
+  },
+  "1108": {
+    "id": "G2GmCZrrgbw",
+    "title": "Tin Học 11 -  Bài 8. Thực hành nâng cao sử dụng thư điện tử và mạng xã hội",
+    "channel": "IT-Master"
+  },
+  "1109": {
+    "id": "A7HEwPhWLqE",
+    "title": "Tin Học 11 - Bài 9. Giao tiếp an toàn trên Internet",
+    "channel": "IT-Master"
+  },
+  "1110": {
+    "id": "esjFcm0hjOQ",
+    "title": "Tin Học 11 - Bài 10. Lưu trữ dữ liệu và khai thác thông tin phục vụ quản lí",
+    "channel": "IT-Master"
+  },
+  "1111": {
+    "id": "ArE3hMDEl1c",
+    "title": "Tin Học 11- Bài 11. Cơ sở dữ liệu",
+    "channel": "IT-Master"
+  },
+  "1112": {
+    "id": "-Aub2iEwbio",
+    "title": "Tin Học 11 - Bài 12. Hệ quản trị cơ sở dữ liệu và hệ cơ sở dữ liệu",
+    "channel": "IT-Master"
+  },
+  "1113": {
+    "id": "sf8K84aFMP4",
+    "title": "Tin Học 11 - Bài 13. Cơ sở dữ liệu quan hệ",
+    "channel": "IT-Master"
+  },
+  "1114": {
+    "id": "cYMDM4IDl8U",
+    "title": "Tin Học 11 - Bài 14. SQL - Ngôn ngữ truy vấn có cấu trúc",
+    "channel": "IT-Master"
+  },
+  "1115": {
+    "id": "x8F0NNQA2sw",
+    "title": "Tin Học 11 - Bài 15. Bảo mật và an toàn hệ cơ sở dữ liệu",
+    "channel": "IT-Master"
+  },
+  "1116": {
+    "id": "mOJrdaGs2QA",
+    "title": "Tin Học 11 - Bài 16. Công việc quản trị cơ sở dữ liệu",
+    "channel": "IT-Master"
+  },
+  "1117": {
+    "id": "OICNS79D-OI",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 17. Quản trị cơ sở dữ liệu trên máy tính",
+    "channel": "IT-Master"
+  },
+  "1118": {
+    "id": "hx-MuSgIfak",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 18. Thực hành xác định cấu trúc bảng và các trường khóa",
+    "channel": "IT-Master"
+  },
+  "1119": {
+    "id": "yFb_LdEOoTs",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 19. Thực hành tạo lập cơ sở dữ liệu và các bảng",
+    "channel": "IT-Master"
+  },
+  "1120": {
+    "id": "06uU4WK87z0",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 20. Thực hành tạo lập các bảng có khóa ngoài",
+    "channel": "IT-Master"
+  },
+  "1121": {
+    "id": "aWHeIZM--tg",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 21. Thực hành cập nhật và truy xuất dữ liệu các bảng",
+    "channel": "IT-Master"
+  },
+  "1122": {
+    "id": "Y0_k9zV6Ods",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 22. Thực hành cập nhật bảng dữ liệu có tham chiếu",
+    "channel": "IT-Master"
+  },
+  "1123": {
+    "id": "boTNjrSTyLs",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 23. Thực hành truy xuất dữ liệu qua liên kết các bảng",
+    "channel": "IT-Master"
+  },
+  "1124": {
+    "id": "BHMIpXCNxz0",
+    "title": "Tin Học 11 -Bài 24: Thực hành: Sao lưu dữ liệu | TVT Channel",
+    "channel": "TVT Channel"
+  },
+  "1125": {
+    "id": "VwlqoLYVArY",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 25. Phần mềm chỉnh sửa ảnh",
+    "channel": "IT-Master"
+  },
+  "1126": {
+    "id": "JE7ttMAtyLs",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 26. Công cụ tinh chỉnh màu sắc và công cụ chọn",
+    "channel": "IT-Master"
+  },
+  "1127": {
+    "id": "i980NBKJH2g",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 27. Công cụ vẽ và một số ứng dụng",
+    "channel": "IT-Master"
+  },
+  "1128": {
+    "id": "6MOti_kXyz0",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 28. Tạo ảnh động",
+    "channel": "IT-Master"
+  },
+  "1129": {
+    "id": "cUzedg19270",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 29. Khám phá phần mềm làm phim",
+    "channel": "IT-Master"
+  },
+  "1130": {
+    "id": "aYEZ3-CGgG0",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 30. Biên tập phim",
+    "channel": "IT-Master"
+  },
+  "1131": {
+    "id": "LpF_rF1Wuks",
+    "title": "Tin Học 11 - Tin Học Ứng Dụng - Bài 31. Thực hành tạo phim hoạt hình",
+    "channel": "IT-Master"
+  },
+  "2117": {
+    "id": "_3mNSrVeH5Q",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 17. Dữ liệu mảng một chiều và hai chiều",
+    "channel": "IT-Master"
+  },
+  "2118": {
+    "id": "lbJujl6xzg0",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 18. Thực hành dữ liệu mảng một chiều và hai chiều",
+    "channel": "IT-Master"
+  },
+  "2119": {
+    "id": "HkWwVVHm5EQ",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 19. Bài toán tìm kiếm",
+    "channel": "IT-Master"
+  },
+  "2120": {
+    "id": "JGxnEgX9Uec",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 20. Thực hành bài toán tìm kiếm",
+    "channel": "IT-Master"
+  },
+  "2121": {
+    "id": "TfRVJTS5rv8",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 21. Các thuật toán sắp xếp đơn giản",
+    "channel": "IT-Master"
+  },
+  "2122": {
+    "id": "NnPgbY66300",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 22. Thực hành bài toán sắp xếp",
+    "channel": "IT-Master"
+  },
+  "2123": {
+    "id": "tgUbdtrDKEg",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 23. Kiểm thử và đánh giá chương trình",
+    "channel": "IT-Master"
+  },
+  "2124": {
+    "id": "I_LHGERHYHQ",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 24. Đánh giá độ phức tạp thời gian thuật toán",
+    "channel": "IT-Master"
+  },
+  "2125": {
+    "id": "bO3qZNB1hUo",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 25. Thực hành xác định độ phức tạp thời gian thuật toán",
+    "channel": "IT-Master"
+  },
+  "2126": {
+    "id": "7FiYfwIRk8U",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 26. Phương pháp làm mịn dần trong thiết kế chương trình",
+    "channel": "IT-Master"
+  },
+  "2127": {
+    "id": "GWyJ6qVkigk",
+    "title": "Tin Học 11-Khoa Học Máy Tính - Bài 27. Thực hành thiết kế chương trình theo phương pháp làm mịn dần",
+    "channel": "IT-Master"
+  },
+  "2128": {
+    "id": "lAQ96f7avFg",
+    "title": "Tin Học 11 - Khoa Học Máy Tính - Bài 28. Thiết kế chương trình theo mô đun",
+    "channel": "IT-Master"
+  },
+  "2129": {
+    "id": "lnjgbQ2k5Ic",
+    "title": "Tin học 11 (Kết nối tri thức) – Bài 29. Thực hành thiết kế chương trình theo mô đun",
+    "channel": "Nguyen Thanh Nhan"
+  },
+  "2130": {
+    "id": "NQB9WnhNvUY",
+    "title": "Tin học 11 (Kết nối tri thức) – Bài 30. Thiết lập thư viện cho chương trình",
+    "channel": "Nguyen Thanh Nhan"
+  },
+  "2131": {
+    "id": "ZghwEslcvOM",
+    "title": "Tin học 11 (Kết nối tri thức) – Bài 31. Thực hành thiết lập thư viện chương trình",
+    "channel": "Nguyen Thanh Nhan"
+  },
+  "2222": {
+    "id": "wceL1NgKHGg",
+    "title": "Tin Học 12 - Khoa học máy tính - Bài 22: Tìm hiểu thiết bị mạng",
+    "channel": "IT-Master"
+  },
+  "2223": {
+    "id": "FjRVVM_sNqM",
+    "title": "Tin Học 12 - Khoa học máy tính - Bài 23: Đường truyền mạng và ứng dụng",
+    "channel": "IT-Master"
+  },
+  "2224": {
+    "id": "eC78WYD8JiU",
+    "title": "Tin Học 12 - Khoa học máy tính - Bài 24: Sơ bộ về thiết kế mạng",
+    "channel": "IT-Master"
+  },
+  "2225": {
+    "id": "2QmHljtI9_s",
+    "title": "Tin Học 12 - Khoa học máy tính - Bài 25: Làm quen với Học máy",
+    "channel": "IT-Master"
+  },
+  "2226": {
+    "id": "aNgtK0igps0",
+    "title": "Tin Học 12 - Khoa học máy tính - Bài 26: Làm quen với Khoa học dữ liệu",
+    "channel": "IT-Master"
+  },
+  "2227": {
+    "id": "5E0YIbGiHrU",
+    "title": "Tin Học 12 - Khoa học máy tính - Bài 27: Máy tính và Khoa học dữ liệu",
+    "channel": "IT-Master"
+  },
+  "2228": {
+    "id": "IVVMdX4kWR0",
+    "title": "Tin Học 12 - Khoa học máy tính - Bài 28: Thực hành trải nghiệm trích rút thông tin và tri thức",
+    "channel": "IT-Master"
+  },
+  "2229": {
+    "id": "Fs1GecPiQ2c",
+    "title": "Tin Học 12 - Khoa học máy tính - Bài 29: Mô phỏng trong giải quyết vấn đề",
+    "channel": "IT-Master"
+  },
+  "2230": {
+    "id": "m3braVRt6Es",
+    "title": "Tin Học 12 - Khoa học máy tính - Bài 30: Ứng dụng mô phỏng trong giáo dục",
+    "channel": "IT-Master"
+  }
+}

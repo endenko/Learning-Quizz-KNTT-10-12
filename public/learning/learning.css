@@ -136,3 +136,7 @@
  .recommend-row {align-items:flex-start;flex-direction:column}
  .teacher-class-banner {align-items:stretch;flex-direction:column}
 }
+.lesson-case {padding:12px 16px;background:#eef6f7;border-radius:10px;margin:8px 0}
+.lesson-case summary {cursor:pointer;font-weight:600}
+.assessment-fullscreen-dialog .radar-panel {grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.assessment-fullscreen-dialog .assessment-charts {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}

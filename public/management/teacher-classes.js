@@ -29,16 +29,17 @@
         ui.el('span',{class:'eyebrow'},'HỒ SƠ HỌC SINH'),
         ui.el('h2',{},student.name),ui.el('p',{},student.id+' · '+selected.name)),
         ui.button('Xem ma trận năng lực',()=>openCompetency(student,data.assessment),'primary'));
-      ui.modal('Hồ sơ học tập · '+student.name,ui.el('div',{class:'student-profile'},header,kpis,
+      root.replaceChildren(ui.button('Quay lại danh sách lớp',()=>navigate('classes',{classId:selected.id})),ui.el('div',{class:'student-profile'},header,kpis,
         ui.card('Lịch sử học tập',history),
         ui.card('Nội dung cần củng cố',data.reviewSuggestions?.length?data.reviewSuggestions.map(r=>ui.el('p',{},r.title+' · '+r.wrong+' câu sai')):ui.empty('Chưa có dữ liệu cần củng cố.'))));
     }
+    if(params.userId){const student=students.find(s=>s.id===params.userId);if(!student)throw Error('Học sinh không thuộc lớp đã chọn.');await profile(student);return;}
     function fill() {
       const term=search.value.trim().toLocaleLowerCase('vi');
       const rows=students.filter(s=>(filter.value==='all'||Boolean(s.completed)===(filter.value==='submitted'))&&
         (!term||s.name.toLocaleLowerCase('vi').includes(term)||s.id.toLowerCase().includes(term)));
       roster.replaceChildren(ui.table(['Họ tên','Tên đăng nhập','Bài đã học','Bài đã luyện','Lượt đã nộp','Điểm luyện / 10','Năng lực'],
-        rows.map(s=>[ui.el('button',{type:'button',class:'student-name-link',onclick:()=>profile(s)},s.name),s.id,s.read,s.lessons,s.completed,ui.score(s.average),
+        rows.map(s=>[ui.el('a',{class:'student-name-link',href:'#classes?'+new URLSearchParams({classId:selected.id,userId:s.id})},s.name),s.id,s.read,s.lessons,s.completed,ui.score(s.average),
           s.completed?ui.button('Xem năng lực',async()=>{
             const {assessment}=await api('getStudentLearningAssessment',{classId:selected.id,userId:s.id});
             openCompetency(s,assessment);

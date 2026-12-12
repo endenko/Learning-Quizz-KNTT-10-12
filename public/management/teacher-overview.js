@@ -8,6 +8,15 @@
     const students=rosters.flatMap(r=>r.students),active=students.filter(s=>s.completed>0).length;
     const averages=students.map(s=>s.average).filter(Number.isFinite);
     const mean=averages.length?averages.reduce((a,b)=>a+b,0)/averages.length:null;
+    const search=ui.input('student-search',{type:'search',placeholder:'Tên hoặc tài khoản'});
+    const filter=ui.select('practice-status',[['all','Tất cả học sinh'],['submitted','Đã nộp bài'],['pending','Chưa nộp bài']],'all');
+    const directory=el('div');
+    function draw(){
+      const rows=classes.flatMap((c,i)=>rosters[i].students.filter(s=>(filter.value==='all'||(s.completed>0)===(filter.value==='submitted'))&&(s.name+' '+s.id).toLocaleLowerCase('vi').includes(search.value.trim().toLocaleLowerCase('vi'))).map(s=>[
+        el('a',{href:'#classes?'+new URLSearchParams({classId:c.id,userId:s.id})},s.name),c.name,s.completed,ui.score(s.average)]));
+      directory.replaceChildren(ui.table(['Học sinh','Lớp','Lượt đã nộp','Điểm TB'],rows,'Chưa tìm thấy học sinh.'));
+    }
+    filter.onchange=draw;search.oninput=draw;draw();
     root.classList.add('management-page','teacher-dashboard');
     root.replaceChildren(
       el('section',{class:'teacher-hero'},el('div',{},el('span',{class:'eyebrow'},'TEACHER WORKSPACE'),
@@ -26,6 +35,7 @@
             button('Mở lớp',()=>navigate('classes',{classId:c.id})));
         }):ui.empty('Chưa có lớp được phân công.')),
         card('Lịch kiểm tra và điểm công bố',assessment)),
+      card('Theo dõi học sinh',ui.field('Tìm học sinh',search),ui.field('Trạng thái luyện tập',filter),directory),
       card('Hoạt động cần chú ý',students.filter(s=>s.completed===0).length?
         el('p',{},students.filter(s=>s.completed===0).length+' học sinh chưa có lượt luyện tập. Mở lớp để xem chi tiết.'):
         ui.empty('Các học sinh đều đã có lượt luyện tập.')));
