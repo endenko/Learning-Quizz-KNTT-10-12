@@ -148,6 +148,25 @@ function executable() {
     await student.reload();
     await student.getByRole('radio').first().waitFor();
     assert.equal(await student.locator('input:checked').count(),1);
+    // Keep the old page from sending the answer before reload.
+    await student.getByRole('button',{name:'Câu sau',exact:true}).click();
+    const offlineChoice=student.getByRole('radio').first();
+    await student.context().setOffline(true);
+    await offlineChoice.check();
+    await student.getByText(/Chưa lưu được/).waitFor();
+    let oldDocument=true;
+    const holdSave=async route=>{
+      if(oldDocument&&route.request().postDataJSON()?.action==='saveAnswer') await route.abort('internetdisconnected');
+      else await route.continue();
+    };
+    await student.route('**/api',holdSave);
+    await student.context().setOffline(false);
+    await student.reload();
+    oldDocument=false;
+    await student.getByText('Đã lưu.',{exact:true}).waitFor();
+    await student.getByRole('button',{name:'Câu sau',exact:true}).click();
+    assert.equal(await offlineChoice.isChecked(),true);
+    await student.unroute('**/api',holdSave);
     assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await student.getByRole('button',{name:'Nộp bài',exact:true}).click();
     await student.getByRole('heading',{name:'Đã nộp bài'}).waitFor();
