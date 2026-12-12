@@ -12,20 +12,38 @@
     }
     const attemptId=state.attemptId;
     if (!params.attemptId && attemptId) history.replaceState(null,'','#attempt?attemptId='+encodeURIComponent(attemptId));
+    const draftKey='lq-exam-draft:'+attemptId;
     const pending=new Map(),alerts=new Set();
-    let offset=Date.now()-(state.serverNow??Date.now()),index=0,busy=false,dead=false,disposed=false,conflicted=false,full=false;
+    let draftRevision=state.revision;
+    if (!state.submitted && !state.cancelled) {
+      try {
+        const saved=JSON.parse(sessionStorage.getItem(draftKey));
+        if (Number.isInteger(saved?.revision) && Array.isArray(saved.answers)) {
+          const questionIds=new Set(state.questions.map(q=>q.id));
+          for (const [id,value] of saved.answers) if (questionIds.has(id)) pending.set(id,value);
+          if (pending.size) draftRevision=saved.revision;
+        }
+      } catch {}
+    }
+    function storeDraft() {
+      try {
+        if (pending.size) sessionStorage.setItem(draftKey,JSON.stringify({revision:draftRevision,answers:[...pending]}));
+        else sessionStorage.removeItem(draftKey);
+      } catch {}
+    }
+    let offset=Date.now()-(state.serverNow??Date.now()),index=0,busy=false,dead=false,disposed=false,conflicted=pending.size>0&&draftRevision!==state.revision,full=false;
     let lastSync=Date.now(),timer;
     const questionArea=el('div',{class:'stack'}),nav=el('div',{class:'assessment-question-nav','aria-label':'Điều hướng câu hỏi'}),
       clock=el('span',{class:'assessment-clock',role:'timer'}),saveStatus=el('p',{class:'hint',role:'status'}),
       tools=el('div',{class:'row'}),progress=el('p',{class:'hint'}),syncButton=button('Gửi lại đáp án chưa lưu',async()=>{
-        conflicted=false;await flush();
+        draftRevision=state.revision;conflicted=false;syncButton.hidden=true;storeDraft();await flush();
       });
     const remaining=()=>Math.max(0,state.deadlineAt-(Date.now()-offset));
     const effective=q=>pending.has(q.id)?(q.type==='tf'?{...state.answers[q.id],...pending.get(q.id)}:pending.get(q.id)):state.answers[q.id];
     const complete=q=>q.type==='mcq'?effective(q)!=null:q.statements.every(s=>effective(q)?.[s.label]!=null);
     const currentStatus=message=>{saveStatus.textContent=message;};
     function result() {
-      pending.clear();alerts.clear();clearInterval(timer);
+      pending.clear();storeDraft();alerts.clear();clearInterval(timer);
       root.replaceChildren(card(state.cancelled?'Phòng thi đã hủy':'Đã nộp bài',
         el('p',{},state.cancelled?'Liên hệ giáo viên phụ trách để biết lịch kiểm tra tiếp theo.':
           'Điểm sẽ xuất hiện trong mục Kết quả khi giáo viên công bố.'),
@@ -51,7 +69,8 @@
     function change(q,value) {
       if (dead || !remaining()) return;
       pending.set(q.id,q.type==='tf'?{...pending.get(q.id),...value}:value);
-      currentStatus('Đang lưu…');drawNav();void flush();
+      storeDraft();
+      currentStatus(conflicted?'Có đáp án chưa đồng bộ. Bấm gửi lại để lưu.':'Đang lưu…');drawNav();void flush();
     }
     function options(q) {
       const chosen=effective(q);
@@ -95,7 +114,7 @@
           const q=state.questions.find(x=>x.id===id);
           state.answers[id]=q.type==='tf'?{...state.answers[id],...value}:value;
           if (pending.get(id)===value) pending.delete(id);
-          serverUpdate(response);drawNav();
+          serverUpdate(response);draftRevision=state.revision;storeDraft();drawNav();
           currentStatus(pending.size?'Đang lưu…':'Đã lưu.');
         }
         if (!disposed && alerts.size && remaining()) {
@@ -112,7 +131,7 @@
               conflicted=pending.size>0;syncButton.hidden=!conflicted;
               currentStatus(conflicted?'Đã tải bản lưu mới. Bấm gửi lại để áp dụng lựa chọn đang chờ.':'Đã đồng bộ bài làm.');
             }
-          } catch (e) {conflicted=true;syncButton.hidden=true;currentStatus(e.message);}
+          } catch (e) {currentStatus(e.message);}
         } else currentStatus('Chưa lưu được. Hệ thống sẽ thử lại khi có kết nối.');
       } finally {busy=false;}
     }
@@ -145,7 +164,7 @@
         state=response;result();
       } finally {busy=false;}
     }
-    syncButton.hidden=true;
+    syncButton.hidden=!conflicted;
     if (document.documentElement.requestFullscreen) tools.append(button('Toàn màn hình',async()=>{
       if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
       full=!!document.fullscreenElement;
@@ -158,7 +177,9 @@
     root.classList.add('assessment-page','assessment-attempt');
     root.replaceChildren(card(state.title,el('div',{class:'row push'},progress,clock),el('div',{class:'row push'},leave,tools),
       el('div',{class:'row'},saveStatus,syncButton)),el('div',{class:'assessment-workspace'},card(null,questionArea),card('Câu hỏi',nav)));
-    select(0);void tick();
+    select(0);
+    if (pending.size) currentStatus(conflicted?'Máy chủ có bản lưu mới. Kiểm tra lựa chọn rồi bấm gửi lại.':'Đã khôi phục lựa chọn chưa lưu. Đang đồng bộ…');
+    void tick();
     timer=setInterval(tick,1000);
     document.addEventListener('visibilitychange',visibility);
     document.addEventListener('fullscreenchange',fullscreen);
