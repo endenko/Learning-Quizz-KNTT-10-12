@@ -9,12 +9,34 @@
     const current=exams.filter(exam=>tab==='shared'?exam.ownerId!==user.id:
       exam.ownerId===user.id && (tab!=='draft' || exam.status==='draft'));
     const area=el('div',{class:'stack assessment-editor'});
+    async function download(exam) {
+      const {filename,base64}=await api('exportExamWord',{examId:exam.id});
+      const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+      const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+      const link=el('a',{href:url,download:filename});document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
     function preview(exam) {
-      const questions=el('div',{class:'stack'},exam.questions.map((q,i)=>el('details',{},
-        el('summary',{},'Câu '+(i+1)+' · '+ui.score(q.score)+' điểm'),el('p',{},q.question??q.scenario),
-        el('ol',{type:q.type==='mcq'?'A':'a'},(q.options??q.statements).map((item,index)=>el('li',{},
-          typeof item==='string'?(index===q.answer?'✓ ':'')+item:item.text+' ['+(item.answer?'Đ':'S')+']'))))));
-      ui.modal(exam.title,questions);
+      const mcq=exam.questions.filter(q=>q.type==='mcq'),tf=exam.questions.filter(q=>q.type==='tf');
+      const actions=el('div',{class:'row'},exam.id&&button('Tải đề Word',()=>download(exam),'primary'),
+        exam.id&&exam.ownerId===user.id&&exam.status!=='archived'&&button('Chỉnh câu và đáp án',()=>{
+          dlg.close();editor(exam);
+        }));
+      const section=(title,items)=>items.length?el('section',{class:'stack'},el('h3',{},title),items.map((q,i)=>
+        el('details',{class:'assessment-item',open:i===0},
+          el('summary',{},'Câu '+(i+1)+' · '+(q.score==null?'Chưa có điểm':ui.score(q.score)+' điểm')),
+          el('div',{class:'stack'},el('p',{},(q.question??q.scenario)||'Chưa có nội dung'),
+            el('ol',{type:q.type==='mcq'?'A':'a'},q.type==='mcq'?(q.options??[]).map((option,index)=>
+              el('li',{},option||'Chưa nhập phương án',index===q.answer&&el('strong',{class:'badge'},'Đáp án đúng'))):
+              (q.statements??[]).map(part=>el('li',{},part.text||'Chưa nhập nhận định',' · ',
+                part.answer==null?'Chưa có đáp án':part.answer?'Đúng':'Sai',part.explanation&&el('p',{class:'hint'},part.explanation)))),
+            q.type==='mcq'&&el('p',{class:'hint'},q.answer==null?'Chưa chọn đáp án':([q.level,q.competency].filter(Boolean).join(' · '))),
+            q.explanation&&el('p',{class:'hint'},q.explanation))))):null;
+      const dlg=ui.modal(exam.title,el('div',{class:'stack'},actions,
+        el('p',{class:'hint'},mcq.length+' câu trắc nghiệm · '+tf.length+' câu đúng/sai · '+
+          ui.score(exam.questions.reduce((sum,q)=>sum+(q.score??0),0))+' điểm'),
+        section('Phần I · Trắc nghiệm',mcq),section('Phần II · Đúng/sai',tf)));
+      dlg.classList.add('exam-word-preview');
     }
     async function share(exam) {
       const {teachers}=await api('listTeachers'),checks=[];
@@ -46,7 +68,9 @@
       },el('div',{class:'assessment-fields'},field('Tên đề',title),field('Khối',grade),field('Kỳ kiểm tra',term),field('Học kỳ',semester)),
       container);
       area.replaceChildren(...(errors?[errors]:[]),card(exam.id?'Chỉnh sửa đề':'Đề mới',
-        el('p',{class:'hint'},exam.status==='published'?'Lưu thay đổi sẽ tạo phiên bản đề mới. Các phòng giữ phiên bản đã chọn.':'Đề cần đủ hai phần, tổng 10 điểm và có nhãn năng lực để phát hành.'),
+        el('p',{class:'hint'},exam.status==='published'?'Lưu thay đổi sẽ tạo phiên bản đề mới. Các phòng giữ phiên bản đã chọn.':
+          'Mở từng câu để sửa nội dung, đáp án, thang điểm và nhãn đánh giá. Đề cần đủ hai phần và tổng 10 điểm để phát hành.'),
+        el('div',{class:'row'},button('Xem trước đề',()=>preview({title:title.value||'Xem trước đề',questions}))),
         form,button('Đóng trình sửa',()=>area.replaceChildren())));
       area.scrollIntoView({block:'nearest'});
     }
@@ -81,10 +105,18 @@
       editor({title:chosen.title,grade:chosen.grade,questions:chosen.questions,templateId:chosen.id,term:chosen.term,semester:chosen.semester});
     },field('Đề giữa kỳ và cuối kỳ',termPicker));
     root.classList.add('assessment-page');
+    const guide=el('details',{class:'report-disclosure word-import-guide'},el('summary',{},'Cách soạn Word để hệ thống đọc đúng'),
+      el('ol',{},
+        el('li',{},'Tải mẫu và lưu dưới dạng .docx, tối đa 1 MiB. Gõ nhãn câu và phương án thành văn bản ở đầu dòng.'),
+        el('li',{},'Giữ hai tiêu đề phần. Mỗi phương án hoặc nhận định nằm trên một dòng riêng. Tệp nhập dùng văn bản thuần, không dùng ảnh, bảng hay danh sách đánh số tự động.'),
+        el('li',{},'Nhập mức NB, TH hoặc VD, năng lực NLa đến NLe và điểm. Câu trắc nghiệm dùng dòng “Đáp án: B” hoặc tô đỏ đúng một phương án. Mỗi ý đúng/sai kết thúc bằng [Đ] hoặc [S].'),
+        el('li',{},'Bấm Đọc đề Word, xem lỗi theo câu, mở Xem trước đề để kiểm đáp án, sửa trực tiếp và lưu bản nháp. Chỉ phát hành sau khi đề đủ 10 điểm.')),
+      el('div',{class:'assessment-fields'},
+        el('pre',{},'PHẦN I. TRẮC NGHIỆM\nCâu 1. (NB - NLa - 1đ)\nThiết bị nào dùng để nhập văn bản?\nA. Màn hình\nB. Bàn phím\nC. Máy in\nD. Loa\nĐáp án: B'),
+        el('pre',{},'PHẦN II. ĐÚNG/SAI\nCâu 1. (1đ)\nMột nhóm chuẩn bị lưu bài lên máy.\na) (NB - NLa) Có thể đặt tên cho tệp. [Đ]\nb) (TH - NLc) Đổi tên làm mất nội dung. [S]\nc) (NB - NLa) Tệp có thể nằm trong thư mục. [Đ]\nd) (TH - NLe) Có thể góp ý cho tệp chia sẻ. [Đ]')));
     root.replaceChildren(card('Nhập đề',el('div',{class:'row push'},el('a',{href:template,download:'exam-template.docx',class:'btn'},'Tải mẫu Word'),
       button('Soạn đề mới',()=>editor())),
-      el('p',{class:'hint'},'Chọn tệp .docx rồi bấm Đọc đề Word. Sau khi kiểm tra nội dung, chọn khối, lưu bản nháp và phát hành trong Kho đề.'),
-      upload),
+      guide,upload),
       card('Đề mẫu Kết nối tri thức',el('p',{class:'hint'},'40 câu trắc nghiệm, 5 câu đúng/sai. Ma trận 50% NB, 30% TH, 20% VD.'),useTemplate),area,
       card('Kho đề',el('div',{class:'tabs'},Object.entries(titles).map(([key,label])=>{
         const b=button(label,()=>navigate('exams',{tab:key}));b.setAttribute('aria-pressed',String(key===tab));return b;

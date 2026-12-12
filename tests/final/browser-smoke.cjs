@@ -75,6 +75,13 @@ function executable() {
     const dlg=teacher.getByRole('dialog');await dlg.getByLabel('Tiêu đề').fill('Học liệu kiểm tra giao diện');
     await dlg.getByLabel('Nội dung').fill('Xem lại mục tiêu của bài.');await dlg.getByRole('button',{name:'Đăng học liệu'}).click();
     await teacher.getByRole('cell',{name:'Học liệu kiểm tra giao diện'}).waitFor();
+    await teacher.getByLabel('Chọn bài học cần chỉnh').selectOption('2');
+    await teacher.getByRole('button',{name:'Chỉnh nội dung và video'}).click();
+    await dlg.getByLabel('Tiêu đề bài giảng').fill('Bài giảng riêng của 12A1');
+    await dlg.getByLabel('Mục tiêu của lớp').fill('Giải thích ví dụ trên lớp.');
+    await dlg.getByLabel('Nội dung bài giảng').fill('So sánh hai ứng dụng nhóm đã dùng.');
+    await dlg.getByRole('button',{name:'Lưu bài giảng cho lớp'}).click();
+    await dlg.waitFor({state:'hidden'});
     const student=await session('hs01',{width:390,height:844});
     await route(student,'Học tập');
     const lessonStatus=student.getByLabel('Trạng thái học');
@@ -179,7 +186,16 @@ function executable() {
     await teacher.getByRole('button',{name:'Đọc đề Word'}).click();
     await teacher.getByLabel('Tên đề',{exact:true}).fill('Kiểm tra giữa kỳ I');
     await teacher.getByLabel(/^Khối/).selectOption('12');
+    await teacher.getByRole('button',{name:'Xem trước đề',exact:true}).click();
+    await dlg.getByRole('heading',{name:'Phần I · Trắc nghiệm'}).waitFor();
+    await dlg.getByText('Đáp án đúng',{exact:true}).first().waitFor();
+    await dlg.getByRole('button',{name:'Đóng',exact:true}).click();
     await teacher.getByRole('button',{name:'Lưu đề',exact:true}).click();
+    await teacher.getByRole('row').filter({hasText:'Kiểm tra giữa kỳ I'}).getByRole('button',{name:'Xem đề',exact:true}).click();
+    const download=teacher.waitForEvent('download');
+    await dlg.getByRole('button',{name:'Tải đề Word',exact:true}).click();
+    assert.match((await download).suggestedFilename(),/\.docx$/);
+    await dlg.getByRole('button',{name:'Đóng',exact:true}).click();
     await teacher.getByRole('button',{name:'Phát hành',exact:true}).click();
     await route(teacher,'Phòng kiểm tra');
     const tzLocal=(ms)=>new Date(ms+7*3600000).toISOString().slice(0,16);
@@ -226,8 +242,31 @@ function executable() {
     assert.equal(await offlineChoice.isChecked(),true);
     await student.unroute('**/api',holdSave);
     assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await student.getByRole('button',{name:'Nộp bài',exact:true}).click();
+    let releaseSave, observeSave, submits=0;
+    const held=new Promise(resolve=>{releaseSave=resolve;});
+    const seen=new Promise(resolve=>{observeSave=resolve;});
+    const slowSave=async route=>{
+      const action=route.request().postDataJSON()?.action;
+      if (action==='saveAnswer') {observeSave();await held;}
+      if (action==='submitExam') submits++;
+      await route.continue();
+    };
+    await student.route('**/api',slowSave);
+    await student.getByRole('radio').nth(1).check();
+    await seen;
+    try {
+      await student.getByRole('button',{name:'Nộp bài',exact:true}).click();
+      const confirm=student.getByRole('dialog',{name:'Xác nhận nộp bài'});
+      await confirm.waitFor({timeout:2500}).catch(async error=>{
+        throw Error((await student.locator('#notices').innerText())||error.message);
+      });
+      await confirm.getByRole('button',{name:'Xác nhận nộp',exact:true}).click();
+      await confirm.getByText('Đang chờ lưu đáp án…',{exact:true}).waitFor();
+      assert.equal(submits,0);
+    } finally {releaseSave();}
     await student.getByRole('heading',{name:'Đã nộp bài'}).waitFor();
+    assert.equal(submits,1);
+    await student.unroute('**/api',slowSave);
     await teacher.getByRole('button',{name:'Kết thúc ngay'}).click();
     await teacher.getByLabel('Lý do', {exact:true}).fill('Đã hết giờ.');
     await teacher.getByRole('dialog').getByRole('button',{name:'Kết thúc phòng'}).click();
@@ -268,6 +307,11 @@ function executable() {
     assert.equal(await student.locator('canvas').count(),0);
     await student.getByRole('button',{name:'Xem bài',exact:true}).click();
     await student.getByRole('columnheader',{name:'Đáp án',exact:true}).waitFor();
+    await route(student,'Học tập');
+    await student.locator('.lesson-row[data-lesson-id="2"]').click();
+    await student.getByRole('heading',{name:'Bài 2 · Bài giảng riêng của 12A1'}).waitFor();
+    await student.getByText('So sánh hai ứng dụng nhóm đã dùng.',{exact:true}).waitFor();
+    await student.getByText('Xem lý thuyết và ghi nhớ mặc định',{exact:true}).waitFor();
     assert.deepEqual(errors,[]);console.log('PASS · Desktop và mobile · phân tích bài luyện, bảng điểm lớp, học kỳ và công bố.');
   } finally {
     if (browser) await browser.close();

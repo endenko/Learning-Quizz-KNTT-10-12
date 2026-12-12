@@ -249,3 +249,7 @@
 .assessment-fullscreen-dialog .assessment-chart-pane {padding:clamp(14px,2vw,24px)}
 .assessment-fullscreen-dialog .assessment-matrix table {font-size:clamp(12px,1vw,15px)}
 @media(max-width:850px) {.assessment-fullscreen-dialog .assessment-charts {grid-template-columns:minmax(0,1fr)}}
+.word-import-guide pre {margin:0;padding:12px;border-radius:8px;background:var(--tint);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.word-import-guide li+li {margin-top:8px}
+.exam-word-preview {width:min(900px,calc(100% - 28px));max-width:none}
+.exam-word-preview li .badge {margin-inline-start:8px}

@@ -68,6 +68,32 @@ test('Luyện tập cá nhân giữ thứ tự khi mở lại, phân biệt fals
   assert.equal(results.topicResults.length,1);assert.ok(results.reviewSuggestions.length);
   assert.ok(Number.isFinite(results.assessment.competencies.NLa.percent));
 });
+test('Bài giảng lớp thay nội dung và video đúng quyền, có thể khôi phục và chỉnh tiếp',async t=>{
+  const seed=fixtures();
+  const {call,login}=await app(t,seed);
+  const [teacher,peer,student,admin]=await Promise.all(['gv-demo','gv-hai','hs01','qtv-demo'].map(id=>login(id)));
+  const scope={classId:'c12',lessonId:1};
+  const learner={grade:12,lessonId:1};
+  const data={...scope,title:'AI ở lớp em',goals:'Giải thích khái niệm',body:'So sánh hai ứng dụng.',videoUrl:'https://youtu.be/dQw4w9WgXcQ'};
+  await call(student,'saveLessonPlan',data,403);
+  await call(peer,'getLessonPlan',scope,403);
+  await call(teacher,'saveLessonPlan',{...data,videoUrl:'https://example.org/random'},400);
+  assert.equal((await call(student,'getLesson',learner)).classLesson,null);
+  const first=await call(teacher,'saveLessonPlan',data);
+  assert.equal((await call(student,'getLesson',learner)).classLesson.body,data.body);
+  assert.deepEqual((await call(student,'getLesson',learner)).classLesson.video,{provider:'youtube',id:'dQw4w9WgXcQ'});
+  assert.ok(!(await call(student,'listMaterials')).materials.some(m=>m.title===data.title));
+  assert.equal((await call(student,'getLesson',{...learner,lessonId:2})).classLesson,null);
+  await call(teacher,'saveLessonPlan',data,409);
+  const reset=await call(teacher,'saveLessonPlan',{...scope,version:first.version,reset:true});
+  assert.equal((await call(student,'getLesson',learner)).classLesson,null);
+  await call(teacher,'saveLessonPlan',{...data,version:reset.version});
+  await call(admin,'classOwner',{classId:'c12',ownerId:'gv-hai'});
+  assert.equal((await call(student,'getLesson',learner)).classLesson,null);
+  await call(teacher,'saveLessonPlan',data,403);
+  await call(peer,'saveLessonPlan',{...data,title:'Bài giảng giáo viên mới'});
+  assert.equal((await call(student,'getLesson',learner)).classLesson.title,'Bài giảng giáo viên mới');
+});
 test('Học sinh làm bài giáo viên giao bằng dữ liệu riêng của lớp, sửa đề không đổi lượt đang làm',async t=>{
   const {call,login}=await app(t);
   const [gv,hs,other]=await Promise.all(['gv-demo','hs01','hs10'].map(id=>login(id)));

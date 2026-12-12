@@ -93,7 +93,7 @@
       catalog.classList.add('lesson-catalog');
       draw();root.replaceChildren(catalog);return;
     }
-    const {lesson,theory,materials,textbookImages}=await api('getLesson',{grade,lessonId:params.lessonId});
+    const {lesson,theory,materials,textbookImages,classLesson}=await api('getLesson',{grade,lessonId:params.lessonId});
     const book=lesson.books.find(b=>b.track===track)||lesson.books[0], selectedTrack=book.track;
     const pdf=el('input',{type:'file',accept:'.pdf,application/pdf'}),open=el('a',{class:'btn',target:'_blank',rel:'noopener',hidden:true},'Mở PDF tại trang bài');
     let url;
@@ -109,17 +109,24 @@
       el('summary',{},m.title),el('p',{class:'hint'},LQ.materialKind(m.kind)+(m.ownerName?' · '+m.ownerName:'')),
       LQ.materialContent(m),m.questionCount>0&&button('Làm bài tập',()=>navigate('practice',{materialId:m.id}),'primary'))):
       ui.empty('Giáo viên chưa đăng học liệu cho bài này.'));
+    const lessonTitle=classLesson?.title||lesson.title;
+    const goals=classLesson?.goals?classLesson.goals.split(/\r?\n/).filter(line=>line.trim()):theory.goals??[];
+    const standardTheory=[...theory.sections.map(s=>card(s.title,...s.blocks.map(b=>block(b,ui)))),
+      card('Ghi nhớ',el('ul',{},(theory.remember||[]).map(t=>el('li',{},rich(t)))))];
     root.replaceChildren(el('div',{class:'row'},button('Danh sách bài',() => navigate('lessons',{
       track:catalogTrack,topic:params.topic,status:params.status
     }))),
-      card('Bài '+lesson.number+' · '+lesson.title,el('p',{class:'topic-pill','data-topic':lesson.topic},lesson.topic+'. '+(topics[lesson.topic]||lesson.topic)),
-        el('h3',{},'Mục tiêu'),el('ul',{},(theory.goals||[]).map(t => el('li',{},rich(t))))),
+      card('Bài '+lesson.number+' · '+lessonTitle,el('p',{class:'topic-pill','data-topic':lesson.topic},lesson.topic+'. '+(topics[lesson.topic]||lesson.topic)),
+        el('h3',{},'Mục tiêu'),el('ul',{},goals.map(t=>el('li',{},rich(t))))),
+      classLesson?.body&&card('Nội dung bài giảng của lớp',el('p',{class:'hint'},classLesson.ownerName),
+        el('div',{class:'material-body'},rich(classLesson.body))),
       materials.length>0&&classMaterials,
       card('Sách giáo khoa',el('p',{},book.title+' · Trang '+book.pages),
         textbookImages&&textbookViewer(ui,lesson,book),
         el('details',{class:'report-disclosure',open:!textbookImages},el('summary',{},'Mở bằng tệp PDF trên máy'),
           ui.field('Chọn tệp SGK PDF trên máy',pdf),open)),
-      card('Video ôn bài',el('p',{class:'muted'},'Video bài giảng theo chương trình Kết nối tri thức. Có thể chọn video đã tuyển chọn hoặc tìm thêm bài giảng phù hợp.'),
+      classLesson?.video&&card('Video bài học của lớp',LQ.classLessonVideo(classLesson,lessonTitle)),
+      !classLesson?.video&&card('Video ôn bài',el('p',{class:'muted'},'Video bài giảng theo chương trình Kết nối tri thức. Có thể chọn video đã tuyển chọn hoặc tìm thêm bài giảng phù hợp.'),
         theory.video?el('div',{class:'youtube-featured'},el('iframe',{src:'https://www.youtube-nocookie.com/embed/'+theory.video.id,title:theory.video.title,referrerpolicy:'strict-origin-when-cross-origin',loading:'lazy',allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',allowfullscreen:true}),el('p',{},theory.video.title),el('small',{class:'muted'},theory.video.author||'YouTube')):null,
         theory.video&&el('a',{class:'btn',href:theory.video.url,target:'_blank',rel:'noopener'},'Mở bài giảng trên YouTube'),
         el('a',{class:'btn primary',href:theory.videoSearch,target:'_blank',rel:'noopener'},theory.video?'Xem video khác trên YouTube':'Tìm video bài '+lesson.number+' trên YouTube'),
@@ -127,8 +134,7 @@
       card('Ví dụ vận dụng',theory.example&&el('p',{},theory.example),theory.examples.map(x=>el('details',{class:'lesson-case'},el('summary',{},x.question),el('p',{},x.solution)))),
       (theory.abbreviations.length||theory.acronyms.length)?card('Từ viết tắt và thuật ngữ',ui.table(['Viết tắt','Tên đầy đủ','Ý nghĩa'],[...theory.abbreviations,...theory.acronyms.filter(a=>!theory.abbreviations.some(r=>r[0]===a.key)).map(a=>[a.key,...a.definition.split(' — ')])])):null,
       theory.terms?.length?card('Từ khóa cần nhớ',ui.table(['Thuật ngữ','Giải thích'],theory.terms.map(t=>[el('strong',{},t.term),t.def]))):null,
-      ...theory.sections.map(s => card(s.title,...s.blocks.map(b => block(b,ui)))),
-      card('Ghi nhớ',el('ul',{},(theory.remember||[]).map(t => el('li',{},rich(t))))),
+      classLesson?.body?el('details',{class:'card report-disclosure'},el('summary',{},'Xem lý thuyết và ghi nhớ mặc định'),el('div',{class:'stack'},standardTheory)):standardTheory,
       materials.length===0&&classMaterials,
       el('div',{class:'row'},read?el('span',{class:'badge'},'Đã học'):button('Đánh dấu đã học',async () => {
         await api('markLessonRead',{grade,lessonId:lesson.id});await LQ.router.render();

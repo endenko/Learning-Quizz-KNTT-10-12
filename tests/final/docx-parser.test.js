@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const Zip=require('adm-zip');
 const {parseDocx}=require('../../lib/assessment/docx-parser');
+const {exportWord}=require('../../lib/assessment/docx-export');
 const template='public/assessment/templates/exam-template.docx';
 test('Mẫu tải xuống đọc được; báo vị trí và nhiều lỗi khi sửa nhãn',()=>{
   const bytes=fs.readFileSync(template);
@@ -16,6 +17,15 @@ test('Mẫu tải xuống đọc được; báo vị trí và nhiều lỗi khi 
   assert.ok(invalid.errors.some(e=>e.code==='MISSING_ANSWER' && e.paragraph>0));
   assert.ok(invalid.errors.some(e=>e.code==='MISSING_COMPETENCY'));
   assert.equal(parseDocx(Buffer.from('zip')).errors[0].code,'INVALID_DOCX');
+});
+test('Xuất Word và nhập lại lời giải, phương án, đáp án và nhãn bài học',()=>{
+  const source=parseDocx(fs.readFileSync(template)).questions;
+  Object.assign(source[0],{question:'Biểu thức a < b & b > c',lesson:1,topic:'A',explanation:'So sánh < và >.'});
+  source.find(q=>q.type==='tf').statements[0].explanation='Ví dụ cần giải thích.';
+  const exported=exportWord({title:'Bản đề kiểm thử',questions:source});
+  const restored=parseDocx(exported);
+  assert.equal(restored.valid,true,JSON.stringify(restored.errors));
+  assert.deepEqual(restored.questions,source);
 });
 test('Nhập Word với đầu đề, câu hỏi cùng dòng và khóa đáp án viết riêng',()=>{
   const zip=new Zip(fs.readFileSync(template));

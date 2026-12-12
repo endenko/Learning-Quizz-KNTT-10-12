@@ -9,6 +9,16 @@
     const {el,button,field,input}=LQ.ui,ui=LQ.ui;
     const questions=structuredClone(initial);
     const list=el('div',{class:'stack'}),totals=el('p',{class:'hint',role:'status'});
+    const jump=ui.select('question-jump',[]);
+    jump.onchange=()=>{
+      if (jump.value==='') return;
+      const question=list.children[Number(jump.value)];
+      if (question) {
+        question.open=true;question.querySelector('summary').focus();
+        question.scrollIntoView({block:'nearest'});
+      }
+      jump.value='';
+    };
     const updateTotal=()=>{totals.textContent=questions.length+' câu · '+ui.score(questions.reduce((sum,q)=>sum+(q.score??0),0))+(official?' / 10 điểm':' điểm gốc');};
     function dynamic(control,action) {control.addEventListener('input',()=>action(control.value));return control;}
     const text=(label,value,callback)=>field(label,dynamic(el('textarea',{rows:2,required:true},value??''),callback));
@@ -21,6 +31,11 @@
     }
     function draw() {
       updateTotal();
+      if (official) {
+        jump.disabled=!questions.length;
+        jump.replaceChildren(el('option',{value:''},'Chọn câu'),...questions.map((q,i)=>el('option',{value:i},
+          'Câu '+(i+1)+' · '+((q.question??q.scenario)||'Chưa nhập nội dung').slice(0,65))));
+      }
       list.replaceChildren(...questions.map((q,i)=>{
         const key=q.id+'-'+i;
         const body=q.type==='mcq'
@@ -41,7 +56,7 @@
     }
     const append=type=>{questions.push(make(type,crypto.randomUUID()));draw();};
     const actions=el('div',{class:'row'},button('Thêm câu trắc nghiệm',()=>append('mcq')),button('Thêm câu đúng/sai',()=>append('tf')));
-    const container=el('div',{class:'stack'},totals,list,actions);
+    const container=el('div',{class:'stack'},totals,official&&field('Đi tới câu',jump),list,actions);
     container.addEventListener('invalid',event=>{const details=event.target.closest('details');if (details) details.open=true;},true);
     draw();
     return {container,questions};

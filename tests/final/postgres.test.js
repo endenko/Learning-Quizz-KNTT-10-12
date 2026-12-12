@@ -25,6 +25,9 @@ test('PostgreSQL cục bộ chạy migration v3–v7, RPC theo vai trò, CAS và
   assert.ok(Number.isFinite(result.result.score));
   await learning.markLessonRead(student);
   assert.ok((await learning.getLesson(student)).materials.some(m=>m.id===material.id));
+  const plan=await learning.saveLessonPlan({...teacher,data:{classId:'c12',lessonId:1,body:'Bài giảng riêng của lớp'}});
+  assert.equal(plan.version,1);
+  assert.equal((await learning.getLesson(student)).classLesson.body,'Bài giảng riêng của lớp');
   // Keep minimal legacy-shaped fixtures to verify the v6 persistence contract.
   const write=async(who,col,doc,version=null)=>db('p1_write',col,doc.id,{actor:who,sessionVersion:'demo-'+who,doc},version);
   const exam={id:'exam-local',ownerId:'gv-hai',schemaVersion:2,sharedTeacherIds:['gv-demo']};

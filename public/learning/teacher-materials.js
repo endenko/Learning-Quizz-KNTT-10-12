@@ -13,6 +13,7 @@
       el('iframe',{src:embed,title:m.title,loading:'lazy',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin'})),
       (m.links||[]).map(l => el('a',{href:l.url,target:'_blank',rel:'noopener noreferrer'},video?'Mở video ở trang gốc':l.title||l.url)));
   };
+  LQ.classLessonVideo=(plan,title)=>LQ.materialContent({title,video:plan.video,links:[{url:plan.videoUrl}]});
   LQ.registerPage('teacher','materials',async ({root,api,ui,navigate,params}) => {
     const {el,card,field,select,input,button,form}=ui;
     const {classes}=await api('listClasses');
@@ -23,9 +24,36 @@
     const filter=select('classId',classes.map(c => [c.id,c.name]),c.id);
     filter.onchange=() => navigate('materials',{classId:filter.value});
     const redraw=() => navigate('materials',{classId:c.id});
+    const lessonOptions=lessons.map(l=>[l.id,'Bài '+l.number+' · '+l.title+
+      ({cs:' · Khoa học máy tính',ict:' · Tin học ứng dụng'}[l.track]??'')]);
+    const lessonPicker=select('classLesson',lessonOptions);
+    async function editLesson() {
+      const lesson=lessons.find(l=>String(l.id)===lessonPicker.value);
+      if (!lesson) return;
+      const keys={classId:c.id,lessonId:lesson.id};
+      const {plan,version}=await api('getLessonPlan',keys);
+      const base={...keys,version};
+      const lessonTitle=input('title',{value:plan?.title??'',placeholder:lesson.title,maxlength:150});
+      const goals=el('textarea',{name:'goals',rows:3,maxlength:3000,placeholder:'Mỗi mục tiêu trên một dòng'},plan?.goals??'');
+      const body=el('textarea',{name:'body',rows:9,maxlength:20000,placeholder:'Viết lý thuyết, ví dụ, hướng dẫn thực hành…'},plan?.body??'');
+      const video=input('videoUrl',{type:'url',value:plan?.videoUrl??'',maxlength:500,placeholder:'https://www.youtube.com/watch?v=…'});
+      const save=form('Lưu bài giảng cho lớp',async data=>{
+        await api('saveLessonPlan',{...base,...data});
+        dialog.close();ui.toast('Đã cập nhật bài học cho lớp '+c.name+'.');
+      },el('p',{class:'hint'},'Phần bỏ trống sẽ dùng nội dung mặc định của bài. Sau khi lưu, học sinh trong lớp thấy bản cập nhật khi mở bài học.'),
+      field('Tiêu đề bài giảng',lessonTitle),field('Mục tiêu của lớp',goals),field('Nội dung bài giảng',body),
+      field('Video bài học (YouTube hoặc Vimeo)',video));
+      const restore=plan&&button('Khôi phục nội dung mặc định',async()=>{
+        if (!ui.confirm('Khôi phục bài giảng mặc định cho lớp '+c.name+'?')) return;
+        await api('saveLessonPlan',{...base,reset:true});
+        dialog.close();ui.toast('Đã khôi phục nội dung mặc định cho lớp '+c.name+'.');
+      });
+      const dialog=ui.modal('Chỉnh bài học · '+c.name,el('div',{class:'stack'},el('p',{},'Bài '+lesson.number+' · '+lesson.title),save,restore));
+      dialog.classList.add('material-editor');
+    }
     function editor(old) {
       let dialog;
-      const lesson=select('lessonId',lessons.map(l => [l.id,'Bài '+l.number+' · '+l.title]),old?.lessonId ?? lessons[0]?.id);
+      const lesson=select('lessonId',lessonOptions,old?.lessonId ?? lessons[0]?.id);
       const kind=select('kind',Object.entries(kinds),old?.kind??'lesson');
       const body=el('textarea',{name:'body',maxlength:20000});
       body.value=old?.bodyFormat==='html'?new DOMParser().parseFromString(old.body,'text/html').body.textContent:old?.body||'';
@@ -62,8 +90,11 @@
       return [m.title,LQ.materialKind(m.kind),'Bài '+(byId.get(m.lessonId)?.number||m.lessonId),m.ownerName,actions];
     });
     root.classList.add('learning-page');
-    root.replaceChildren(card('Học liệu theo lớp',el('p',{class:'hint'},'Học sinh nhìn thấy học liệu trong đúng bài học. Bài tập có đáp án cũng xuất hiện trong mục Luyện tập.'),
-      el('div',{class:'row'},field('Chọn lớp',filter),button('Đăng học liệu',() => editor(),'primary')),
+    root.replaceChildren(card('Bài học của lớp',el('p',{class:'hint'},'Chỉnh mục tiêu, nội dung giảng dạy và video học sinh thấy khi mở bài.'),
+      el('div',{class:'assessment-fields'},field('Chọn lớp',filter),field('Chọn bài học cần chỉnh',lessonPicker)),
+      el('div',{class:'row'},button('Chỉnh nội dung và video',editLesson,'primary'))),
+      card('Học liệu theo lớp',el('p',{class:'hint'},'Bổ sung tài liệu, câu hỏi thảo luận hoặc bài tập chấm điểm cho từng bài.'),
+      el('div',{class:'row'},button('Đăng học liệu',() => editor(),'primary')),
       ui.table(['Tiêu đề','Loại','Bài học','Người đăng','Thao tác'],rows,'Lớp chưa có học liệu.')));
   });
 })();

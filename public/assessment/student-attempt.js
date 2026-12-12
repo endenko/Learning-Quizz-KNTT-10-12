@@ -31,8 +31,8 @@
         else sessionStorage.removeItem(draftKey);
       } catch {}
     }
-    let offset=Date.now()-(state.serverNow??Date.now()),index=0,busy=false,dead=false,disposed=false,conflicted=pending.size>0&&draftRevision!==state.revision,full=false;
-    let lastSync=Date.now(),timer;
+    let offset=Date.now()-(state.serverNow??Date.now()),index=0,dead=false,disposed=false,conflicted=pending.size>0&&draftRevision!==state.revision,full=false;
+    let lastSync=Date.now(),timer,work=null,confirmation=null,submitting=false;
     const questionArea=el('div',{class:'stack'}),nav=el('div',{class:'assessment-question-nav','aria-label':'Điều hướng câu hỏi'}),
       clock=el('span',{class:'assessment-clock',role:'timer'}),saveStatus=el('p',{class:'hint',role:'status'}),
       tools=el('div',{class:'row'}),progress=el('p',{class:'hint'}),syncButton=button('Gửi lại đáp án chưa lưu',async()=>{
@@ -44,6 +44,7 @@
     const currentStatus=message=>{saveStatus.textContent=message;};
     function result() {
       pending.clear();storeDraft();alerts.clear();clearInterval(timer);
+      confirmation?.close();
       root.replaceChildren(card(state.cancelled?'Phòng thi đã hủy':'Đã nộp bài',
         el('p',{},state.cancelled?'Liên hệ giáo viên phụ trách để biết lịch kiểm tra tiếp theo.':
           'Điểm sẽ xuất hiện trong mục Kết quả khi giáo viên công bố.'),
@@ -67,7 +68,7 @@
       drawNav();
     }
     function change(q,value) {
-      if (dead || !remaining()) return;
+      if (dead || submitting || !remaining()) return;
       pending.set(q.id,q.type==='tf'?{...pending.get(q.id),...value}:value);
       storeDraft();
       currentStatus(conflicted?'Có đáp án chưa đồng bộ. Bấm gửi lại để lưu.':'Đang lưu…');drawNav();void flush();
@@ -104,10 +105,14 @@
       if (state.submitted || state.cancelled) {result();return;}
       serverUpdate(fresh);dead=remaining()===0;if (redraw) select(index);
     }
-    async function flush() {
-      if (busy || disposed || conflicted || state.submitted || state.cancelled || !remaining()) return;
-      busy=true;
-      try {
+    function runSync(task) {
+      work=Promise.resolve().then(task).finally(()=>{work=null;});
+      return work;
+    }
+    function flush() {
+      if (work) return work;
+      if (disposed || conflicted || state.submitted || state.cancelled || !remaining()) return;
+      return runSync(async()=>{try {
         while (!disposed && pending.size && remaining()) {
           const [id,value]=pending.entries().next().value;
           const response=await api('saveAnswer',{attemptId,questionId:id,value,revision:state.revision});
@@ -133,7 +138,7 @@
             }
           } catch (e) {currentStatus(e.message);}
         } else currentStatus('Chưa lưu được. Hệ thống sẽ thử lại khi có kết nối.');
-      } finally {busy=false;}
+      }});
     }
     async function tick() {
       if (disposed || state.submitted || state.cancelled) return;
@@ -141,37 +146,59 @@
       clock.textContent=seconds?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'0:00';
       clock.dataset.urgent=String(seconds<=60);
       if (!seconds && !dead) {dead=true;select(index);currentStatus('Hết giờ. Đang kiểm tra tình trạng nộp trên máy chủ…');}
-      if (busy) return;
+      if (work || submitting) return;
       if (dead || !conflicted && !pending.size && Date.now()-lastSync>12000) {
-        busy=true;try {await refresh();}
-        catch(error){currentStatus(error.message);if (error.status===409) conflicted=true;}
-        finally {busy=false;lastSync=Date.now();}
+        await runSync(async()=>{
+          try {await refresh();}
+          catch(error){currentStatus(error.message);if (error.status===409) conflicted=true;}
+          finally {lastSync=Date.now();}
+        });
       } else if (pending.size || alerts.size) await flush();
     }
-    function violation(type) {if (!dead && !disposed && !state.submitted && !state.cancelled) {alerts.add(type);void flush();}}
+    function violation(type) {if (!dead && !submitting && !disposed && !state.submitted && !state.cancelled) {alerts.add(type);void flush();}}
     const visibility=()=>{if (document.hidden) violation('visibility');};
     const fullscreen=()=>{if (!document.fullscreenElement && full) {full=false;violation('fullscreen');}};
     const beforeUnload=event=>{if (pending.size) {event.preventDefault();event.returnValue='';}};
-    async function submit() {
-      if (!ui.confirm('Nộp bài kiểm tra? Các đáp án đã lưu sẽ được chấm.')) return;
-      if (busy) throw Error('Đang lưu đáp án. Vui lòng đợi xác nhận.');
-      await flush();
-      if (pending.size || conflicted) throw Error('Cần xử lý đáp án chưa lưu trước khi nộp.');
-      if (state.submitted || state.cancelled) return;
-      busy=true;
-      try {
-        const response=await api('submitExam',{attemptId});
-        state=response;result();
-      } finally {busy=false;}
+    function askToSubmit() {
+      if (confirmation?.open) return;
+      const message=el('p',{class:'hint',role:'status'});
+      const back=button('Quay lại làm bài',()=>dialog.close());
+      const confirm=button('Xác nhận nộp',async()=>{
+        submitting=true;back.disabled=true;
+        try {
+          message.textContent='Đang chờ lưu đáp án…';
+          await work;
+          if (disposed || state.submitted || state.cancelled) return;
+          if (remaining()) await flush();else await refresh();
+          if (disposed || state.submitted || state.cancelled) return;
+          if (pending.size || conflicted) throw Error('Đáp án chưa đồng bộ. Hãy quay lại bài để kiểm tra kết nối hoặc gửi lại đáp án.');
+          message.textContent='Đang nộp bài…';
+          try {state=await api('submitExam',{attemptId});}
+          catch (error) {
+            // A lost response can follow a successful write. Confirm against the same attempt.
+            await refresh().catch(()=>{});
+            if (!state.submitted && !state.cancelled) throw error;
+          }
+          if (!disposed) result();
+        } catch (error) {message.textContent=error.message;}
+        finally {submitting=false;back.disabled=false;}
+      },'primary');
+      const dialog=el('dialog',{'aria-labelledby':'submit-exam-title'},el('div',{class:'stack'},
+        el('h2',{id:'submit-exam-title'},'Xác nhận nộp bài'),
+        el('p',{},progress.textContent+'. Sau khi nộp, em không thể đổi đáp án.'),
+        message,el('div',{class:'row'},back,confirm)));
+      dialog.addEventListener('cancel',event=>{if (submitting) event.preventDefault();});
+      dialog.addEventListener('close',()=>{dialog.remove();if (confirmation===dialog) confirmation=null;},{once:true});
+      confirmation=dialog;document.body.append(dialog);dialog.showModal();
     }
     syncButton.hidden=!conflicted;
     if (document.documentElement.requestFullscreen) tools.append(button('Toàn màn hình',async()=>{
       if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
       full=!!document.fullscreenElement;
     }));
-    tools.append(button('Nộp bài',submit,'primary'));
+    tools.append(button('Nộp bài',askToSubmit,'primary'));
     const leave=button('Về phòng',()=>{
-      if ((pending.size||busy) && !ui.confirm('Có đáp án chưa xác nhận đã lưu. Em muốn rời trang?')) return;
+      if ((pending.size||work) && !ui.confirm('Có đáp án chưa xác nhận đã lưu. Em muốn rời trang?')) return;
       return navigate('exams');
     });
     root.classList.add('assessment-page','assessment-attempt');
@@ -185,7 +212,7 @@
     document.addEventListener('fullscreenchange',fullscreen);
     window.addEventListener('beforeunload',beforeUnload);
     return ()=>{
-      disposed=true;clearInterval(timer);
+      disposed=true;clearInterval(timer);confirmation?.close();
       document.removeEventListener('visibilitychange',visibility);document.removeEventListener('fullscreenchange',fullscreen);
       window.removeEventListener('beforeunload',beforeUnload);
       if (document.fullscreenElement && full) void document.exitFullscreen().catch(()=>{});
