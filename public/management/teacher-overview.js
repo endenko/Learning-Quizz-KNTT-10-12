@@ -1,27 +1,39 @@
 (() => {
   'use strict';
   const LQ=window.LQ;
-  LQ.registerPage('teacher','overview',async ({root,api,ui,navigate,user}) => {
-    const {el,card,button,table}=ui;
+  LQ.registerPage('teacher','overview',async ({root,api,ui,navigate,user})=>{
+    const {el,card,button}=ui;
     const [{classes},assessment]=await Promise.all([api('listClasses'),LQ.summaryContent({ui,user})]);
-    const counts=await Promise.all(classes.map(c=>api('listClassStudents',{classId:c.id}).then(r=>r.students.length)));
-    root.classList.add('management-page');
+    const rosters=await Promise.all(classes.map(c=>api('getClassLearningProgress',{classId:c.id})));
+    const students=rosters.flatMap(r=>r.students),active=students.filter(s=>s.completed>0).length;
+    const averages=students.map(s=>s.average).filter(Number.isFinite);
+    const mean=averages.length?averages.reduce((a,b)=>a+b,0)/averages.length:null;
+    root.classList.add('management-page','teacher-dashboard');
     root.replaceChildren(
-      el('section',{class:'workspace-intro'},el('div',{class:'stack'},
-        el('h2',{},'Lớp học và kiểm tra'),el('p',{},'Quản lý học liệu, chuẩn bị đề và theo dõi phòng thi của các lớp bạn phụ trách.')),
+      el('section',{class:'teacher-hero'},el('div',{},el('span',{class:'eyebrow'},'TEACHER WORKSPACE'),
+        el('h2',{},'Bảng điều khiển giảng dạy'),
+        el('p',{},'Quản lí lớp học, theo dõi tiến độ và hỗ trợ học sinh theo dữ liệu học tập.')),
         el('div',{class:'row'},button('Mở ngân hàng đề',()=>navigate('exams'),'primary'),button('Xem phòng thi',()=>navigate('rooms')))),
-      el('div',{class:'cards overview-metrics'},ui.metric('Lớp phụ trách',classes.length),ui.metric('Tổng học sinh',counts.reduce((a,b)=>a+b,0))),
-      el('div',{class:'overview-columns'},
-        card('Lớp của tôi',table(['Lớp','Sĩ số','Danh sách'],classes.map((c,i)=>[c.name,counts[i],
-          button('Mở lớp',()=>navigate('classes',{classId:c.id}))]),'Chưa có lớp được phân công.')),
-        card('Lịch kiểm tra',assessment)));
+      el('div',{class:'cards dashboard-stats'},ui.metric('Lớp phụ trách',classes.length),
+        ui.metric('Tổng học sinh',students.length),ui.metric('Học sinh đã luyện',active),
+        ui.metric('Điểm luyện trung bình',mean==null?'—':ui.score(mean)+'/10')),
+      el('div',{class:'dashboard-columns'},
+        card('Tình hình từng lớp',classes.length?classes.map((c,i)=>{
+          const list=rosters[i].students,done=list.filter(s=>s.completed).length;
+          return el('div',{class:'teacher-room-card'},el('div',{},el('h3',{},c.name),
+            el('p',{class:'hint'},list.length+' học sinh · '+done+' đã luyện')),
+            el('progress',{max:Math.max(1,list.length),value:done}),
+            button('Mở lớp',()=>navigate('classes',{classId:c.id})));
+        }):ui.empty('Chưa có lớp được phân công.')),
+        card('Lịch kiểm tra và điểm công bố',assessment)),
+      card('Hoạt động cần chú ý',students.filter(s=>s.completed===0).length?
+        el('p',{},students.filter(s=>s.completed===0).length+' học sinh chưa có lượt luyện tập. Mở lớp để xem chi tiết.'):
+        ui.empty('Các học sinh đều đã có lượt luyện tập.')));
   });
   LQ.summaryContent=async function({ui,user}) {
-    const {el,empty}=ui;
-    const data=await LQ.examSummary(),rooms=data?.rooms??[],recent=data?.recentResults??[];
+    const {el,empty}=ui,data=await LQ.examSummary(),rooms=data?.rooms??[],recent=data?.recentResults??[];
     const status={scheduled:'Đã lên lịch',waiting:'Đang chờ',active:'Đang thi'};
-    const teacher=user.role==='teacher';
-    const route=teacher?'rooms':'exams';
+    const teacher=user.role==='teacher',route=teacher?'rooms':'exams';
     const roomRows=rooms.slice(0,4).map(room=>el('li',{class:'workspace-list-item'},
       el('div',{},el('strong',{},room.title),el('p',{class:'hint'},ui.date(room.startsAt)+' · '+room.className)),
       LQ.assessment?.badge(room.status)??el('span',{class:'badge'},status[room.status]??room.status)));
