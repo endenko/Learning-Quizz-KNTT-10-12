@@ -216,3 +216,24 @@
 @media(max-width:620px) {
   .assessment-charts .radar-panel {grid-template-columns:minmax(0,1fr)}
 }
+
+.competency-explorer {grid-column:1/-1;border:1px solid #c9dce8;border-radius:14px;background:linear-gradient(116deg,#eff9f7,#f6f9ff 68%);padding:18px 20px}
+.competency-explorer h4 {margin:0;color:#193953;font-size:1rem}
+.competency-choices {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.competency-choice {appearance:none;border:1px solid #b6cbd8;border-radius:20px;background:#fff;color:#284961;font:inherit;font-size:.85rem;font-weight:600;padding:7px 14px;cursor:pointer}
+.competency-choice:hover {border-color:#176386}
+.competency-choice[aria-pressed=true] {background:#174c68;color:white;border-color:#174c68}
+.competency-choice:focus-visible {outline:3px solid #e39639;outline-offset:2px}
+.competency-detail-title {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.competency-detail-title strong {color:#14656c;font-size:.9rem}
+.competency-levels {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.competency-levels>div {display:grid;gap:4px;padding:8px 10px;border:1px solid #d9e7ed;border-radius:9px;background:#ffffffdf}
+.competency-levels small {color:#456075}
+.competency-levels progress {width:100%;height:6px;accent-color:#177980}
+.radar-stage {box-shadow:inset 0 0 0 1px #d8e5ef;background-image:radial-gradient(ellipse at 21% 0%,#dff4f0,transparent 65%),radial-gradient(#c7d7e8 1px,transparent 1px);background-size:auto,13px 13px}
+@media(max-width:500px) {
+  .competency-explorer {padding:12px}
+  .competency-choice {padding:7px 10px}
+  .competency-levels {gap:5px}
+  .competency-levels>div {padding:6px}
+}

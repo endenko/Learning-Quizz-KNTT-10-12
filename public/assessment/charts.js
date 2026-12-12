@@ -122,13 +122,32 @@
           el('strong',{},row.correct+'/'+row.total),row.lowSample&&el('small',{},'Ít dữ liệu'))))));
   }
   const badge=key=>el('span',{class:'assessment-status','data-status':key},status[key]??key);
+  function competencyExplorer(stats) {
+    const panel=el('div',{class:'competency-detail','aria-live':'polite'});
+    const initial=keys.reduce((lowest,key)=>stats.competencies[key].percent<stats.competencies[lowest].percent?key:lowest,keys[0]);
+    const choices=keys.map(key=>el('button',{type:'button',class:'competency-choice',onclick:()=>select(key)},key));
+    function select(key) {
+      choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(keys[i]===key)));
+      const skill=stats.competencies[key],cells=stats.matrix[key];
+      panel.replaceChildren(el('div',{class:'competency-detail-title'},el('h4',{},competencyNames[key]),
+        el('strong',{},skill.correct+'/'+skill.total+' ý đúng')),
+        el('div',{class:'competency-levels'},levels.map(level=>{
+          const cell=cells[level];
+          return el('div',{},el('small',{},levelNames[level]),el('strong',{},cell.total?cell.correct+'/'+cell.total:'—'),
+            el('progress',{value:cell.percent??0,max:100,'aria-label':levelNames[level]+' · '+percent(cell)}));
+        })));
+    }
+    select(initial);
+    return el('section',{class:'competency-explorer'},el('h4',{},'Khám phá từng năng lực'),
+      el('div',{class:'competency-choices',role:'group','aria-label':'Chọn năng lực'},choices),panel);
+  }
   function chartGroup(stats,{foldMatrix=false}={}) {
     const radar=el('div'),matrix=el('div');
     renderRadar(radar,stats);renderMatrix(matrix,stats);
     const plotted=Boolean(radar.querySelector('canvas'));
     const graph=el('section',{class:'assessment-chart-pane'+(plotted?' radar-panel':'')},el('h3',{},'Tỷ lệ đúng theo năng lực'),
       el('p',{class:'hint'},'Tỷ lệ dùng số câu hoặc ý đúng trong từng nhóm. Mỗi nhóm mô tả phần đã được đánh giá.'),
-      radar,plotted&&el('div',{class:'radar-key'},statBars(stats,'competencies',{layout:'stacked'})));
+      radar,plotted&&el('div',{class:'radar-key'},statBars(stats,'competencies',{layout:'stacked'})),plotted&&competencyExplorer(stats));
     return el('div',{class:'assessment-charts'+(foldMatrix?' assessment-charts-folded':'')},graph,
       foldMatrix?el('details',{class:'report-disclosure'},el('summary',{},'Ma trận kết quả chi tiết'),matrix):
         el('section',{class:'assessment-chart-pane'},el('h3',{},'Ma trận kết quả theo năng lực'),matrix));
