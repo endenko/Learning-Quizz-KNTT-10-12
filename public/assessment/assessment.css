@@ -237,3 +237,11 @@
   .competency-levels {gap:5px}
   .competency-levels>div {padding:6px}
 }
+
+
+.assessment-fullscreen-dialog {width:min(98vw,1600px);height:min(94vh,1100px);max-width:none;max-height:none;padding:clamp(14px,2vw,28px)}
+.assessment-fullscreen-dialog>.stack {gap:18px}
+.assessment-fullscreen-dialog .assessment-charts {grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start}
+.assessment-fullscreen-dialog .assessment-chart-pane {padding:clamp(14px,2vw,24px)}
+.assessment-fullscreen-dialog .assessment-matrix table {font-size:clamp(12px,1vw,15px)}
+@media(max-width:850px) {.assessment-fullscreen-dialog .assessment-charts {grid-template-columns:minmax(0,1fr)}}

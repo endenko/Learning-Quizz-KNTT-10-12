@@ -22,6 +22,10 @@ test('Giáo viên thấy tiến độ lớp mình, gồm điểm toàn bộ lư�
   assert.deepEqual(empty,{id:'hs02',name:'Ngô Bình',read:0,completed:0,lessons:0,average:null});
   const own=await call(teacher,'getStudentLearningAssessment',{classId:'c12',userId:'hs01'});
   assert.deepEqual(own.assessment,(await call(student,'getPracticeResults',{grade:12})).assessment);
+  assert.equal(own.history.length,2);
+  assert.ok(own.completedLessons.includes(1));
+  assert.ok(own.totalLessons>0);
+  assert.ok(own.history.every(row=>row.status==='submitted' && row.score!=null));
   assert.equal(own.units,undefined);
   await call(teacher,'getStudentLearningAssessment',{classId:'c12',userId:'hs10'},403);
   await call(outsider,'getStudentLearningAssessment',{classId:'c12',userId:'hs01'},403);

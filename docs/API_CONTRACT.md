@@ -29,8 +29,8 @@ Gọi `POST /api` với `Content-Type: application/json`, cùng nguồn với we
 
 | Action | Dữ liệu gửi | Phản hồi chính |
 |---|---|---|
-| `getLessons` | `grade` | `{grade,topics,lessons:[{id,number,title,topic,read}]}` |
-| `getLesson` | `grade, lessonId` | `{lesson,theory,materials}` |
+| `getLessons` | `grade, track?` | `{grade,topics,tracks,lessons:[{id,number,title,topic,track,pages,read}]}` |
+| `getLesson` | `grade, lessonId` | `{lesson,theory:{goals,sections,remember,terms,example,acronyms,video,videoSearch},materials}` |
 | `markLessonRead` | `grade, lessonId` | `{ok:true}` |
 | `getClassLearningProgress` | `classId` | `{students:[{id,name,read,completed,lessons,average}]}`, giáo viên phụ trách lớp |
 | `getStudentLearningAssessment` | `classId, userId` | `{summary,assessment,reviewSuggestions}` của học sinh trong lớp được phân công |
