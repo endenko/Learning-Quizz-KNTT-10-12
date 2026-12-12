@@ -115,7 +115,7 @@
         el('details',{class:'report-disclosure',open:!textbookImages},el('summary',{},'Mở bằng tệp PDF trên máy'),
           ui.field('Chọn tệp SGK PDF trên máy',pdf),open)),
       card('Video ôn bài',el('p',{class:'muted'},'Video bài giảng theo chương trình Kết nối tri thức. Có thể chọn video đã tuyển chọn hoặc tìm thêm bài giảng phù hợp.'),
-        theory.video?el('div',{class:'youtube-featured'},el('iframe',{src:'https://www.youtube-nocookie.com/embed/'+theory.video.id,title:theory.video.title,loading:'lazy',allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',allowfullscreen:true}),el('p',{},theory.video.title),el('small',{class:'muted'},theory.video.author||'YouTube')):null,
+        theory.video?el('div',{class:'youtube-featured'},el('iframe',{src:'https://www.youtube-nocookie.com/embed/'+theory.video.id,title:theory.video.title,referrerpolicy:'strict-origin-when-cross-origin',loading:'lazy',allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',allowfullscreen:true}),el('p',{},theory.video.title),el('small',{class:'muted'},theory.video.author||'YouTube')):null,
         theory.video&&el('a',{class:'btn',href:theory.video.url,target:'_blank',rel:'noopener'},'Mở bài giảng trên YouTube'),
         el('a',{class:'btn primary',href:theory.videoSearch,target:'_blank',rel:'noopener'},theory.video?'Xem video khác trên YouTube':'Tìm video bài '+lesson.number+' trên YouTube'),
         el('video',{class:'lesson-video',controls:true,playsinline:true,preload:'metadata',src:lesson.video,'aria-label':'Video bài '+lesson.number})),
