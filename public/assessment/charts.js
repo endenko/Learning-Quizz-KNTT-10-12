@@ -37,7 +37,8 @@
     if (!present.length) {root.replaceChildren(empty('Chưa có dữ liệu năng lực.'));return;}
     const sparse=present.filter(key=>data[key].lowSample);
     if (present.length!==5||sparse.length) {
-      root.replaceChildren(statBars(assessment,'competencies'),sparse.length&&el('p',{class:'assessment-sample'},
+      root.replaceChildren(statBars(assessment,'competencies'));
+      if (sparse.length) root.append(el('p',{class:'assessment-sample'},
         'Ít dữ liệu ở '+sparse.map(key=>key+' ('+data[key].total+')').join(', ')+'. Mỗi năng lực này chỉ có 1–2 câu hoặc ý được đánh giá.'));
       return;
     }
@@ -103,7 +104,7 @@
   }
   function heatCell(row) {
     return el('div',{class:'assessment-heat','data-band':band(row)},
-      el('strong',{},percent(row)),row?.total&&el('small',{},row.correct+'/'+row.total),
+      el('strong',{},percent(row)),row?.total?el('small',{},row.correct+'/'+row.total):null,
       row?.lowSample&&el('small',{class:'heat-sample'},'Ít dữ liệu'),
       !row?.total&&el('span',{class:'assessment-sr-only'},'Chưa đánh giá'));
   }

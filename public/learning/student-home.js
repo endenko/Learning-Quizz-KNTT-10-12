@@ -15,13 +15,13 @@
     root.classList.add('learning-page','student-dashboard');
     const edition=ui.select('track',catalog.tracks.map(t=>[t.id,t.title]),track);
     edition.onchange=()=>navigate('home',{track:edition.value});
-    root.replaceChildren(grade>10&&ui.field('Định hướng học tập',edition),
+    root.replaceChildren(...(grade>10?[ui.field('Định hướng học tập',edition)]:[]),
       el('section',{class:'student-hero'},el('div',{class:'student-hero-copy'},
         el('span',{class:'eyebrow'},'LEARNING QUIZZ · TIN HỌC '+grade),
         el('h2',{},'Chào '+(user.name||'bạn')+'! Sẵn sàng học tiếp nhé?'),
         el('p',{},next?'Bài tiếp theo: Bài '+next.number+' · '+next.title:'Bạn đã hoàn thành danh sách bài học hiện tại.'),
         el('div',{class:'row'},next?button('Tiếp tục học',()=>navigate('lessons',{lessonId:next.id,track}),'primary'):null,
-          button('Luyện tập ngay',()=>navigate('practice')))),
+          button('Luyện tập ngay',()=>navigate('practice',{track})))),
         el('div',{class:'hero-progress'},el('strong',{},percent+'%'),el('span',{},'Hoàn thành học liệu'),
           el('progress',{max:100,value:percent}))),
       el('div',{class:'cards dashboard-stats'},

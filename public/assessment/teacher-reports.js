@@ -109,7 +109,7 @@
       return;
     }
     const weakest=Object.entries(assessment.levels).filter(([,v])=>v.total).sort((a,b)=>a[1].percent-b[1].percent);
-    const needsReview=weakest.length&&weakest[0][1].percent<100;
+    const needsReview=weakest.length>0&&weakest[0][1].percent<100;
     root.append(el('div',{class:'assessment-metrics'},ui.metric('Điểm trung bình',points(summary.average)),ui.metric('Điểm cao nhất',points(summary.highest)),
       ui.metric('Điểm thấp nhất',points(summary.lowest)),ui.metric('Đã dự thi',summary.participated+'/'+summary.roster)),
       el('div',{class:'assessment-report-grid'},

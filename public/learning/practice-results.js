@@ -28,9 +28,12 @@
         el('div',{class:'row push'},el('span',{class:'hint'},row?
           (wrong?wrong+' câu hoặc ý cần ôn · ':'')+ui.date(row.finishedAt):(l.read?'Đã học bài':'Chưa đánh dấu đã học')),
           el('div',{class:'row'},row&&button('Xem kết quả',()=>practiceLink(row)),
-            weak&&button('Ôn tập lại',()=>navigate('lessons',{lessonId:l.id})),
+            weak&&button('Ôn tập lại',()=>navigate('lessons',{lessonId:l.id,track:lessonTrack})),
             !row&&button('Bắt đầu luyện tập',()=>practiceLink(null,{lessonId:l.id,track:lessonTrack})))));
     });
+    const topicCards=data.topicResults.length?[card('Luyện tập theo chủ đề',data.topicResults.map(a=>el('details',{class:'report-disclosure'},
+        el('summary',{},a.title+' · '+ui.score(a.score)+' / 10'),
+        LQ.assessment?.statBars(a.assessment,'levels',{layout:'stacked'}),button('Xem bài',()=>practiceLink(a)))))]:[];
     root.classList.add('report-workspace');
     root.replaceChildren(card('Kết quả tự luyện tập',el('div',{class:'assessment-fields'},tracks.length>1&&ui.field('Định hướng',edition),
       ui.field('Lọc theo bài học',selector))),
@@ -45,9 +48,7 @@
       el('details',{class:'card report-disclosure'},el('summary',{},'Phân tích năng lực tổng hợp'),
         el('p',{class:'hint'},'Tính từ lượt đã nộp gần nhất của mỗi bài học trong phạm vi đã chọn.'),
         data.summary.lessons?LQ.assessment?.chartGroup(data.assessment):ui.empty('Chưa có bài luyện theo bài học đã nộp.')),
-      data.topicResults.length>0&&card('Luyện tập theo chủ đề',data.topicResults.map(a=>el('details',{class:'report-disclosure'},
-        el('summary',{},a.title+' · '+ui.score(a.score)+' / 10'),
-        LQ.assessment?.statBars(a.assessment,'levels',{layout:'stacked'}),button('Xem bài',()=>practiceLink(a))))),
+      ...topicCards,
       el('details',{class:'card report-disclosure',open:params.history==='1'},
         el('summary',{},el('h2',{},'Lịch sử bài tập')),history));
   };

@@ -36,6 +36,28 @@ function executable() {
       if (!(await link.isVisible())) await page.getByRole('button',{name:'Menu',exact:true}).click();
       await link.click();await page.getByRole('heading',{level:1,name,exact:true}).waitFor();
     }
+    const grade10=await session('hs10',{width:390,height:844});
+    await grade10.getByRole('heading',{name:'Tiến độ theo chủ đề'}).waitFor();
+    async function assertNoRawPlaceholders(page) {
+      const tokens=await page.locator('.page-body').evaluate(body=>Array.from(body.childNodes)
+        .filter(node=>node.nodeType===3).map(node=>node.textContent.trim()).filter(Boolean));
+      assert.deepEqual(tokens,[]);
+    }
+    await assertNoRawPlaceholders(grade10);
+    await route(grade10,'Kết quả');
+    await grade10.getByRole('heading',{name:'Tiến độ theo bài học'}).waitFor();
+    await assertNoRawPlaceholders(grade10);
+    const chart=await grade10.evaluate(()=>{
+      const {chartGroup}=window.LQ.assessment;
+      const measured={correct:2,total:3,percent:66.67,lowSample:false};
+      const group=chartGroup({competencies:{NLc:measured},matrix:{NLc:{NB:measured}}});
+      const raw=element=>Array.from(element.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).filter(Boolean);
+      const fallback=group.querySelector('.assessment-chart-pane');
+      const missing=group.querySelector('.assessment-heat[data-band=missing]');
+      return {fallback:raw(fallback.lastElementChild),missing:raw(missing),hasBars:!!fallback.querySelector('progress'),hasWarning:!!fallback.querySelector('.assessment-sample')};
+    });
+    assert.deepEqual(chart,{fallback:[],missing:[],hasBars:true,hasWarning:false});
+    await grade10.close();
     const admin=await session('qtv-demo');
     await route(admin,'Lớp học');await admin.getByLabel('Tên lớp',{exact:true}).fill('12B3');
     await admin.getByRole('button',{name:'Tạo lớp',exact:true}).click();await admin.getByRole('cell',{name:'12B3'}).waitFor();
