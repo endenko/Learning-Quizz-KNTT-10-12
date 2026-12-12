@@ -2,10 +2,6 @@
   'use strict';
   const LQ=window.LQ;
   const template='/assessment/templates/exam-template.docx';
-  const levels=['NB','TH','VD'], competencies=['NLa','NLb','NLc','NLd','NLe'];
-  const make=(type,id)=>type==='mcq'
-    ? {id,type,question:'',options:['','','',''],answer:0,level:'NB',competency:null,score:.25,topic:null,lesson:null}
-    : {id,type,scenario:'',statements:[...'abcd'].map(label=>({label,text:'',answer:null,level:'NB',competency:null})),score:1,topic:null,lesson:null};
   async function mountTeacherExams(ctx) {
     const {ui,root,user,api,navigate,params}=ctx,{el,button,field,input,card,table}=ui;
     const [{exams},{templates}]=await Promise.all([api('listExams'),api('listTermTemplates')]);
@@ -32,54 +28,23 @@
       ui.modal('Chia sẻ đề',form);
     }
     function editor(exam={},imported=null) {
-      let questions=structuredClone(exam.questions??imported?.questions??[]);
-      const title=input('title',{required:true,maxlength:150,value:exam.title??''});
+      const {container,questions}=LQ.questionEditor(exam.questions??imported?.questions??[],{official:true});
+      const title=input('title',{required:true,maxlength:150,value:exam.title??imported?.title??''});
       const grade=ui.select('grade',[['','Chọn khối'],[10,'Khối 10'],[11,'Khối 11'],[12,'Khối 12']],exam.grade??'');
       grade.required=true;
       const term=ui.select('term',[['','Tự nhận theo tên đề'],['midterm','Giữa kỳ'],['final','Cuối kỳ']],exam.term??'');
       const semester=ui.select('semester',[['','Theo lịch thi'],['1','Học kỳ I'],['2','Học kỳ II']],exam.semester??'');
-      const list=el('div',{class:'stack'}),totals=el('p',{class:'hint',role:'status'});
       const errors=imported?.errors?.length?card('Lỗi cần sửa',table(['Phần','Câu','Ý','Đoạn Word','Thông báo'],
-        imported.errors.map(e=>[e.section,e.question,e.label,e.paragraph,e.message]))):null;
-      const updateTotal=()=>{totals.textContent=questions.length+' câu · '+ui.score(questions.reduce((sum,q)=>sum+(q.score??0),0))+' / 10 điểm';};
-      function dynamic(control,action) {control.addEventListener('input',()=>action(control.value));return control;}
-      const text=(label,value,callback)=>field(label,dynamic(el('textarea',{rows:2,required:true},value??''),callback));
-      const short=(label,value,callback)=>field(label,dynamic(input('',{required:true,value:value??''}),callback));
-      const choose=(name,label,rows,value,callback)=>field(label,dynamic(ui.select(name,rows,value),callback));
-      function tags(q,key) {
-        return el('div',{class:'assessment-fields'},
-          choose(key+'level','Mức độ',[['','Chọn mức độ'],...levels.map(v=>[v,v])],q.level??'',v=>{q.level=v;}),
-          choose(key+'nl','Năng lực',[['','Chọn năng lực'],...competencies.map(v=>[v,v])],q.competency??'',v=>{q.competency=v||null;}));
-      }
-      function draw() {
-        updateTotal();
-        list.replaceChildren(...questions.map((q,i)=>{
-          const key=q.id+'-'+i;
-          const body=q.type==='mcq'
-            ? [text('Nội dung',q.question,v=>{q.question=v;}),el('div',{class:'assessment-fields'},
-              ...q.options.map((option,k)=>short('Phương án '+'ABCD'[k],option,v=>{q.options[k]=v;}))),
-              choose(key+'answer','Đáp án đúng',[['','Chọn đáp án'],...[...'ABCD'].map((v,k)=>[k,v])],q.answer??'',v=>{q.answer=v===''?null:Number(v);}),tags(q,key)]
-            : [text('Tình huống',q.scenario,v=>{q.scenario=v;}),q.statements.map(s=>el('fieldset',{class:'assessment-statement'},
-              el('legend',{},'Ý '+s.label),text('Nhận định',s.text,v=>{s.text=v;}),
-              choose(key+s.label,'Đáp án',[['','Chọn Đ/S'],[true,'Đúng'],[false,'Sai']],s.answer??'',v=>{s.answer=v===''?null:v==='true';}),tags(s,key+s.label)))];
-          return el('details',{class:'assessment-item',open:i===questions.length-1},el('summary',{},'Câu '+(i+1)+' · '+(q.type==='mcq'?'Trắc nghiệm':'Đúng/sai')),
-            el('div',{class:'stack'},body,el('div',{class:'assessment-fields'},
-              field('Điểm',dynamic(input('',{type:'number',min:.01,max:10,step:'any',required:true,value:q.score??''}),v=>{q.score=v?Number(v):null;updateTotal();})),
-              field('Chủ đề (tùy chọn)',dynamic(input('',{value:q.topic??'',maxlength:10}),v=>{q.topic=v.trim()||null;})),
-              field('ID bài học (tùy chọn)',dynamic(input('',{value:q.lesson??'',type:'number',min:1}),v=>{q.lesson=v?Number(v):null;}))),
-            button('Xóa câu',()=>{questions.splice(i,1);draw();},'danger')));
-        }));
-      }
-      const append=type=>{questions.push(make(type,crypto.randomUUID()));draw();};
+        imported.errors.map(e=>[e.section,e.question,e.label,e.paragraph,e.message])),
+        el('p',{class:'hint'},questions.length?'Các câu đọc được đã đưa vào trình soạn bên dưới để sửa và lưu.':
+          'Hãy kiểm tra định dạng, tải mẫu Word hoặc chọn Soạn đề mới để nhập từng câu.')):null;
       const form=ui.form('Lưu đề',async data=>{
-        const saved=await api('saveExam',{...data,grade:Number(data.grade),kind:'official',
+        const saved=await api('saveExam',{title:data.title,grade:Number(data.grade),term:data.term,semester:data.semester,kind:'official',
           examId:exam.id,version:exam.version,templateId:exam.templateId,questions});
         ui.toast(saved.exam.status==='published'?'Đã lưu phiên bản đề mới.':'Đã lưu bản nháp.');
         area.replaceChildren();await navigate('exams',{tab:saved.exam.status==='published'?'mine':'draft'});
       },el('div',{class:'assessment-fields'},field('Tên đề',title),field('Khối',grade),field('Kỳ kiểm tra',term),field('Học kỳ',semester)),
-      totals,list,el('div',{class:'row'},button('Thêm câu trắc nghiệm',()=>append('mcq')),button('Thêm câu đúng/sai',()=>append('tf'))));
-      form.addEventListener('invalid',event=>{const details=event.target.closest('details');if (details) details.open=true;},true);
-      draw();
+      container);
       area.replaceChildren(...(errors?[errors]:[]),card(exam.id?'Chỉnh sửa đề':'Đề mới',
         el('p',{class:'hint'},exam.status==='published'?'Lưu thay đổi sẽ tạo phiên bản đề mới. Các phòng giữ phiên bản đã chọn.':'Đề cần đủ hai phần, tổng 10 điểm và có nhãn năng lực để phát hành.'),
         form,button('Đóng trình sửa',()=>area.replaceChildren())));
@@ -87,11 +52,13 @@
     }
     const picker=input('word',{type:'file',accept:'.docx',required:true});
     const upload=ui.form('Đọc đề Word',async()=>{
-      const file=picker.files?.[0];if (!file || file.size>1048576) throw Error('Chọn tệp .docx tối đa 1 MiB.');
+      const file=picker.files?.[0];if (!file || !/\.docx$/i.test(file.name) || file.size>1048576) throw Error('Chọn tệp .docx tối đa 1 MiB.');
       const base64=await new Promise((resolve,reject)=>{
-        const reader=new FileReader();reader.onerror=reject;reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(file);
+        const reader=new FileReader();reader.onerror=()=>reject(Error('Không đọc được tệp đã chọn.'));
+        reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(file);
       });
-      const imported=await api('importExamWord',{fileName:file.name,fileBase64:base64});editor({},imported);
+      const imported=await api('importExamWord',{fileName:file.name,fileBase64:base64});
+      editor({}, {...imported,title:file.name.replace(/\.docx$/i,'').slice(0,150)});
     },field('Đề Word (.docx)',picker));
     const rows=current.map(exam=>{
       const owned=exam.ownerId===user.id,allowed=owned && exam.status!=='archived';
@@ -115,7 +82,9 @@
     },field('Đề giữa kỳ và cuối kỳ',termPicker));
     root.classList.add('assessment-page');
     root.replaceChildren(card('Nhập đề',el('div',{class:'row push'},el('a',{href:template,download:'exam-template.docx',class:'btn'},'Tải mẫu Word'),
-      button('Soạn đề mới',()=>editor())),upload),
+      button('Soạn đề mới',()=>editor())),
+      el('p',{class:'hint'},'Chọn tệp .docx rồi bấm Đọc đề Word. Sau khi kiểm tra nội dung, chọn khối, lưu bản nháp và phát hành trong Kho đề.'),
+      upload),
       card('Đề mẫu Kết nối tri thức',el('p',{class:'hint'},'40 câu trắc nghiệm, 5 câu đúng/sai. Ma trận 50% NB, 30% TH, 20% VD.'),useTemplate),area,
       card('Kho đề',el('div',{class:'tabs'},Object.entries(titles).map(([key,label])=>{
         const b=button(label,()=>navigate('exams',{tab:key}));b.setAttribute('aria-pressed',String(key===tab));return b;

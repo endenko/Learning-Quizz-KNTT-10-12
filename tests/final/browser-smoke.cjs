@@ -129,8 +129,44 @@ function executable() {
     await teacher.getByRole('dialog').getByRole('heading',{name:/Phân tích năng lực/}).waitFor();
     await teacher.getByRole('dialog').getByRole('button',{name:'Đóng',exact:true}).click();
     assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    let releaseResults;
+    const resultsDelay=new Promise(resolve=>{releaseResults=resolve;});
+    const delayOfficial=async route=>{
+      if(route.request().postDataJSON()?.action==='getMyOfficialResults') await resultsDelay;
+      await route.continue();
+    };
+    await student.route('**/api',delayOfficial);
     await student.getByRole('button',{name:'Kiểm tra chính thức',exact:true}).click();
+    try {
+      await student.getByText('Đang tải kết quả kiểm tra chính thức…',{exact:true}).waitFor();
+      assert.equal(await student.getByRole('button',{name:'Kiểm tra chính thức',exact:true}).getAttribute('aria-pressed'),'true');
+    } finally {releaseResults();}
     await student.getByRole('heading',{name:'Kết quả kiểm tra chính thức',exact:true}).waitFor();
+    await student.unroute('**/api',delayOfficial);
+    await student.getByRole('button',{name:'Tự luyện tập',exact:true}).click();
+    await student.getByRole('heading',{name:'Kết quả tự luyện tập',exact:true}).waitFor();
+    await route(teacher,'Học liệu');
+    await teacher.getByLabel('Chọn lớp').selectOption('c12');
+    await teacher.getByRole('button',{name:'Đăng học liệu',exact:true}).click();
+    await dlg.getByLabel('Loại học liệu').selectOption('exercise');
+    await dlg.getByLabel('Tiêu đề').fill('Bài tập mới do giáo viên giao');
+    await dlg.getByRole('button',{name:'Thêm câu trắc nghiệm'}).click();
+    const question=dlg.locator('.assessment-item');
+    await question.getByLabel('Nội dung',{exact:true}).fill('Thiết bị nào dùng để nhập chữ?');
+    for (const [i,option] of ['Bàn phím','Màn hình','Máy in','Loa'].entries())
+      await question.getByLabel('Phương án '+'ABCD'[i]).fill(option);
+    await question.getByLabel('Đáp án đúng').selectOption('0');
+    await dlg.getByRole('button',{name:'Đăng học liệu',exact:true}).click();
+    await teacher.getByRole('cell',{name:'Bài tập mới do giáo viên giao'}).waitFor();
+    await route(student,'Luyện tập');
+    const exercise=student.getByRole('row').filter({hasText:'Bài tập mới do giáo viên giao'});
+    await exercise.getByRole('button',{name:'Mở bài'}).click();
+    await student.getByRole('button',{name:'Bắt đầu làm bài'}).click();
+    await student.getByRole('radio',{name:'Bàn phím'}).check();
+    await student.getByText('Đã lưu.',{exact:true}).waitFor();
+    await student.getByRole('button',{name:'Nộp bài luyện'}).click();
+    await student.getByRole('heading',{name:'Đã nộp bài luyện'}).waitFor();
+    assert.equal(await student.locator('.practice-score-dial strong').innerText(),'10,00');
     await route(teacher,'Ngân hàng đề');
     await teacher.getByLabel('Đề giữa kỳ và cuối kỳ').selectOption('12-cs-2-final');
     await teacher.getByRole('button',{name:'Mở đề mẫu'}).click();

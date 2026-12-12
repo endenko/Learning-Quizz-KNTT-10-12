@@ -68,6 +68,40 @@ test('Luyện tập cá nhân giữ thứ tự khi mở lại, phân biệt fals
   assert.equal(results.topicResults.length,1);assert.ok(results.reviewSuggestions.length);
   assert.ok(Number.isFinite(results.assessment.competencies.NLa.percent));
 });
+test('Học sinh làm bài giáo viên giao bằng dữ liệu riêng của lớp, sửa đề không đổi lượt đang làm',async t=>{
+  const {call,login}=await app(t);
+  const [gv,hs,other]=await Promise.all(['gv-demo','hs01','hs10'].map(id=>login(id)));
+  const base={classId:'c12',lessonId:1,title:'Bài tập lớp',body:'Trả lời các câu sau.',kind:'exercise'};
+  const questions=[...getPracticePool(12,1).filter(q=>q.type==='mcq').slice(0,1),
+    ...getPracticePool(12,1).filter(q=>q.type==='tf').slice(0,1)];
+  const {material}=await call(gv,'materialSave',{...base,questions});
+  const view=(await call(hs,'getLesson',{grade:12,lessonId:1})).materials.find(m=>m.id===material.id);
+  assert.equal(view.questionCount,2);
+  assert.equal(view.questions,undefined);
+  await call(hs,'materialSave',{...base,questions},403);
+  await call(other,'startPractice',{grade:10,materialId:material.id},404);
+  const started=await call(hs,'startPractice',{grade:12,materialId:material.id,requestId:'class-exercise-run-1'});
+  assert.doesNotMatch(JSON.stringify(started.questions),/"(?:answer|explanation|correct)":/);
+  const edited=questions.map(q=>q.type==='mcq'?{...q,question:'Nội dung đã sửa.'}:q);
+  const {material:saved}=await call(gv,'materialSave',{...base,id:material.id,version:material.version,questions:edited});
+  assert.deepEqual((await call(hs,'getPracticeAttempt',{attemptId:started.attemptId})).questions,started.questions);
+  const next=await call(hs,'startPractice',{grade:12,materialId:material.id});
+  assert.equal(next.questions[0].question,'Nội dung đã sửa.');
+  for (const q of questions) {
+    const value=q.type==='mcq'?q.answer:Object.fromEntries(q.statements.map(s=>[s.label,s.answer]));
+    await call(hs,'savePracticeAnswer',{attemptId:started.attemptId,questionId:q.id,value});
+  }
+  const submitted=await call(hs,'submitPractice',{attemptId:started.attemptId});
+  assert.equal(submitted.result.score,10);
+  assert.equal(submitted.review.length,5);
+  await call(gv,'materialDelete',{id:material.id,version:saved.version});
+  await call(hs,'startPractice',{grade:12,materialId:material.id},404);
+  assert.equal((await call(hs,'getPracticeAttempt',{attemptId:started.attemptId})).result.score,10);
+
+  const video=(await call(gv,'materialSave',{...base,kind:'video',url:'https://youtu.be/dQw4w9WgXcQ'})).material;
+  assert.deepEqual(video.video,{provider:'youtube',id:'dQw4w9WgXcQ'});
+  await call(gv,'materialSave',{...base,kind:'video',url:'https://example.org/random'},400);
+});
 test('Lịch sử cá nhân cũ đọc được, tách lượt thi/phòng/đề riêng và chống lẫn dữ liệu giữa các khối',async t => {
   const seed=fixtures();
   const exam=G.gradeExams.find(q=>q.grade===10&&q.kind==='lesson');

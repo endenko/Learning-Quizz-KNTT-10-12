@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "public/index.html"
+        ],
+        "createdAt": "2026-12-12T16:56:52.492Z",
+        "reason": "Agent reviewed: the only new line loads question-editor.js; public/index.html contains no shadow declarations."
+      }
+    ]
+  }
+}

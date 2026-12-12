@@ -33,7 +33,8 @@
           wrong.length>0&&button('Xem câu sai',()=>{
             wrongOnly.checked=true;wrongOnly.onchange();wrongOnly.focus();
           },'primary'),data.lessonId&&button('Ôn lại lý thuyết',()=>navigate('lessons',{lessonId:data.lessonId})),
-          button('Luyện lại',()=>navigate('practice',{lessonId:data.lessonId||undefined,topic:data.topic||undefined,track:data.track||undefined,
+          button('Luyện lại',()=>navigate('practice',{lessonId:data.materialId?undefined:data.lessonId||undefined,
+            materialId:data.materialId,topic:data.topic||undefined,track:data.track||undefined,
             resultsTrack:returnScope.track,resultsLesson:returnScope.lessonId})),
           button('Xem lịch sử',()=>navigate('results',{...returnScope,history:'1'})))),
       solutions].filter(Boolean);
@@ -43,7 +44,23 @@
     const returnScope={tab:'practice',track:params.resultsTrack,lessonId:params.resultsLesson};
     root.classList.add('learning-page');
     if (!params.attemptId) {
-      const [catalog,results]=await Promise.all([api('getLessons',{grade}),api('getPracticeResults',{grade})]);
+      if (params.materialId) {
+        const {materials}=await api('listMaterials');
+        const exercise=materials.find(m=>m.id===params.materialId&&m.kind==='exercise'&&m.questionCount>0);
+        if (!exercise) {root.replaceChildren(ui.empty('Bài tập không còn được giao cho lớp của em.'),
+          button('Về Luyện tập',()=>navigate('practice')));return;}
+        const requestId=crypto.randomUUID();
+        root.replaceChildren(button('Về Luyện tập',()=>navigate('practice')),
+          card(exercise.title,el('p',{class:'hint'},exercise.questionCount+' câu · Bài tập giáo viên giao'),
+            LQ.materialContent(exercise),button('Bắt đầu làm bài',async()=>{
+              const data=await api('startPractice',{grade,materialId:exercise.id,requestId});
+              navigate('practice',{attemptId:data.attemptId,resultsTrack:returnScope.track,resultsLesson:returnScope.lessonId});
+            },'primary')));
+        return;
+      }
+      const [catalog,results,assigned]=await Promise.all([api('getLessons',{grade}),api('getPracticeResults',{grade}),
+        api('listMaterials').catch(error=>({error}))]);
+      const exercises=(assigned.materials??[]).filter(m=>m.kind==='exercise'&&m.questionCount>0);
       const initialTrack=catalog.lessons.find(l=>String(l.id)===String(params.lessonId))?.track;
       const track=ui.select('edition',catalog.tracks.map(t=>[t.id,t.title]),params.track||
         (initialTrack==='cs'?'cs':grade===10?'core':'ict'));
@@ -78,6 +95,10 @@
       },catalog.tracks.length>1?ui.field('Định hướng',track):null,ui.field('Phạm vi luyện',mode),ui.field('Bài học hoặc chủ đề',target));
       const active=results.attempts.filter(a => a.status==='active');
       root.replaceChildren(card('Chọn bài luyện',el('p',{class:'muted'},'10 câu trắc nghiệm và 2 câu đúng/sai, mỗi câu có 4 mệnh đề.'),form));
+      if (exercises.length) root.append(card('Bài tập giáo viên giao',
+        ui.table(['Bài tập','Số câu','Mở'],exercises.map(m=>[m.title,m.questionCount,button('Mở bài',()=>navigate('practice',{materialId:m.id}))]))));
+      if (assigned.error) root.append(card('Bài tập giáo viên giao',el('p',{class:'error'},assigned.error.message),
+        button('Tải lại',()=>LQ.router.render())));
       if (active.length) root.append(card('Đang làm',ui.table(['Bài luyện','Mở'],active.map(a => [a.title,button('Tiếp tục',() => navigate('practice',{attemptId:a.id}))]))));
       return;
     }
@@ -118,7 +139,7 @@
         busy=true;form.disabled=true;
         try {
           const result=await api('submitPractice',{attemptId:doc.attemptId,revision:doc.revision});
-          root.replaceChildren(...reviewPage({...result,lessonId:doc.lessonId,topic:doc.topic,track:doc.track},ui,navigate,returnScope));
+          root.replaceChildren(...reviewPage({...result,lessonId:doc.lessonId,topic:doc.topic,track:doc.track,materialId:doc.materialId},ui,navigate,returnScope));
         } catch(error) {if(error.status===409) await LQ.router.render();throw error;}
         finally {busy=false;form.disabled=false;}
       },'primary');

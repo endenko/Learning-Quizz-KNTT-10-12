@@ -17,3 +17,19 @@ test('Mẫu tải xuống đọc được; báo vị trí và nhiều lỗi khi 
   assert.ok(invalid.errors.some(e=>e.code==='MISSING_COMPETENCY'));
   assert.equal(parseDocx(Buffer.from('zip')).errors[0].code,'INVALID_DOCX');
 });
+test('Nhập Word với đầu đề, câu hỏi cùng dòng và khóa đáp án viết riêng',()=>{
+  const zip=new Zip(fs.readFileSync(template));
+  const xml=zip.readAsText('word/document.xml')
+    .replace('PHẦN I. TRẮC NGHIỆM','PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN')
+    .replace('<w:body>','<w:body><w:p><w:r><w:t>ĐỀ KIỂM TRA TIN HỌC</w:t></w:r></w:p>')
+    .replace(/(Câu 1\.[^<]+)<\/w:t><\/w:r><\/w:p><w:p><w:r><w:t>([^<]+)/,'$1 $2')
+    .replace('FF0000','000000')
+    .replace(/(<w:t[^>]*>B\.[^<]+<\/w:t><\/w:r><\/w:p>)/,
+      '$1<w:p><w:r><w:t>Đáp án: B</w:t></w:r></w:p>');
+  zip.updateFile('word/document.xml',Buffer.from(xml));
+  const result=parseDocx(zip.toBuffer());
+  assert.equal(result.valid,true,JSON.stringify(result.errors));
+  assert.equal(result.questions.length,10);
+  assert.equal(result.questions[0].answer,1);
+  assert.equal(result.questions[0].question,'Nội dung câu hỏi trắc nghiệm số 1');
+});

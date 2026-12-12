@@ -140,3 +140,8 @@
 .lesson-case summary {cursor:pointer;font-weight:600}
 .assessment-fullscreen-dialog .radar-panel {grid-template-columns:minmax(0,1fr)}
 @media(min-width:1100px){.assessment-fullscreen-dialog .assessment-charts {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.material-editor {width:min(900px, calc(100% - 28px));max-width:none}
+.material-questions {min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px}
+.material-questions[hidden] {display:none}
+.material-questions legend {font-weight:700}
+.material-questions > .hint {margin-bottom:12px}

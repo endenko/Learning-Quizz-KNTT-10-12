@@ -105,11 +105,16 @@
     const catalogTrack=selectedTrack==='core'?track:selectedTrack;
     let read=lessons.find(l=>l.id===lesson.id)?.read;
     if (read===undefined) read=(await api('getLessons',{grade,track:catalogTrack})).lessons.find(l=>l.id===lesson.id)?.read;
+    const classMaterials=card('Học liệu của lớp',materials.length?materials.map(m => el('details',{class:'report-disclosure'},
+      el('summary',{},m.title),el('p',{class:'hint'},LQ.materialKind(m.kind)+(m.ownerName?' · '+m.ownerName:'')),
+      LQ.materialContent(m),m.questionCount>0&&button('Làm bài tập',()=>navigate('practice',{materialId:m.id}),'primary'))):
+      ui.empty('Giáo viên chưa đăng học liệu cho bài này.'));
     root.replaceChildren(el('div',{class:'row'},button('Danh sách bài',() => navigate('lessons',{
       track:catalogTrack,topic:params.topic,status:params.status
     }))),
       card('Bài '+lesson.number+' · '+lesson.title,el('p',{class:'topic-pill','data-topic':lesson.topic},lesson.topic+'. '+(topics[lesson.topic]||lesson.topic)),
         el('h3',{},'Mục tiêu'),el('ul',{},(theory.goals||[]).map(t => el('li',{},rich(t))))),
+      materials.length>0&&classMaterials,
       card('Sách giáo khoa',el('p',{},book.title+' · Trang '+book.pages),
         textbookImages&&textbookViewer(ui,lesson,book),
         el('details',{class:'report-disclosure',open:!textbookImages},el('summary',{},'Mở bằng tệp PDF trên máy'),
@@ -124,7 +129,7 @@
       theory.terms?.length?card('Từ khóa cần nhớ',ui.table(['Thuật ngữ','Giải thích'],theory.terms.map(t=>[el('strong',{},t.term),t.def]))):null,
       ...theory.sections.map(s => card(s.title,...s.blocks.map(b => block(b,ui)))),
       card('Ghi nhớ',el('ul',{},(theory.remember||[]).map(t => el('li',{},rich(t))))),
-      card('Học liệu của lớp',materials.length?materials.map(m => el('details',{},el('summary',{},m.title),LQ.materialContent(m))):ui.empty('Giáo viên chưa đăng học liệu cho bài này.')),
+      materials.length===0&&classMaterials,
       el('div',{class:'row'},read?el('span',{class:'badge'},'Đã học'):button('Đánh dấu đã học',async () => {
         await api('markLessonRead',{grade,lessonId:lesson.id});await LQ.router.render();
       }),button('Luyện tập bài này',() => navigate('practice',{lessonId:lesson.id,track:catalogTrack}),'primary')));

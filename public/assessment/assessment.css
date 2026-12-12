@@ -160,6 +160,10 @@
 .assessment-results-tabs {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 .assessment-results-tabs .btn {display:grid;justify-items:start;gap:3px;text-align:left;white-space:normal}
 .assessment-results-tabs small {font-weight:400;color:#405d79}
+.main .page-body .assessment-results-tabs .btn[aria-pressed="true"] {
+  background:var(--tint);color:var(--brand-2);border-color:var(--brand-2);
+}
+.page-body .assessment-results-tabs .btn {cursor:pointer}
 .report-disclosure > summary {cursor:pointer;font-weight:600;color:#172d49}
 .report-disclosure > summary h2 {display:inline;font-size:1.125rem}
 .report-disclosure[open] > summary {margin-bottom:10px}
