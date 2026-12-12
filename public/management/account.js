@@ -17,6 +17,7 @@
         el('div',{},el('span',{class:'eyebrow'},'TÀI KHOẢN LEARNING QUIZZ'),
           el('h2',{},user.name||user.username),el('p',{},role+(user.className?' · '+user.className:''))),
         el('span',{class:'account-status'},user.locked?'Tạm khóa':'Đang hoạt động')),
+      card('Giao diện',window.LQ.theme.picker()),
       el('div',{class:'account-grid'},
         card('Thông tin cá nhân',
           el('dl',{class:'account-details'},

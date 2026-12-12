@@ -3,6 +3,7 @@
   const LQ=window.LQ,{el,button}=LQ.ui;
   LQ.brand=() => el('div',{class:'brand'},el('img',{src:'/lq-mark.webp',alt:''}),'Learning Quizz');
   LQ.renderShell=function(user) {
+    LQ.theme.init(user);
     const frame=el('div',{class:'app-frame'});
     const role={admin:'Quản trị viên',teacher:'Giáo viên',student:'Học sinh'}[user.role];
     const menu=button('Menu',() => menu.setAttribute('aria-expanded',String(frame.classList.toggle('menu-open'))),'menu-toggle');
