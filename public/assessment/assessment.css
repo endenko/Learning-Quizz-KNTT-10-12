@@ -216,6 +216,21 @@
 .report-entry-action strong {font-size:1.25rem;color:#1763bc}
 .report-tabs .btn[aria-pressed="true"] {background:#e8f2fd;border-color:#8db6df}
 .official-trend canvas {width:min(100%,600px);height:auto;display:block}
+.official-score-summary {display:grid;gap:16px;min-width:0}
+.official-score-summary-with-trend {grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);align-items:start}
+.official-average {display:grid;gap:9px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--paper);min-width:0}
+.official-average :is(h3,p,dl,dd) {margin:0}
+.official-average-marks {display:grid;gap:6px}
+.official-average-marks > div {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.official-average-marks dd,.official-average-result {font-variant-numeric:tabular-nums}
+.official-average-marks dd {font-weight:600}
+.official-average-result {display:grid;gap:4px;color:var(--brand-2)}
+.official-average-formula {border-top:1px solid var(--line);padding-top:8px;overflow-wrap:anywhere}
+.official-average-result > strong {font-size:clamp(1.65rem,3vw,2.1rem);line-height:1.2}
+.official-average-result small {font-size:.9rem;color:var(--muted)}
+@media (max-width:700px) {
+  .official-score-summary-with-trend {grid-template-columns:minmax(0,1fr)}
+}
 .official-highlight .btn {justify-self:start}
 @media(max-width:620px) {
   .official-controls {grid-template-columns:minmax(0,1fr)}

@@ -302,6 +302,37 @@ function executable() {
     await student.getByRole('button',{name:'Về danh sách kiểm tra'}).click();
     await student.getByRole('button',{name:'Kết quả',exact:true}).click();
     await student.getByRole('button',{name:'Xem mọi kết quả'}).click();
+    const average=student.getByRole('region',{name:'Điểm trung bình hai kỳ',exact:true});
+    const waitForBoth='Có đủ hai điểm đã công bố mới tính được trung bình.';
+    await average.getByText(waitForBoth,{exact:true}).waitFor();
+    const mockTerm=(term,period,score)=>({id:term+period,roomId:term+period,term,period,score,
+      semester:period.at(-1),className:'12A1',finishedAt:Date.now(),title:term+' '+period});
+    const marks=[mockTerm('midterm','2025-1',10),mockTerm('final','2025-1',3.58),mockTerm('midterm','2025-2',0)];
+    const unpublished=mockTerm('final','2025-2',undefined);
+    const interceptMarks=async request=>{
+      const {action,data}=request.request().postDataJSON()??{};
+      if(action!=='getMyOfficialResults') return request.continue();
+      const inPeriod=row=>!data.period||data.period===row.period;
+      return request.fulfill({json:{results:marks.filter(inPeriod),pending:[unpublished].filter(inPeriod),
+        assessment:{},years:['2025'],periods:['2025-1','2025-2'],selectedPeriod:data.period}});
+    };
+    await student.route('**/api',interceptMarks);
+    await student.goto(base+'/#results?tab=official&period=2025-1');
+    await average.getByText('(10,00 + 3,58) ÷ 2 = 6,79',{exact:true}).waitFor();
+    await student.setViewportSize({width:1280,height:840});
+    assert.ok((await average.boundingBox()).x>(await student.locator('.official-trend').boundingBox()).x);
+    await student.setViewportSize({width:390,height:844});
+    assert.ok((await average.boundingBox()).y>(await student.locator('.official-trend').boundingBox()).y);
+    await student.locator('select[name=period]').selectOption('2025-2');
+    await average.getByText(waitForBoth,{exact:true}).waitFor();
+    await average.getByText('Chưa công bố',{exact:true}).waitFor();
+    await average.getByText('0,00 / 10',{exact:true}).waitFor();
+    assert.equal(await average.locator('.official-average-result').count(),0);
+    await student.locator('select[name=period]').selectOption('all');
+    await average.getByText('Chọn một học kỳ để tính điểm trung bình.',{exact:true}).waitFor();
+    await student.unroute('**/api',interceptMarks);
+    await student.goto(base+'/#results?tab=official');
+    await average.getByText(waitForBoth,{exact:true}).waitFor();
     await student.getByRole('button',{name:'Giữa kỳ',exact:true}).click();
     await student.getByText('Phân tích kết quả học kỳ',{exact:true}).click();
     await student.getByRole('heading',{name:'Tỷ lệ đúng theo năng lực'}).waitFor();

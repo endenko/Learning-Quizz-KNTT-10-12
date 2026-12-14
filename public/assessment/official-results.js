@@ -1,6 +1,26 @@
 (() => {
   'use strict';
   const LQ=window.LQ;
+
+  function averageCard(el,points,periodLabel,terms,period) {
+    const complete=terms.every(t=>Number.isFinite(t.score));
+    const heading=el('h3',{},'Điểm trung bình hai kỳ');
+    if (!period) return el('section',{class:'official-average', 'aria-label':'Điểm trung bình hai kỳ'},
+      heading,el('p',{class:'hint'},'Chọn một học kỳ để tính điểm trung bình.'));
+    const entries=el('dl',{class:'official-average-marks'},terms.map(t=>el('div',{},
+      el('dt',{},t.label),el('dd',{},t.score!=null?points(t.score)+' / 10':t.row?'Chưa công bố':'Chưa có kết quả'))));
+    // Average the two marks as displayed, using hundredths to keep the formula consistent.
+    const marks=complete?terms.map(t=>Math.round(100*Number(t.score.toLocaleString('en-US',{
+      maximumFractionDigits:2,useGrouping:false
+    })))):[];
+    const average=complete?(marks[0]+marks[1])/200:null;
+    return el('section',{class:'official-average', 'aria-label':'Điểm trung bình hai kỳ'},
+      heading,el('p',{class:'hint'},periodLabel(period)),entries,
+      complete?el('div',{class:'official-average-result'},
+        el('p',{class:'official-average-formula'},'('+points(marks[0]/100)+' + '+points(marks[1]/100)+') ÷ 2 = '+points(average)),
+        el('strong',{},points(average),el('small',{},' / 10'))):
+        el('p',{class:'hint official-average-formula'},'Có đủ hai điểm đã công bố mới tính được trung bình.'));
+  }
   LQ.mountOfficialResults=async ({root,ui,api,navigate,params})=>{
     const {el,button,table,card}=ui,{chartGroup,review,points,termLabel,periodLabel,trendChart,badge}=LQ.assessment;
     const term=['midterm','final'].includes(params.term)?params.term:undefined;
@@ -55,18 +75,21 @@
     })):ui.empty('Kết quả do giáo viên công bố sẽ hiển thị tại đây.');
     const recent=term?[term]:['midterm','final'];
     const terms=['midterm','final'].map(type=>{
-      const row=records.find(r=>r.term===type);
+      const row=records.find(r=>r.term===type&&(!selectedPeriod||r.period===selectedPeriod));
       return {type,row,label:termLabel(type,row?.semester??selectedPeriod?.at(-1)),score:Number.isFinite(row?.score)?row.score:null};
     });
     const highlights=!params.roomId&&el('div',{class:'official-highlights'},terms.filter(t=>recent.includes(t.type)).map(t=>
       el('div',{class:'official-highlight'},el('span',{},t.label),
         t.score==null?el('span',{class:'assessment-status','data-status':t.row?'pending':null},t.row?'Chưa công bố':'Chưa có kết quả'):
           el('strong',{},points(t.score)+' / 10'),t.score!=null&&button('Xem chi tiết',()=>open(t.row)))));
+    const trend=!params.roomId&&!term&&selectedPeriod&&terms.some(t=>t.score!=null)&&
+      el('section',{class:'official-section official-trend'},el('h3',{},'Kết quả qua các kỳ kiểm tra'),trendChart(terms));
+    const totals=!params.roomId&&!term&&periods.length>0&&el('div',{
+      class:'official-score-summary'+(trend?' official-score-summary-with-trend':'')
+    },trend,averageCard(el,points,periodLabel,terms,selectedPeriod));
     const overview=card(params.roomId?'Lịch sử kiểm tra':'Kết quả kiểm tra chính thức',
       !params.roomId&&el('div',{class:'assessment-fields'},ui.field('Năm học',year),ui.field('Học kỳ',pick)),!params.roomId&&tabs,
-      filters,highlights,
-      !params.roomId&&!term&&selectedPeriod&&terms.some(t=>t.score!=null)&&el('section',{class:'official-section official-trend'},
-        el('h3',{},'Kết quả qua các kỳ kiểm tra'),trendChart(terms)),
+      filters,highlights,totals,
       el('section',{class:'official-section'},!params.roomId&&el('h3',{},'Lịch sử kiểm tra'),listing),
       !params.roomId&&results.length>0&&el('details',{class:'report-disclosure official-aggregate'},
         el('summary',{},selectedPeriod?'Phân tích kết quả học kỳ':'Phân tích kết quả tổng hợp'),
