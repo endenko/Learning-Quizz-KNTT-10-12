@@ -1,6 +1,22 @@
 # Kết nối Learning Quizz với Supabase
 
-Ứng dụng Node gọi hai RPC của Supabase qua HTTPS. Trình duyệt gọi `POST /api` trên cùng website và giữ phiên đăng nhập bằng cookie. Supabase lưu tài khoản, quyền lớp, học liệu, đề, phòng và bài làm trong `ict12_private.documents`. Kho này bật RLS và thu hồi quyền truy cập bảng của các vai trò API. Hai RPC kiểm tra bí mật do máy chủ giữ. RPC ghi có phạm vi còn kiểm tra vai trò, lớp, quyền dùng đề và phiên bản bản ghi.
+Ứng dụng Node gọi RPC của Supabase qua HTTPS. Trình duyệt gọi `POST /api` trên cùng website và giữ phiên đăng nhập bằng cookie. Các bản trước v8 dùng một bảng tài liệu cho dữ liệu nghiệp vụ. Bản demo trên Vercel dùng các bảng quan hệ ở phần dưới. Kho này bật RLS và thu hồi quyền truy cập bảng của các vai trò API. Hai RPC kiểm tra bí mật do máy chủ giữ. RPC ghi có phạm vi còn kiểm tra vai trò, lớp, quyền dùng đề và phiên bản bản ghi.
+
+
+## Sơ đồ quan hệ trên bản Vercel demo
+
+Bản `learning-quizz-10-12-demo` dùng schema riêng `ict12_demo_private`. Migration [v8](../supabase/migrations/20261214063815_relational_learning_quizz.sql) chuyển dữ liệu vào các bảng có cột kiểu PostgreSQL và khóa ngoại. Có thể xem [Schema Visualizer](https://supabase.com/dashboard/project/hfxdyfmkeqhlrydijknl/database/schemas?schema=ict12_demo_private) và [Table Editor](https://supabase.com/dashboard/project/hfxdyfmkeqhlrydijknl/editor?schema=ict12_demo_private).
+
+| Phân hệ | Bảng và quan hệ chính |
+| --- | --- |
+| Tài khoản và lớp | `vai_tro`, `tai_khoan`, `hoc_sinh`, `giao_vien`, `quan_tri_vien`, `lop_hoc`, `phien_dang_nhap`, `gioi_han_truy_cap`. Học sinh thuộc lớp. Lớp có giáo viên phụ trách. Hồ sơ và phiên liên kết với tài khoản. |
+| Dạy và học | `chu_de`, `bai_hoc`, `hoc_lieu`, `hoc_lieu_lop`, `tien_do_hoc`. Học liệu gắn với bài học và các lớp nhận. Tiến độ gắn với học sinh, bài và lớp tại thời điểm học. |
+| Ngân hàng đề | `de_thi`, `phien_ban_de`, `cau_hoi_de`, `menh_de_dung_sai`, `chia_se_de`. Mỗi phiên bản giữ câu hỏi theo thứ tự và từng mệnh đề. Phòng thi tham chiếu đúng phiên bản đề. |
+| Kiểm tra | `phong_thi`, `tham_gia_phong`, `luot_lam`, `tra_loi_trac_nghiem`, `tra_loi_dung_sai`, `ket_qua`, `nhat_ky_phong`, `su_co_luot_lam`. Kết quả lưu từng câu hoặc từng ý. Điểm tổng được lưu trên lượt làm theo thuật toán chấm hiện có. |
+
+Máy chủ demo đọc qua `ict12_demo_relational_read`. Các RPC ghi vẫn kiểm tra vai trò, phạm vi lớp và phiên bản. PostgreSQL cập nhật bản ghi tương thích và các bảng có quan hệ trong cùng giao dịch. Bảng `documents` phục vụ bộ kiểm tra quyền hiện tại, dữ liệu lịch sử và khả năng chạy lại bản Vercel trước. Các cột JSONB theo thực thể giữ phần dữ liệu linh hoạt, chẳng hạn bản đề đã chốt hoặc tùy chọn giao diện bài làm. Sửa dữ liệu nghiệp vụ qua website để thực thi đầy đủ kiểm tra quyền và đồng bộ.
+
+Để áp dụng cùng migration cho bản demo, đổi định danh `ict12_private` thành `ict12_demo_private` và đổi RPC công khai `public.ict12_relational_read` thành `public.ict12_demo_relational_read`. Bản gốc của tệp được dùng trong kiểm thử PostgreSQL cho schema `ict12_private`. Migration khóa ghi vào kho nguồn trong thời gian chuyển đổi, đối chiếu từng bản ghi và hoàn tác cả giao dịch nếu dữ liệu lệch. Các bảng riêng bật RLS và chỉ được truy cập qua máy chủ.
 
 ## Chọn cách cài
 

@@ -13,9 +13,10 @@ async function postgres(t,seed) {
   await pg.query('insert into ict12_private.config(secret_hash) values ($1)',[hash(secret)]);
   for (const [collection,rows] of Object.entries(seed)) for (const {_version,...doc} of rows)
     await pg.query('insert into ict12_private.documents(collection,id,data) values($1,$2,$3::jsonb)',[collection,doc.id,JSON.stringify(doc)]);
+  await pg.exec(fs.readFileSync(path.join(__dirname,'../../supabase/migrations/20261214063815_relational_learning_quizz.sql'),'utf8'));
   await pg.exec('set role anon');
   const db=async(action,col,id='',data={},version=null,credential=secret)=>{
-    const rpc=action==='p1_write'?'ict12_p1_write':'ict12_access';
+    const rpc=['get','list','list_in'].includes(action)?'ict12_relational_read':action==='p1_write'?'ict12_p1_write':'ict12_access';
     try {
       const result=await pg.query('select public.'+rpc+'($1,$2,$3,$4,$5::jsonb,$6::integer) as result',
         [credential,action,col,id,JSON.stringify(data),version]);

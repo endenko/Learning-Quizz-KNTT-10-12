@@ -5,7 +5,7 @@ const {fixtures}=require('../demo-fixtures.cjs');
 const management=require('../../lib/management/actions').actions;
 const learning=require('../../lib/learning/actions').actions;
 
-test('PostgreSQL cục bộ chạy migration v3–v7, RPC theo vai trò, CAS và ghi nhận lượt luyện',async t=>{
+test('PostgreSQL cục bộ chạy migration v3–v8, RPC theo vai trò, CAS và ghi nhận lượt luyện',async t=>{
   const {pg,db}=await postgres(t,fixtures());
   const ctx=async(id,data)=>({db,user:await db('get','users',id),now:Date.now(),data,session:{}});
   const admin=await ctx('qtv-demo',{name:'12B2'});
@@ -44,4 +44,16 @@ test('PostgreSQL cục bộ chạy migration v3–v7, RPC theo vai trò, CAS và
   assert.ok(!(await learning.getPracticeResults(student)).attempts.some(a=>a.id===off.id));
   await assert.rejects(()=>db('get','users','hs01',{},null,'wrong'),e=>e.code==='42501');
   await assert.rejects(()=>pg.query('select * from ict12_private.documents'),e=>e.code==='42501');
+  await assert.rejects(()=>pg.query('select id from ict12_private.tai_khoan'),e=>e.code==='42501');
+  await pg.exec('reset role');
+  const catalog=await pg.query('select count(*)::int as count from ict12_private.bai_hoc');
+  assert.equal(catalog.rows[0].count,117);
+  const lesson=await pg.query('select ma_lop from ict12_private.hoc_lieu_lop where ma_hoc_lieu=$1',[material.id]);
+  assert.equal(lesson.rows[0].ma_lop,'c12');
+  const answers=await pg.query('select ma_pa from ict12_private.tra_loi_trac_nghiem where ma_luot=$1 and ma_cau=$2',
+    [attempt.attemptId,attempt.questions[0].id]);
+  assert.equal(answers.rows[0].ma_pa,0);
+  const unitCount=attempt.questions.reduce((count,q)=>count+(q.type==='tf'?q.statements.length:1),0);
+  const details=await pg.query('select count(*)::int as count from ict12_private.ket_qua where ma_luot=$1',[attempt.attemptId]);
+  assert.equal(details.rows[0].count,unitCount);
 });

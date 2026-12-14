@@ -20,5 +20,5 @@ test('Supabase routes the demo to its own RPCs and rejects invalid prefixes',asy
   await db('p1_write','attempts','demo');
   process.env.SUPABASE_RPC_PREFIX='unknown';
   await assert.rejects(db('get','users','demo'),{status:503});
-  assert.deepEqual(endpoints,['ict12_access','ict12_demo_access','ict12_demo_p1_write']);
+  assert.deepEqual(endpoints,['ict12_access','ict12_demo_relational_read','ict12_demo_p1_write']);
 });
