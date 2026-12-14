@@ -7,6 +7,11 @@ test('Ba vai trò đăng nhập, lọc phạm vi và danh sách giáo viên tố
   const {call,login}=await app(t);
   const [admin,gv,hs]=await Promise.all(['qtv-demo','gv-demo','hs01'].map(id => login(id)));
   assert.deepEqual(await call(admin,'adminOverview'),{teachers:2,students:4,classes:3});
+  const {roster}=await call(admin,'adminOverview',{includeRoster:true});
+  assert.equal(roster.length,3);
+  assert.equal(roster.reduce((sum,c)=>sum+c.size,0),4);
+  assert.equal(roster.find(c=>c.name==='12A1').teacher,'Nguyễn Minh Anh');
+  await call(gv,'adminOverview',{includeRoster:true},403);
   assert.equal((await call(gv,'listClasses')).classes.length,2);
   assert.deepEqual((await call(hs,'listClasses')).classes.map(c => c.id),['c12']);
   await call(gv,'listClassStudents',{classId:'c11'},403);

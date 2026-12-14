@@ -53,9 +53,9 @@
       replacement&&check('refreshSnapshot','Đổi đề của phòng từ v'+room.examVersion+' sang v'+exam.examVersion,false));
     }
     root.classList.add('assessment-page');
-    root.replaceChildren(card('Lên lịch kiểm tra',compatible.length?form():el('div',{class:'stack'},
+    root.replaceChildren(ui.panel('rooms','Lên lịch kiểm tra',compatible.length?form():el('div',{class:'stack'},
       ui.empty('Cần lớp được phân công và đề đã phát hành cùng khối.'),button('Mở kho đề',()=>navigate('exams')))),
-    card('Phòng của tôi',table(['Phòng thi','Lớp','Bắt đầu (VN)','Kết thúc (VN)','Trạng thái','Thao tác'],rooms.map(room=>[
+    ui.panel('exams','Phòng của tôi',table(['Phòng thi','Lớp','Bắt đầu (VN)','Kết thúc (VN)','Trạng thái','Thao tác'],rooms.map(room=>[
       room.title,room.className,ui.date(room.startsAt),ui.date(room.endsAt),badge(room.status),
       el('div',{class:'row'},button('Theo dõi',()=>navigate('monitor',{roomId:room.id})),
         ['scheduled','waiting'].includes(room.status)&&button('Chỉnh lịch',()=>ui.modal('Chỉnh lịch thi',form(room))),

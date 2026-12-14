@@ -91,10 +91,10 @@
       return [m.title,LQ.materialKind(m.kind),'Bài '+(byId.get(m.lessonId)?.number||m.lessonId),m.ownerName,actions];
     });
     root.classList.add('learning-page');
-    root.replaceChildren(card('Bài học của lớp',el('p',{class:'hint'},'Chỉnh mục tiêu, nội dung giảng dạy và video học sinh thấy khi mở bài.'),
+    root.replaceChildren(ui.panel('lessons','Bài học của lớp',el('p',{class:'hint'},'Chỉnh mục tiêu, nội dung giảng dạy và video học sinh thấy khi mở bài.'),
       el('div',{class:'assessment-fields'},field('Chọn lớp',filter),field('Chọn bài học cần chỉnh',lessonPicker)),
       el('div',{class:'row'},button('Chỉnh nội dung và video',editLesson,'primary'))),
-      card('Học liệu theo lớp',el('p',{class:'hint'},'Bổ sung tài liệu, câu hỏi thảo luận hoặc bài tập chấm điểm cho từng bài.'),
+      ui.panel('materials','Học liệu theo lớp',el('p',{class:'hint'},'Bổ sung tài liệu, câu hỏi thảo luận hoặc bài tập chấm điểm cho từng bài.'),
       el('div',{class:'row'},button('Đăng học liệu',() => editor(),'primary')),
       ui.table(['Tiêu đề','Loại','Bài học','Người đăng','Thao tác'],rows,'Lớp chưa có học liệu.')));
   });

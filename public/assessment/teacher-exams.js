@@ -114,11 +114,11 @@
       el('div',{class:'assessment-fields'},
         el('pre',{},'PHẦN I. TRẮC NGHIỆM\nCâu 1. (NB - NLa - 1đ)\nThiết bị nào dùng để nhập văn bản?\nA. Màn hình\nB. Bàn phím\nC. Máy in\nD. Loa\nĐáp án: B'),
         el('pre',{},'PHẦN II. ĐÚNG/SAI\nCâu 1. (1đ)\nMột nhóm chuẩn bị lưu bài lên máy.\na) (NB - NLa) Có thể đặt tên cho tệp. [Đ]\nb) (TH - NLc) Đổi tên làm mất nội dung. [S]\nc) (NB - NLa) Tệp có thể nằm trong thư mục. [Đ]\nd) (TH - NLe) Có thể góp ý cho tệp chia sẻ. [Đ]')));
-    root.replaceChildren(card('Nhập đề',el('div',{class:'row push'},el('a',{href:template,download:'exam-template.docx',class:'btn'},'Tải mẫu Word'),
+    root.replaceChildren(el('div',{class:'exam-sources'},ui.panel('materials','Nhập đề',el('div',{class:'row'},el('a',{href:template,download:'exam-template.docx',class:'btn'},'Tải mẫu Word'),
       button('Soạn đề mới',()=>editor())),
       guide,upload),
-      card('Đề mẫu Kết nối tri thức',el('p',{class:'hint'},'40 câu trắc nghiệm, 5 câu đúng/sai. Ma trận 50% NB, 30% TH, 20% VD.'),useTemplate),area,
-      card('Kho đề',el('div',{class:'tabs'},Object.entries(titles).map(([key,label])=>{
+      ui.panel('lessons','Đề mẫu Kết nối tri thức',el('p',{class:'hint'},'40 câu trắc nghiệm, 5 câu đúng/sai. Ma trận 50% NB, 30% TH, 20% VD.'),useTemplate)),area,
+      ui.panel('exams','Kho đề',el('div',{class:'tabs'},Object.entries(titles).map(([key,label])=>{
         const b=button(label,()=>navigate('exams',{tab:key}));b.setAttribute('aria-pressed',String(key===tab));return b;
       })),table(['Tên đề','Khối','Trạng thái','Phiên bản','Thao tác'],rows,'Chưa có đề trong mục này.')));
   }

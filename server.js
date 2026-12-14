@@ -6,13 +6,13 @@ const api = require('./api');
 const {WORD_LIMIT} = require('./lib/core/http');
 const headers = require('./vercel.json').headers[0].headers;
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
-  '.css':'text/css; charset=utf-8','.woff':'font/woff','.webp':'image/webp','.mp4':'video/mp4',
+  '.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.woff':'font/woff','.webp':'image/webp','.mp4':'video/mp4',
   '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
 const root = path.join(__dirname,'public');
 
 function assetPath(url) {
   if (['/','/index.html','/admin','/teacher','/student','/admin/','/teacher/','/student/'].includes(url)) return 'index.html';
-  if (['/lq-mark.webp','/ict12-study-hero.webp','/assessment/templates/exam-template.docx'].includes(url) ||
+  if (['/common/study.svg','/common/skyline.svg','/lq-mark.webp','/ict12-study-hero.webp','/assessment/templates/exam-template.docx'].includes(url) ||
       /^\/fonts\/BeVietnamPro-(Regular|SemiBold|Bold)\.woff$/.test(url) ||
       /^\/(common|management|learning|assessment)\/[a-z0-9-]+\.(css|js)$/.test(url) ||
       /^\/learning\/videos\/\d{1,4}\.mp4$/.test(url)) return url.slice(1);

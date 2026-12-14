@@ -47,12 +47,34 @@
   }
   function table(head,rows,empty='Chưa có dữ liệu.') {
     if (!rows.length) return el('p',{class:'empty'},empty);
-    return el('div',{class:'table-wrap',tabindex:0,role:'region','aria-label':'Bảng '+head[0]},el('table',{},el('thead',{},el('tr',{},head.map(h => el('th',{scope:'col'},h)))),
-      el('tbody',{},rows.map(row => el('tr',{},row.map(cell => el('td',{},cell ?? '—')))))));
+    const stackRows=head.length>=5 && head.every(h=>typeof h==='string');
+    const row=(cells,header=false)=>el('tr',{role:'row'},cells.map((cell,i)=>header
+      ?el('th',{role:'columnheader',scope:'col'},cell)
+      :el('td',{role:'cell','data-label':stackRows?head[i]:null},cell??'—')));
+    return el('div',{class:stackRows?'table-wrap record-list':'table-wrap',tabindex:0,role:'region','aria-label':'Bảng '+head[0]},
+      el('table',{role:'table'},el('thead',{role:'rowgroup'},row(head,true)),el('tbody',{role:'rowgroup'},rows.map(r=>row(r)))));
   }
   const card=(title,...children) => el('section',{class:'card stack'},title && el('h2',{},title),children);
   const metric=(title,value) => el('div',{class:'card metric'},el('span',{class:'muted'},title),el('strong',{},String(value)));
   const empty=text => el('p',{class:'empty'},text);
+  function dashboardMetric(symbol,title,value,suffix='') {
+    return el('div',{class:'card metric stat'},
+      el('span',{class:'stat-icon'},LQ.ui.icon(symbol,23)),
+      el('span',{class:'muted'},title),el('strong',{},value,
+        suffix?el('small',{},suffix):null));
+  }
+  function welcome(title,description,...actions) {
+    return el('section',{class:'welcome'},
+      el('div',{class:'welcome-copy'},el('h2',{},title),el('p',{},description),
+        el('div',{class:'row'},actions)),
+      el('img',{src:'/common/study.svg',alt:'',class:'desk-art'}));
+  }
+  function panel(symbol,title,...content) {
+    const node=card(title,content);
+    node.firstElementChild.prepend(LQ.ui.icon(symbol,21));
+    node.classList.add('dash-panel');
+    return node;
+  }
   function modal(title,content) {
     const dlg=el('dialog',{},el('div',{class:'stack'},el('div',{class:'row push'},el('h2',{},title),button('Đóng',() => dlg.close())),content));
     document.body.append(dlg);dlg.addEventListener('close',() => dlg.remove(),{once:true});dlg.showModal();return dlg;
@@ -62,5 +84,5 @@
   const score=n => Number.isFinite(n)?Number(n).toLocaleString('vi-VN',{maximumFractionDigits:2}):'—';
   const date=n => n ? new Date(n).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'short'}) : '—';
   const grade=user => Number(/^(?:lớp\s*)?(10|11|12)(?!\d)/i.exec(String(user.className || user.name || '').trim())?.[1] || 12);
-  LQ.ui={el,toast,button,field,input,select,form,table,card,metric,empty,modal,confirm,showError,score,date,grade};
+  LQ.ui={el,toast,button,field,input,select,form,table,card,metric,empty,dashboardMetric,welcome,panel,modal,confirm,showError,score,date,grade};
 })();

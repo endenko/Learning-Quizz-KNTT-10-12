@@ -1,0 +1,254 @@
+/* Components shared by the student, teaching and school workspaces. */
+html[data-theme=sky] {
+  --paper:#f5f8fd;--line:#dfe7f3;--brand:#245fdc;--brand-2:#1e55bd;--ink:#162d50;
+  --tint:#e7f0ff;--muted:#556984;
+}
+html[data-theme=night] {--brand:#5267c8;--paper:#111929}
+html[data-theme] {--action:var(--brand-2);--accent:var(--brand)}
+html[data-theme=night] {--action:#6277ce;--accent:#95a9ff}
+html[data-theme] .btn {border-radius:10px;line-height:1.4;font-size:14px}
+html[data-theme] .main .btn.primary,html[data-theme] dialog .btn.primary {color:white}
+html[data-theme] .main .btn.primary:hover,html[data-theme] dialog .btn.primary:hover {background:var(--action)}
+html[data-theme] .app-frame .card>h2 {margin-bottom:0;font-size:18px}
+html[data-theme] :is(input,select,textarea):focus-visible,.login-form input:focus-visible {
+  outline:2px solid var(--accent,var(--brand));outline-offset:1px;
+}
+html[data-theme] .sidebar .btn {font-size:inherit}
+html[data-theme] :is(.main,dialog) .tabs:not(.assessment-results-tabs) .btn[aria-pressed=true] {
+  background:var(--tint);color:var(--brand-2);border-color:var(--brand-2)
+}
+html[data-theme] .main :is(.table-wrap,.report-study-row,.report-entry,.lesson-row,.lesson-list,.lesson-filters,.lesson-progress,.option,.report-review-strip) {border-color:var(--line)}
+html[data-theme] .app-frame :is(th,.notice,.empty,.lesson-filters,.lesson-progress,.lesson-number,.report-review-strip) {background:var(--panel-tint)}
+html[data-theme] .main :is(.lesson-number,.lesson-progress) {color:var(--brand-2)}
+html[data-theme] .main .lesson-row:is(:hover,:focus-visible) {background:var(--panel-tint)}
+html[data-theme] .main .lesson-row:hover h3 {color:var(--brand-2)}
+html[data-theme] .main .lesson-row h3 {margin-bottom:4px}
+html[data-theme] :is(.main,dialog) .table-wrap tbody tr:nth-child(even) {background:transparent}
+html[data-theme] :is(.main,dialog) .table-wrap tbody tr:is(:hover,:focus-within) {background:var(--panel-tint)}
+html[data-theme] .main .table-wrap :is(td,th) {padding:13px 14px}
+html[data-theme] :is(.main,dialog) .table-wrap td .btn {padding:7px 11px;min-height:36px;font-size:13px}
+html[data-theme] .table-wrap a {font-weight:600;text-decoration:none}
+html[data-theme] .table-wrap a:hover {text-decoration:underline;text-underline-offset:3px}
+html[data-theme] .btn:not(.primary):disabled {cursor:not-allowed}
+html[data-theme] .main .assessment-results-tabs {background:var(--panel-tint);border-radius:16px;gap:10px;padding:0}
+html[data-theme] .main .assessment-results-tabs .btn {justify-content:start;align-content:center;border-radius:14px;font-size:15px;padding:14px 20px}
+html[data-theme] .main .assessment-results-tabs .btn[aria-pressed=true] {
+  background:var(--tint);border-color:var(--brand-2);box-shadow:0 0 0 .5px var(--brand-2)
+}
+html[data-theme] .main .assessment-results-tabs small {color:var(--muted)}
+html[data-theme] .main .assessment-results-tabs .btn[aria-pressed=true] small {color:var(--brand-2)}
+html[data-theme] :is(.main,dialog) .card:has(>summary) {padding-block:12px}
+html[data-theme] .report-disclosure>summary {color:var(--ink)}
+html[data-theme] .main :is(.topic-progress-card,.teacher-room-card) {background:transparent}
+html[data-theme] :is(.topic-progress-card,.progress-summary,.teacher-room-card,.lesson-progress,.report-study-row) progress {
+  display:block;appearance:none;overflow:hidden;width:100%;height:7px;border:0;border-radius:10px;
+  color:var(--accent);background:var(--line)
+}
+html[data-theme] :is(.topic-progress-card,.progress-summary,.teacher-room-card,.lesson-progress,.report-study-row) progress::-webkit-progress-bar {background:var(--line)}
+html[data-theme] :is(.topic-progress-card,.progress-summary,.teacher-room-card,.lesson-progress,.report-study-row) progress::-webkit-progress-value {background:var(--accent);border-radius:10px}
+html[data-theme] :is(.topic-progress-card,.progress-summary,.teacher-room-card,.lesson-progress,.report-study-row) progress::-moz-progress-bar {background:var(--accent);border-radius:10px}
+html[data-theme] .account-avatar {background:var(--brand);border-radius:50%;box-shadow:0 0 0 5px #fff3}
+html[data-theme] .account-hero {background:var(--scene);padding:26px 32px;justify-content:start;color:var(--scene-ink)}
+html[data-theme] .account-hero :is(h2,p) {color:var(--scene-ink);overflow-wrap:anywhere}
+html[data-theme] .account-hero h2 {margin:0}
+html[data-theme] .account-details div {border-color:var(--line)}
+html[data-theme=night] .account-details>div {background:transparent}
+html[data-theme] .account-page .theme-current {padding:6px 12px}
+html[data-theme] .account-page .theme-settings-meta {margin-bottom:16px}
+html[data-theme] .account-page .theme-option {padding:8px 8px 13px}
+html[data-theme] .account-page .theme-preview {aspect-ratio:2.7}
+html[data-theme] .theme-option {grid-template-columns:minmax(0,1fr)}
+html[data-theme] .theme-preview {min-width:0;min-height:0;border:1px solid #162c5410}
+html[data-theme] .theme-label {overflow-wrap:anywhere}
+html[data-theme] .theme-option small {overflow-wrap:anywhere}
+html[data-theme] dialog {border-radius:18px;box-shadow:0 20px 80px #0b1e412e}
+html[data-theme] dialog::backdrop {background:#0c1d3f70;backdrop-filter:blur(4px)}
+
+/* The active palette supplies the backdrop, including the night sky. */
+.welcome {
+  display:flex;justify-content:space-between;align-items:center;overflow:hidden;isolation:isolate;
+  position:relative;min-height:218px;padding:30px clamp(24px,3vw,42px);
+  color:var(--scene-ink);background:var(--scene);border-radius:21px;
+}
+[data-theme=sky] .welcome {background:linear-gradient(104deg,#e4f0ff,#cfe8ff 54%,#afd8ff)}
+[data-theme=sky] .welcome::before {
+  content:'';position:absolute;inset:50% 0 0 36%;pointer-events:none;opacity:.83;
+  background:url('/common/skyline.svg') center bottom / 100% 100% no-repeat;
+  mask-image:linear-gradient(to right,transparent,black 40%);
+}
+.welcome-copy {width:66%;position:relative;z-index:1}
+.welcome-copy h2 {font-size:clamp(25px,2.4vw,34px);letter-spacing:-.04em;line-height:1.32;overflow-wrap:anywhere}
+.welcome-copy p {font-size:16px;margin:6px 0 22px;line-height:1.55;max-width:58ch}
+.desk-art {pointer-events:none;position:absolute;right:4%;width:33%;height:99%;object-fit:contain}
+html[data-theme] .welcome .btn {border-color:transparent;min-height:44px;padding-inline:18px}
+html[data-theme] .main .welcome .btn:not(.primary) {border-color:transparent;color:var(--brand-2)}
+html[data-theme] .main .welcome .btn:not(.primary):hover {border-color:var(--brand-2)}
+.dashboard-columns,.dashboard-stats {gap:18px}
+.student-dashboard .dashboard-columns,.admin-dashboard .dashboard-columns {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.dashboard-columns>.stack {gap:18px}
+.dashboard-stats {grid-template-columns:repeat(4,minmax(0,1fr))}
+.admin-dashboard .dashboard-stats {grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-theme] .main .dashboard-stats .stat {
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;align-content:center;
+  padding:20px;min-height:106px;background:var(--surface)
+}
+.stat .muted {font-size:14px;font-weight:600}
+.stat strong {font-size:27px;line-height:1.35;overflow-wrap:anywhere}
+html[data-theme] .main .stat strong {color:var(--ink)}
+.stat strong small {margin-left:.15em;font-size:16px;letter-spacing:-.5px;font-weight:600;color:var(--muted)}
+.stat-icon {grid-row:1/3;display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:var(--tint);color:var(--brand-2)}
+.stat:nth-child(2) .stat-icon {background:#e2f8f1;color:#097558}
+.stat:nth-child(3) .stat-icon {background:#f0eaff;color:#7840c5}
+.stat:nth-child(4) .stat-icon {background:#fff1db;color:#a5560d}
+.dash-panel {gap:12px;scroll-margin-top:80px}
+.dash-panel>h2 {display:flex;gap:10px;align-items:center;padding-bottom:5px}
+.dash-panel>h2 .icon,.shortcut-list .icon:first-child {color:var(--brand-2)}
+.progress-summary {display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:9px 16px;padding-block:3px 10px}
+.progress-summary progress {grid-column:1/-1}
+.progress-summary strong:last-of-type {color:var(--brand-2)}
+.progress-summary span {font-size:13px;color:var(--muted)}
+.topic-progress-grid {grid-template-columns:minmax(0,1fr);gap:0}
+.topic-progress-card {
+  padding:15px 0;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px 12px;
+  align-items:center;color:inherit;text-decoration:none;border:0;border-top:1px solid var(--line);border-radius:0;
+}
+.topic-progress-card strong,.review-link strong {font-size:14px;font-weight:600;line-height:1.55;overflow-wrap:anywhere}
+.topic-progress-card small,.review-link small {display:block;color:var(--muted);font-size:13px}
+.topic-progress-card progress {grid-column:2/4;height:5px}
+.topic-progress-card .icon {grid-column:4;grid-row:1/3;color:var(--muted)}
+.topic-progress-card .topic-letter {grid-row:1/3}
+.topic-progress-card progress[value="0"] {opacity:.62}
+.topic-progress-card:has(progress[value]:not([value="0"])) {--accent:#21ac86}
+.review-link {display:flex;align-items:center;justify-content:space-between;gap:14px;text-decoration:none;color:inherit;padding:12px 0;min-width:0}
+.review-link+.review-link {border-top:1px solid var(--line)}
+.review-link>div {min-width:0;flex:1}
+.dash-panel:has(.review-link) {gap:0}
+.review-link small {margin-top:3px}
+.review-link>.icon {color:var(--muted)}
+.review-link:hover strong,.topic-progress-card:hover strong {color:var(--brand-2);text-decoration:underline;text-underline-offset:3px}
+.score-chip[data-low=true] {color:var(--error-ink);background:var(--error-surface)}
+html[data-theme] .teacher-room-card {grid-template-columns:1fr auto;border:none;padding:2px 0;align-items:center;gap:15px}
+.teacher-room-card progress {grid-column:1/-1;grid-row:2}
+.inline-link,.workspace-link {display:inline-flex;align-items:center;font-weight:600;gap:6px;min-height:36px;font-size:14px;text-decoration:none}
+.inline-link:hover,.workspace-link:hover {text-decoration:underline}
+.teacher-dashboard .dashboard-columns {align-items:stretch}
+.teacher-dashboard .row:has(input[type=search]) {align-items:end}
+html[data-theme=night] .score-chip:not([data-low=true]) {background:#22463c;color:#a9f1d0}
+html[data-theme=night] .stat .stat-icon {background:var(--tint);color:var(--brand-2)}
+html[data-theme=night] .app-frame .lesson-case {background:var(--panel-tint)}
+html[data-theme=night] .lesson-chevron {border-color:var(--muted)}
+html[data-theme=night] .teacher-class-banner {background:var(--panel-tint)}
+html[data-theme=night] .teacher-class-banner .eyebrow {color:var(--brand-2)}
+html[data-theme=night] .main .practice-response-counts .metric:first-child strong {color:var(--good)}
+html[data-theme=night] .main .practice-response-counts .metric:nth-child(2) strong {color:var(--danger)}
+@media(max-width:1190px) {
+  .dashboard-stats {gap:12px}
+  html[data-theme] .main .dashboard-stats .stat {padding:15px;gap:3px 10px}
+  .stat-icon {width:38px;height:38px;border-radius:12px}
+  .stat .muted {font-size:13px}
+  .stat strong {font-size:23px}
+  .stat strong small {font-size:14px}
+}
+@media(min-width:821px) and (max-width:1030px),(max-width:780px) {
+  html[data-theme] .main .dashboard-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-theme] .admin-dashboard .dashboard-stats .stat:last-child {grid-column:1/-1}
+  .student-dashboard .dashboard-columns,.teacher-dashboard .dashboard-columns,.admin-dashboard .dashboard-columns {grid-template-columns:minmax(0,1fr)}
+  .dashboard-columns {gap:14px}
+  .student-dashboard .dashboard-columns>.stack {display:contents}
+  .student-dashboard .dashboard-columns>.stack:first-child>.dash-panel:last-child {order:2}
+  .desk-art {right:1%;width:32%}
+  .welcome-copy {width:70%}
+}
+@media(max-width:620px) {
+  [data-theme=sky] .welcome::before {opacity:.45}
+  .welcome {min-height:165px;padding:22px 18px;border-radius:16px}
+  .welcome-copy {width:100%}
+  .welcome-copy h2 {font-size:22px;max-width:68%}
+  .welcome-copy p {font-size:14px;max-width:65%;margin:6px 0 18px}
+  .desk-art {right:0;top:9px;width:35%;height:100px}
+  .welcome .row {gap:7px}
+  html[data-theme] .main .welcome .btn {font-size:13px;min-height:42px;padding-inline:9px;flex:1 1 auto}
+  .dashboard-stats {gap:10px}
+  html[data-theme] .main .dashboard-stats .stat {min-height:88px;padding:13px 11px;gap:3px 8px}
+  .stat-icon {width:32px;height:32px;border-radius:10px}
+  .stat-icon .icon {width:18px;height:18px}
+  .stat .muted {font-size:12px}
+  .stat strong {font-size:21px}
+  .stat strong small {font-size:13px}
+  html[data-theme] .main .assessment-results-tabs .btn {font-size:14px;padding:12px;text-align:left}
+  html[data-theme] .main .assessment-results-tabs small {font-size:12px}
+  html[data-theme] .account-hero {padding:19px;gap:16px}
+  .account-avatar {width:50px;height:50px}
+  html[data-theme] .main .table-wrap :is(td,th) {padding:10px}
+  .topic-progress-card {gap:6px 8px}
+  .topic-progress-card small {font-size:12px}
+  .dash-panel>h2 {font-size:17px}
+  .dashboard-columns>.stack {gap:14px}
+  .field :is(input,textarea,select) {font-size:16px}
+  .main .lesson-row .topic-pill {font-size:12px;white-space:normal}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .btn,.side-nav a,.theme-option,.palette-open {transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+  dialog[open] {animation:pop .16s ease-out}
+  @keyframes pop {from{opacity:0;transform:translateY(5px)}}
+}
+@media(prefers-reduced-motion:reduce) {
+  .loading::before,.login-form [type=submit]:disabled::after {animation:none}
+}
+
+/* Keep common tasks within reach before the longer tables. */
+.exam-sources {display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.exam-sources:has(details[open]) {grid-template-columns:minmax(0,1fr)}
+.exam-sources>.card {grid-template-rows:auto 1fr auto}
+.exam-sources>.card:first-child {grid-template-rows:auto auto 1fr auto}
+.exam-sources form {align-self:end}
+.exam-sources>section:has(details:not([open])) details {align-self:start}
+input[type=file]::file-selector-button {
+  padding:6px 12px;margin-right:12px;background:var(--tint);color:var(--brand-2);
+  font:inherit;font-weight:600;border:none;border-radius:7px;cursor:pointer
+}
+#import-students {scroll-margin-top:84px}
+.badge.enabled {background:#e1f6ec;color:#116243}
+.student-rooms .dash-panel:first-child {gap:10px}
+.student-rooms .dash-panel:first-child p {max-width:68ch}
+.student-rooms form.stack {display:flex;flex-wrap:wrap;align-items:end;margin-top:8px}
+.student-rooms form .field {width:min(100%,350px)}
+.student-rooms form .error {width:100%}
+.student-rooms .dash-panel>p[role=status]:not(:empty) {color:var(--brand-2);font-weight:600;font-size:14px}
+.practice-format {display:flex;flex-wrap:wrap;gap:10px 24px;margin-bottom:6px}
+.practice-format span {display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.practice-format .icon {color:var(--brand-2);width:17px}
+.page-body form.practice-selector {grid-template-columns:minmax(180px,1fr) minmax(0,2fr);align-items:end}
+.practice-selector .field:nth-last-child(3),.practice-selector .error {grid-column:1/-1}
+html[data-theme] .assessment-option,html[data-theme] .learning-page .option {border:1px solid var(--line);border-radius:12px;padding:13px 15px;gap:12px}
+html[data-theme] :is(.option,.assessment-option):hover {background:var(--panel-tint)}
+html[data-theme] :is(.option,.assessment-option):has(:checked) {background:var(--tint);border-color:var(--accent)}
+html[data-theme] .assessment-question-text {font-size:17px;line-height:1.65}
+html[data-theme] .assessment-question-nav .btn {font-variant-numeric:tabular-nums}
+@media(max-width:1080px) {
+  .exam-sources {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:680px) {
+  .student-rooms form :is(.field,.form-actions,.btn) {width:100%}
+  .page-body form.practice-selector {grid-template-columns:minmax(0,1fr)}
+  .practice-format {gap:6px}
+  .practice-selector .form-actions .btn {width:100%}
+  html[data-theme] :is(.main,dialog) .record-list {border:none;border-radius:0}
+  .record-list :is(table,tbody,tr) {display:block}
+  .record-list thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .record-list tbody tr {
+    border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px;
+  }
+  html[data-theme] :is(.main,dialog) .record-list tbody tr td {
+    display:grid;grid-template-columns:36% minmax(0,1fr);border:none;gap:10px;align-items:center;
+    padding:6px 0;font-size:14px;line-height:1.55;overflow-wrap:anywhere
+  }
+  .record-list td::before {content:attr(data-label);color:var(--muted);font-size:12px;font-weight:600}
+  .record-list td>.row {min-width:0;gap:6px}
+  .record-list td>.badge {width:fit-content}
+  html[data-theme] :is(.main,dialog) .record-list td:last-child:has(button) {
+    display:flex;flex-wrap:wrap;gap:7px;margin-top:5px;border-top:1px solid var(--line);padding-top:12px
+  }
+  .record-list td:last-child:has(button)::before {display:none}
+  html[data-theme] :is(.main,dialog) .record-list td .btn {min-height:41px}
+}

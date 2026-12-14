@@ -14,7 +14,7 @@
     root.classList.add('management-page','account-page');
     root.replaceChildren(
       el('section',{class:'account-hero'},el('div',{class:'account-avatar'},initials),
-        el('div',{},el('span',{class:'eyebrow'},'TÀI KHOẢN LEARNING QUIZZ'),
+        el('div',{},
           el('h2',{},user.name||user.username),el('p',{},role+(user.className?' · '+user.className:''))),
         el('span',{class:'account-status'},user.locked?'Tạm khóa':'Đang hoạt động')),
       card('Giao diện',window.LQ.theme.picker()),

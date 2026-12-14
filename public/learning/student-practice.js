@@ -94,12 +94,15 @@
         navigate('practice',{attemptId:data.attemptId,resultsTrack:returnScope.track,resultsLesson:returnScope.lessonId});
       },catalog.tracks.length>1?ui.field('Định hướng',track):null,ui.field('Phạm vi luyện',mode),ui.field('Bài học hoặc chủ đề',target));
       const active=results.attempts.filter(a => a.status==='active');
-      root.replaceChildren(card('Chọn bài luyện',el('p',{class:'muted'},'10 câu trắc nghiệm và 2 câu đúng/sai, mỗi câu có 4 mệnh đề.'),form));
+      form.classList.add('practice-selector');
+      root.replaceChildren(ui.panel('practice','Chọn bài luyện',
+        el('div',{class:'practice-format'},el('span',{},ui.icon('exams'),'10 câu trắc nghiệm'),
+          el('span',{},ui.icon('check'),'2 câu đúng/sai, mỗi câu có 4 ý')),form));
       if (exercises.length) root.append(card('Bài tập giáo viên giao',
         ui.table(['Bài tập','Số câu','Mở'],exercises.map(m=>[m.title,m.questionCount,button('Mở bài',()=>navigate('practice',{materialId:m.id}))]))));
       if (assigned.error) root.append(card('Bài tập giáo viên giao',el('p',{class:'error'},assigned.error.message),
         button('Tải lại',()=>LQ.router.render())));
-      if (active.length) root.append(card('Đang làm',ui.table(['Bài luyện','Mở'],active.map(a => [a.title,button('Tiếp tục',() => navigate('practice',{attemptId:a.id}))]))));
+      if (active.length) root.append(ui.panel('history','Đang làm',ui.table(['Bài luyện','Mở'],active.map(a => [a.title,button('Tiếp tục',() => navigate('practice',{attemptId:a.id}))]))));
       return;
     }
     let doc=await api('getPracticeAttempt',{attemptId:params.attemptId});

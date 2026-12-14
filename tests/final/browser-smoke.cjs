@@ -26,7 +26,16 @@ function executable() {
       page.on('pageerror',e=>errors.push(e.message));
       page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/api')&&!r.url().endsWith('/favicon.ico'))errors.push(r.status()+' '+r.url());});
       page.on('dialog',d=>d.accept());
-      await page.goto(base);await page.getByLabel('Tên đăng nhập').fill(id);await page.getByLabel('Mật khẩu',{exact:true}).fill(password);
+      await page.goto(base);
+      if(id==='hs10') {
+        await page.getByRole('button',{name:'Hiện mật khẩu'}).click();
+        assert.equal(await page.locator('#login-password').getAttribute('type'),'text');
+        await page.getByRole('button',{name:'Ẩn mật khẩu'}).click();
+        assert.equal(await page.locator('#login-password').getAttribute('type'),'password');
+        await page.getByRole('button',{name:'Quên mật khẩu?'}).click();
+        await page.locator('#login-help').waitFor();
+      }
+      await page.getByLabel('Tên đăng nhập').fill(id);await page.getByLabel('Mật khẩu',{exact:true}).fill(password);
       await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
       await page.locator('.app-frame').waitFor();
       return page;
@@ -44,7 +53,19 @@ function executable() {
       assert.deepEqual(tokens,[]);
     }
     await assertNoRawPlaceholders(grade10);
+    await grade10.getByRole('button',{name:'Đổi giao diện'}).click();
+    const choices=grade10.locator('dialog .theme-option');
+    assert.equal(await choices.count(),8);
+    for(const choice of await choices.all()) {
+      await choice.click();
+      assert.equal(await grade10.locator('html').getAttribute('data-theme'),await choice.getAttribute('data-palette'));
+      assert.ok(await grade10.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await grade10.keyboard.press('Escape');
+    await grade10.reload();
+    await grade10.locator('html[data-theme=frost] .welcome').waitFor();
     await route(grade10,'Kết quả');
+    assert.equal(await grade10.locator('main').evaluate(node=>node.inert),false);
     await grade10.getByRole('heading',{name:'Tiến độ theo bài học'}).waitFor();
     await assertNoRawPlaceholders(grade10);
     const chart=await grade10.evaluate(()=>{
@@ -59,6 +80,9 @@ function executable() {
     assert.deepEqual(chart,{fallback:[],missing:[],hasBars:true,hasWarning:false});
     await grade10.close();
     const admin=await session('qtv-demo');
+    await admin.getByRole('link',{name:'12A1',exact:true}).click();
+    await admin.getByRole('cell',{name:'hs01',exact:true}).waitFor();
+    assert.equal(await admin.getByLabel('Lọc theo lớp').inputValue(),'c12');
     await route(admin,'Lớp học');await admin.getByLabel('Tên lớp',{exact:true}).fill('12B3');
     await admin.getByRole('button',{name:'Tạo lớp',exact:true}).click();await admin.getByRole('cell',{name:'12B3'}).waitFor();
     await route(admin,'Phân công');const assignment=admin.getByRole('row').filter({hasText:'12B3'});

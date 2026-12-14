@@ -32,23 +32,22 @@
     const key=Object.hasOwn(own,queryKey)||Object.hasOwn(extra,queryKey)?queryKey:Object.keys(own)[0];
     const params=Object.fromEntries(new URLSearchParams(query));
     const title=own[key]||extra[key],root=ui.el('div',{class:'page-body'},ui.el('p',{class:'loading'},'Đang tải…'));
-    host.replaceChildren(ui.el('div',{class:'page-head'},ui.el('h1',{},title)),root);
+    const frame=host.closest('.app-frame');
+    const exam=key==='attempt' && pages.has(user.role+'/'+key);
+    const heading=ui.el('h1',{tabindex:-1},title);
+    const wasOpen=frame.classList.contains('menu-open');
+    if (wasOpen) frame.querySelector('.menu-toggle').click();
+    frame.classList.toggle('exam-frame',exam);
+    frame.querySelector('.page-head').replaceChildren(...(exam?[]:[heading]));
+    host.replaceChildren(...(exam?[heading]:[]),root);
     document.title=title+' · Learning Quizz';
-    document.querySelectorAll('.side-nav a').forEach(a => a.getAttribute('href')==='#'+key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-    const frame=document.querySelector('.app-frame');
-    const wasOpen=frame?.classList.contains('menu-open');
-    frame?.classList.remove('menu-open');
-    const menu=frame?.querySelector('.menu-toggle');
-    if (menu) {
-      menu.setAttribute('aria-expanded','false');
-      menu.textContent='Menu';
-      if (wasOpen && document.activeElement?.closest('.sidebar')) {
-        const heading=host.querySelector('h1');
-        heading.tabIndex=-1;
-        heading.focus({preventScroll:true});
-      }
+    for(const item of frame.querySelectorAll('.side-nav a,.side-footer button:first-child')) {
+      const active=(item.hash||'#account')==='#'+(key==='monitor'?'rooms':key);
+      if(active)item.setAttribute('aria-current','page');
+      else item.removeAttribute('aria-current');
     }
-    frame?.classList.toggle('exam-frame',key==='attempt' && pages.has(user.role+'/'+key));
+    if (wasOpen) heading.focus({preventScroll:true});
+    window.scrollTo(0,0);
     const mount=pages.get(user.role+'/'+key)||pages.get('all/'+key);
     if (!mount) {root.replaceChildren(ui.empty('Chức năng kiểm tra chính thức đang chờ ghép mô-đun của Người 2.'));return;}
     try {

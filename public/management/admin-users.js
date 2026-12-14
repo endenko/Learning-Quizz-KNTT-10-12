@@ -68,9 +68,20 @@
       }));
       const filter=select('classId',[['','Tất cả lớp'],...classes.map(c => [c.id,c.name+(c.disabled?' (lưu trữ)':'')])],params.classId || '');
       const search=input('search',{type:'search',placeholder:'Họ tên hoặc tài khoản'}),list=el('div');
+      let request=0;
       async function refresh() {
-        const {users}=await api('listUsers',{role:selectedRole,classId:role==='student'?filter.value:undefined});
-        if (revision!==section) return;
+        const current=++request;
+        search.oninput=null;
+        list.replaceChildren(el('p',{class:'loading',role:'status'},'Đang tải danh sách…'));
+        let users;
+        try {
+          ({users}=await api('listUsers',{role:selectedRole,classId:role==='student'?filter.value:undefined}));
+        } catch (error) {
+          if (revision===section && current===request) list.replaceChildren(
+            el('p',{class:'error',role:'alert'},error.message),button('Thử lại',refresh));
+          return;
+        }
+        if (revision!==section || current!==request) return;
         function display() {
           const term=search.value.trim().toLocaleLowerCase('vi');
           const rows=users.filter(u => (u.name+' '+u.username).toLocaleLowerCase('vi').includes(term));
@@ -86,15 +97,24 @@
               }));
               if (active.some(c => c.name!==u.className)) actions.append(button('Chuyển lớp',() => move(u)));
             }
-            return [u.name,u.username,u.className||'—',u.locked?'Đã khóa':'Hoạt động',actions];
+            return [u.name,u.username,u.className||'—',el('span',{class:u.locked?'badge warn':'badge enabled'},u.locked?'Đã khóa':'Hoạt động'),actions];
           }),'Không tìm thấy tài khoản phù hợp.'));
         }
         search.oninput=display;display();
       }
       updateTable=refresh;filter.onchange=() => refresh().catch(e => toast(e.message,'bad'));
       const controls=el('div',{class:'row'},field('Tìm kiếm',search),role==='student'?field('Lọc theo lớp',filter):button('Tạo giáo viên',teacherForm,'primary'));
-      root.replaceChildren(tabs,card(role==='student'?'Danh sách học sinh':'Danh sách giáo viên',controls,list));
-      if (role==='student') root.append(importForm());
+      const imports=role==='student'?importForm():null;
+      const actions=el('div',{class:'row push'},tabs);
+      if (imports && active.length) {
+        imports.id='import-students';
+        actions.append(button('Nhập danh sách học sinh',()=>{
+          imports.scrollIntoView({block:'start'});
+          imports.querySelector('select').focus({preventScroll:true});
+        },'primary'));
+      }
+      root.replaceChildren(actions,ui.panel('users',role==='student'?'Danh sách học sinh':'Danh sách giáo viên',controls,list));
+      if (imports) root.append(imports);
       await refresh();
     }
     await draw();

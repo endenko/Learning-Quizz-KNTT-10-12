@@ -46,7 +46,7 @@
     root.classList.add('learning-page');
     if (!params.lessonId) {
       const statusOptions=new Map([['all','Tất cả trạng thái'],['read','Đã học'],['unread','Chưa học']]);
-      const filter=ui.select('topic',[['','Tất cả chủ đề'],...Object.entries(topics).map(([id,title]) => [id,title])],
+      const filter=ui.select('topic',[['','Tất cả chủ đề'],...Object.entries(topics).map(([id,title]) => [id,id+'. '+title])],
         Object.hasOwn(topics,params.topic)?params.topic:'');
       const status=ui.select('lesson-status',[...statusOptions],statusOptions.has(params.status)?params.status:'all');
       const edition=ui.select('edition',tracks.map(t=>[t.id,t.title]),track);

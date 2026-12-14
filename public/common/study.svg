@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 480" fill="none">
+ <defs>
+  <linearGradient id="shell" x2=".25" y2="1"><stop stop-color="#88ebff"/><stop offset=".46" stop-color="#369fff"/><stop offset="1" stop-color="#2460e5"/></linearGradient>
+  <linearGradient id="deep" x2="0" y2="1"><stop stop-color="#344fb0"/><stop offset="1" stop-color="#112558"/></linearGradient>
+  <linearGradient id="paper" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f4faff"/><stop offset="1" stop-color="#c6defe"/></linearGradient>
+  <linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#ffe689"/><stop offset="1" stop-color="#ffaf27"/></linearGradient>
+  <linearGradient id="mint" x2="0" y2="1"><stop stop-color="#86f2d5"/><stop offset="1" stop-color="#1ec4a8"/></linearGradient>
+  <radialGradient id="shadow"><stop stop-color="#376ec6" stop-opacity=".36"/><stop offset="1" stop-color="#459bed" stop-opacity="0"/></radialGradient>
+  <path id="spark" d="M0-20Q1-3 17 0Q2 2 0 20Q-2 2-17 0Q-2-2 0-20Z"/>
+  <path id="cloud" d="M2 53C-6 39 9 22 27 25C33-8 82-10 90 23C110 19 125 39 119 53Q59 60 2 53Z"/>
+  <g id="hand" stroke="#2654b2" stroke-linejoin="round">
+   <path d="M0 2C-13-9-1-22 11-13C20-26 35-17 34-8C53-7 46 19 26 27C11 34-6 26-10 11Q-13 0 0 2Z" fill="url(#paper)" stroke-width="3"/>
+   <path d="M0 2L4 7M11-13L15-5M34-8L32-3" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+ </defs>
+ <ellipse cx="347" cy="419" rx="246" ry="37" fill="url(#shadow)"/>
+ <g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M176 134C14 130 18 326 202 320C348 315 552 168 559 112C564 74 503 96 523 120C545 146 590 102 600 84" stroke="#fff" stroke-width="3.6" stroke-dasharray="6 11"/>
+  <g transform="translate(533 64) rotate(-13)">
+   <path d="M0 0L108-9L45 62L36 32Z" fill="#9ccafc" stroke="#80b5f7" stroke-width="2"/>
+   <path d="M0 0L108-9L36 21Z" fill="#fff"/><path d="M36 21L108-9L46 33L45 62Z" fill="#629bee"/>
+   <path d="M46 33L108-9L76 55Z" fill="#f6faff"/>
+  </g>
+  <use href="#cloud" fill="white" opacity=".79" transform="translate(10 227) scale(.86)"/>
+  <use href="#cloud" fill="white" opacity=".92" transform="translate(489 232) scale(1.36)"/>
+  <use href="#cloud" fill="white" opacity=".67" transform="translate(175 36) scale(.66)"/>
+  <use href="#spark" fill="#ffb624" transform="translate(192 200) scale(.8)"/>
+  <use href="#spark" fill="#ffb624" transform="translate(484 100)"/>
+  <use href="#spark" fill="#ffb624" transform="translate(96 370) scale(.68)"/>
+  <use href="#spark" fill="white" transform="translate(525 220) scale(.59)"/>
+  <use href="#spark" fill="white" transform="translate(135 62) scale(.65)"/>
+  <use href="#spark" fill="white" transform="translate(625 340) scale(.76)"/>
+  <circle cx="459" cy="66" r="5" fill="#fff"/><circle cx="225" cy="95" r="5" fill="#fff"/>
+  <circle cx="142" cy="216" r="4" fill="#77adfc"/><circle cx="554" cy="375" r="6" fill="#ffbd36"/>
+  <g transform="translate(69 113) rotate(-14)">
+   <rect x="0" y="5" width="98" height="76" rx="17" fill="#3165cf"/>
+   <rect width="98" height="75" rx="17" fill="#468bfe" stroke="#a0d9ff" stroke-width="3"/>
+   <path d="M31 25L17 37L31 50M67 25L81 37L67 50M56 17L42 58" stroke="white" stroke-width="7"/>
+  </g>
+  <g transform="translate(562 178) rotate(32)">
+   <rect width="31" height="142" rx="7" fill="#ff7e80" stroke="#c3534e" stroke-width="2.5"/>
+   <path d="M0 26H31V128L15.5 162L0 128Z" fill="#ffe7bd" stroke="#be7418" stroke-width="2.5"/>
+   <path d="M1 26H30V128L21 124L15 129L7 124L1 128Z" fill="url(#gold)"/>
+   <path d="M22 27H30V128L22 124Z" fill="#ee9720"/><path d="M8 29V118" stroke="#fff39d" stroke-width="4"/>
+   <path d="M8 147H23L15.5 163Z" fill="#143775"/><rect x="-2" y="15" width="35" height="16" rx="3" fill="#f9fdff" stroke="#8aa2d2" stroke-width="2"/>
+  </g>
+  <g transform="rotate(6 338 210)">
+   <path d="M345 126V64" stroke="#2352b3" stroke-width="10"/>
+   <circle cx="345" cy="56" r="17" fill="url(#gold)" stroke="#c47922" stroke-width="3"/>
+   <path d="M338 51Q339 47 345 47" stroke="#fff" stroke-width="5"/>
+   <path d="M305 277Q347 255 390 276Q424 300 419 352L266 366Q260 307 305 277Z" fill="url(#paper)" stroke="#2654b2" stroke-width="5"/>
+   <rect x="196" y="164" width="69" height="84" rx="30" fill="#234fba" stroke="#1744a5" stroke-width="4"/>
+   <rect x="439" y="164" width="63" height="84" rx="30" fill="url(#shell)" stroke="#1949af" stroke-width="4"/>
+   <rect x="219" y="97" width="259" height="192" rx="68" fill="#2151ba" stroke="#164294" stroke-width="5"/>
+   <rect x="211" y="96" width="252" height="185" rx="65" fill="url(#shell)" stroke="#1552b4" stroke-width="4"/>
+   <path d="M224 145Q235 107 277 105H390" stroke="white" stroke-width="6" opacity=".81"/>
+   <rect x="231" y="121" width="210" height="139" rx="49" fill="url(#deep)" stroke="#c3edff" stroke-width="5"/>
+   <path d="M243 180Q240 132 284 131L351 131L324 161Q282 158 243 180Z" fill="#577bdb" opacity=".47"/>
+   <path d="M279 187Q292 156 306 187M365 187Q379 156 393 187" stroke="#94f5ff" stroke-width="11"/>
+   <path d="M318 209Q336 237 355 209Z" fill="#ff96a0" stroke="#fff" stroke-width="5"/>
+   <path d="M268 208l6-8M281 208l6-8M389 208l6-8M402 208l6-8" stroke="#ff98a4" stroke-width="6"/>
+   <path d="M193 154l-23-11M191 126l-11-21" stroke="#ffad20" stroke-width="9"/>
+  </g>
+  <g stroke="#2150b0" stroke-width="4">
+   <path d="M109 347L305 319L346 341L389 319L579 347L514 419L373 427Q344 452 316 427L167 419Z" fill="#1c56c1"/>
+   <path d="M109 337L305 309L346 331L389 309L579 337L514 408L370 416Q345 439 319 416L167 408Z" fill="#3c98fc"/>
+   <path d="M127 328Q272 296 345 344Q442 293 563 328L508 399Q402 385 345 415Q269 385 183 399Z" fill="#b4d5ff"/>
+   <path d="M142 313Q250 291 345 343Q427 294 547 313L503 389Q413 377 345 411Q284 380 187 389Z" fill="url(#paper)" stroke-width="3"/>
+   <path d="M345 344V409" stroke="#88a7db" stroke-width="3"/>
+  </g>
+  <path d="M399 394L376 446L397 439L411 455L432 389Z" fill="url(#gold)" stroke="#db8718" stroke-width="2"/>
+  <path d="M221 339Q261 335 310 356M234 357Q276 355 316 375M384 355Q429 335 484 338M380 374Q423 354 464 355" stroke="#b6d1f5" stroke-width="6"/>
+  <use href="#hand" transform="translate(230 307) rotate(12) scale(1.2)"/>
+  <use href="#hand" transform="translate(468 304) scale(-1.2 1.2) rotate(12)"/>
+  <use href="#spark" fill="url(#gold)" transform="translate(588 316) scale(1.2)"/>
+  <use href="#spark" fill="#fff" transform="translate(185 265)"/>
+ </g>
+</svg>

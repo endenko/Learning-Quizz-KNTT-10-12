@@ -21,7 +21,7 @@
         }
         return [c.name,names.get(c.ownerId)||c.ownerId||'Chưa phân công',c.disabled?'Đã lưu trữ':'Đang hoạt động',actions];
       });
-      root.replaceChildren(card('Thêm lớp',add),card('Danh sách lớp',table(['Tên lớp','Giáo viên','Trạng thái','Thao tác'],rows),
+      root.replaceChildren(ui.panel('plus','Thêm lớp',add),ui.panel('classes','Danh sách lớp',table(['Tên lớp','Giáo viên','Trạng thái','Thao tác'],rows),
         button('Chuyển lớp cho học sinh',() => navigate('users',{role:'student'}))));
     }
     await draw();

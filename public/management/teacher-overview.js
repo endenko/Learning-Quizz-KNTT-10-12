@@ -2,7 +2,7 @@
   'use strict';
   const LQ=window.LQ;
   LQ.registerPage('teacher','overview',async ({root,api,ui,navigate,user})=>{
-    const {el,card,button}=ui;
+    const {el,panel,button,dashboardMetric:stat,icon}=ui;
     const assessment=LQ.loadSummaryPanel({ui,user});
     const {classes,rosters}=await api('getTeacherOverview').catch(async error=>{
       if (error.status!==404) throw error;
@@ -22,27 +22,33 @@
     }
     filter.onchange=draw;search.oninput=draw;draw();
     root.classList.add('management-page','teacher-dashboard');
+    const pending=students.length-active;
+    const directoryPanel=panel('users','Theo dõi học sinh',
+      el('div',{class:'row'},ui.field('Tìm học sinh',search),ui.field('Trạng thái luyện tập',filter)),
+      el('p',{class:'hint'},'Điểm TB của từng học sinh được tính từ tất cả lượt luyện tập đã nộp.'),directory);
+    const hints=pending?pending+' học sinh chưa nộp bài luyện tập.':
+      students.length?'Tất cả học sinh đã nộp ít nhất một bài luyện tập.':'Chưa có học sinh trong danh sách theo dõi.';
+    const showPending=button('Xem học sinh chưa nộp',()=>{
+      search.value='';filter.value='pending';draw();
+      directoryPanel.scrollIntoView({block:'start'});
+      filter.focus({preventScroll:true});
+    });
     root.replaceChildren(
-      el('section',{class:'teacher-hero'},el('div',{},el('span',{class:'eyebrow'},'TEACHER WORKSPACE'),
-        el('h2',{},'Bảng điều khiển giảng dạy'),
-        el('p',{},'Quản lí lớp học, theo dõi tiến độ và hỗ trợ học sinh theo dữ liệu học tập.')),
-        el('div',{class:'row'},button('Mở ngân hàng đề',()=>navigate('exams'),'primary'),button('Xem phòng thi',()=>navigate('rooms')))),
-      el('div',{class:'cards dashboard-stats'},ui.metric('Lớp theo dõi',classes.length),
-        ui.metric('Tổng học sinh',students.length),ui.metric('Học sinh đã luyện',active),
-        ui.metric('Điểm luyện trung bình',mean==null?'—':ui.score(mean)+'/10')),
+      ui.welcome('Lớp học của bạn',hints,
+        button('Mở ngân hàng đề',()=>navigate('exams'),'primary'),button('Xem phòng thi',()=>navigate('rooms')),pending?showPending:null),
+      el('div',{class:'cards dashboard-stats'},
+        stat('classes','Lớp theo dõi',classes.length),stat('users','Tổng học sinh',students.length),
+        stat('practice','Học sinh đã luyện',active),stat('results','Điểm luyện TB',mean==null?'—':ui.score(mean),mean==null?'':' / 10')),
       el('div',{class:'dashboard-columns'},
-        card('Tình hình từng lớp',classes.length?classes.map((c,i)=>{
+        panel('classes','Tình hình từng lớp',classes.length?classes.map((c,i)=>{
           const list=rosters[i].students,done=list.filter(s=>s.completed).length;
-          return el('div',{class:'teacher-room-card'},el('div',{},el('h3',{},c.name),
-            el('p',{class:'hint'},list.length+' học sinh · '+done+' đã luyện'+(c.canManage===false?' · Xem báo cáo':''))),
-            el('progress',{max:Math.max(1,list.length),value:done}),
-            button('Mở lớp',()=>navigate('classes',{classId:c.id})));
+          return el('div',{class:'teacher-room-card'},
+            el('div',{},el('h3',{},c.name),el('p',{class:'hint'},done+'/'+list.length+' học sinh đã luyện'+(c.canManage===false?' · Chỉ xem báo cáo':''))),
+            el('progress',{max:Math.max(1,list.length),value:done,'aria-label':'Tiến độ lớp '+c.name}),
+            el('a',{class:'inline-link',href:'#classes?'+new URLSearchParams({classId:c.id})},'Mở lớp',icon('next',16)));
         }):ui.empty('Chưa có lớp được phân công.')),
-        card('Lịch kiểm tra và điểm công bố',assessment)),
-      card('Theo dõi học sinh',ui.field('Tìm học sinh',search),ui.field('Trạng thái luyện tập',filter),directory),
-      card('Hoạt động cần chú ý',students.filter(s=>s.completed===0).length?
-        el('p',{},students.filter(s=>s.completed===0).length+' học sinh chưa có lượt luyện tập. Mở lớp để xem chi tiết.'):
-        ui.empty('Các học sinh đều đã có lượt luyện tập.')));
+        panel('rooms','Lịch kiểm tra',assessment)),
+      directoryPanel);
   });
   LQ.loadSummaryPanel=function({ui,user}) {
     const {el,button}=ui, panel=el('div',{class:'stack',role:'status'});

@@ -39,11 +39,11 @@
       const periodFilter=ui.select('report-period',[['all','Tất cả học kỳ'],...periods.map(p=>[p,periodLabel(p)])],current);
       classFilter.onchange=()=>go({classId:classFilter.value,period:current});
       periodFilter.onchange=()=>go({classId:selected.id,period:periodFilter.value});
-      root.replaceChildren(card('Tổng quan lớp '+index.className,
+      root.replaceChildren(ui.panel('classes','Tổng quan lớp '+index.className,
         el('div',{class:'assessment-fields'},field('Lớp phụ trách',classFilter),field('Học kỳ',periodFilter))),
         el('div',{class:'assessment-metrics'},ui.metric('Học sinh',index.studentCount),ui.metric('Kỳ kiểm tra',visible.length),
           ui.metric('Đã công bố',visible.filter(r=>r.status==='published').length)),
-        card('Danh sách kỳ kiểm tra',visible.length?el('ul',{class:'workspace-list report-entries'},visible.map(room=>
+        ui.panel('exams','Danh sách kỳ kiểm tra',visible.length?el('ul',{class:'workspace-list report-entries'},visible.map(room=>
           el('li',{class:'workspace-list-item report-entry'},el('div',{},el('h3',{},room.title),
             el('p',{class:'hint'},room.submitted+'/'+room.roster+' học sinh đã nộp · '+ui.date(room.startsAt)),badge(room.status)),
             el('div',{class:'report-entry-action'},el('span',{},'Điểm trung bình'),el('strong',{},points(room.average)),
@@ -82,7 +82,7 @@
         ?Number.isFinite(s.score)&&s.score<6.5:(s.status==='submitted')===(status==='done')));
       const markCell=({score,label})=>score==null?el('span',{class:'assessment-term-missing'},label):
         el('strong',{class:'assessment-table-score'},points(score));
-      root.append(card('Bảng điểm lớp '+room.className,
+      root.append(ui.panel('results','Bảng điểm lớp '+room.className,
         el('p',{class:'hint'},room.period?periodLabel(room.period)+' · Trung bình cộng tính từ hai điểm đã công bố.':
           'Trung bình cộng tính từ hai điểm đã công bố trong cùng học kỳ.'),field('Lọc trạng thái',filtered),
         table(['Học sinh','Điểm / 10','Giữa kỳ / 10','Cuối kỳ / 10','Trung bình cộng / 10','Trạng thái','Nộp lúc (VN)','Báo cáo'],list.map(row=>[
@@ -119,7 +119,7 @@
     root.append(el('div',{class:'assessment-metrics'},ui.metric('Điểm trung bình',points(summary.average)),ui.metric('Điểm cao nhất',points(summary.highest)),
       ui.metric('Điểm thấp nhất',points(summary.lowest)),ui.metric('Đã dự thi',summary.participated+'/'+summary.roster)),
       el('div',{class:'assessment-report-grid'},
-        card('Phân bố điểm',summary.submitted?distributionChart(distribution):ui.empty('Chưa có bài đã nộp.')),
+        ui.panel('results','Phân bố điểm',summary.submitted?distributionChart(distribution):ui.empty('Chưa có bài đã nộp.')),
         card('Kết quả theo mức độ nhận thức',statBars(assessment,'levels',{layout:'stacked'}))),
       card('Nội dung cần củng cố',needsReview?el('p',{},levelNames[weakest[0][0]]+' có tỷ lệ đúng thấp nhất trong các mức đã đánh giá ('+
         ui.score(weakest[0][1].percent)+'%).'):ui.empty(weakest.length?'Lớp trả lời đúng toàn bộ các mức đã đánh giá.':'Chưa có dữ liệu theo mức độ.'),

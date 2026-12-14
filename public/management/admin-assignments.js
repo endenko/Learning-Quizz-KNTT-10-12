@@ -22,7 +22,7 @@
           ui.toast('Đã lưu phân công lớp '+c.name+'.');await draw();
         },'primary')];
       });
-      root.replaceChildren(ui.card('Giáo viên phụ trách lớp',ui.table(['Lớp','Giáo viên phụ trách','Xem báo cáo 1','Xem báo cáo 2','Thao tác'],rows,'Hãy tạo lớp trước khi phân công.')));
+      root.replaceChildren(ui.panel('assignments','Giáo viên phụ trách lớp',ui.table(['Lớp','Giáo viên phụ trách','Xem báo cáo 1','Xem báo cáo 2','Thao tác'],rows,'Hãy tạo lớp trước khi phân công.')));
     }
     await draw();
   });

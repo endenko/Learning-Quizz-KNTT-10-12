@@ -50,7 +50,8 @@
       ui.el('section',{class:'teacher-class-banner'},ui.el('div',{},ui.el('h2',{},'Theo dõi tiến độ lớp '+selected.name),
         ui.el('p',{},'Xem hồ sơ từng học sinh, năng lực theo nhóm và lịch sử luyện tập.')),
         ui.field('Lớp phụ trách',selector)),
-      ui.card('Danh sách học sinh',ui.field('Tìm học sinh',search),ui.field('Trạng thái luyện tập',filter),roster,
+      ui.panel('users','Danh sách học sinh',
+        ui.el('div',{class:'row'},ui.field('Tìm học sinh',search),ui.field('Trạng thái luyện tập',filter)),roster,
         ui.el('p',{class:'hint'},'Chọn tên học sinh để xem hồ sơ và lịch sử; chọn Xem năng lực để mở phân tích chi tiết.'),
         ui.el('div',{class:'row'},selected.canManage&&ui.button('Học liệu của lớp',()=>navigate('materials',{classId:selected.id})),
           ui.button('Báo cáo kiểm tra',()=>navigate('reports',{classId:selected.id})))));

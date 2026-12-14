@@ -77,46 +77,26 @@ html[data-theme] dialog {background:var(--surface)}
 html[data-theme] :is(.main,.topbar,dialog) .btn:not(.primary) {background:var(--surface);border-color:var(--line)}
 html[data-theme] :is(.main,.topbar,dialog) .btn:not(.primary):hover {background:var(--tint)}
 html[data-theme] .app-frame :is(th,.notice,.empty) {background:var(--tint)}
-html[data-theme] .app-frame {--surface-shadow:0 10px 26px color-mix(in srgb,var(--sidebar) 7%,transparent)}
+html[data-theme] .app-frame {--surface-shadow:0 3px 9px color-mix(in srgb,var(--sidebar) 4%,transparent)}
 html[data-theme] .app-frame .card {border-radius:16px;box-shadow:var(--surface-shadow)}
 html[data-theme] .topbar {border-bottom-color:var(--line)}
-html[data-theme] .sidebar {background:linear-gradient(160deg,color-mix(in srgb,var(--sidebar) 93%,white),var(--sidebar) 65%);z-index:10}
-html[data-theme] .side-footer {gap:5px;border-color:#ffffff36}
-html[data-theme] .side-footer .btn {
-  justify-content:flex-start;color:#f4f6ff;background:transparent;border:1px solid transparent;
-}
-html[data-theme] :is(.side-nav a,.side-footer .btn):hover,
-html[data-theme] .side-nav a[aria-current=page] {background:#ffffff20;box-shadow:none;color:#fff}
-html[data-theme] :is(.side-nav a,.side-footer .btn):focus-visible {outline-color:#e9f4ff}
-html[data-theme] .app-frame:not(.exam-frame) .page-head {
-  display:flex;align-items:end;min-height:118px;background:var(--scene);color:var(--scene-ink);
-  border-radius:20px;padding:clamp(18px,3vw,32px);margin-bottom:20px;
-}
-html[data-theme] .page-head h1 {color:inherit;margin:0;font-size:clamp(1.55rem,3vw,2.25rem)}
-html[data-theme] :is(.account-hero,.student-hero,.teacher-hero) {
-  background:linear-gradient(115deg,var(--sidebar),var(--brand));color:white;border:0;border-radius:18px;
-}
-html[data-theme] :is(.account-hero,.student-hero,.teacher-hero) :is(h2,p,.eyebrow) {color:white}
-html[data-theme] .account-hero {margin-bottom:0}
 html[data-theme] .main progress {accent-color:var(--brand)}
 html[data-theme] .main :is(.text-button,.student-name-link,.report-entry-action strong,.assessment-table-score,.report-study-heading>strong) {color:var(--brand-2)}
 html[data-theme] .main .report-study-heading>strong[data-review=true] {color:var(--warn)}
 
 [data-theme=night] {--warn:#ffc889;--good:#81dcad;--danger:#ff9d9d}
-html[data-theme=night] :is(.topic-progress-card,.activity-row,.recommend-row,.account-details>div,.lesson-case,
+html[data-theme=night] :is(.topic-progress-card,.activity-row,.account-details>div,.lesson-case,
 .assessment-chart-pane,.competency-explorer,.competency-levels>div,.lesson-filters,.lesson-progress,
-.official-highlight,.report-entry,.workspace-intro,.assessment-matrix table,.assessment-results-tabs,
+.official-highlight,.report-entry,.assessment-matrix table,.assessment-results-tabs,
 .teacher-room-card,.teacher-class-banner,.student-profile-head,.report-review-strip,.lesson-catalog .lesson-row:hover) {
   background:var(--surface);color:var(--ink);border-color:var(--line);
 }
 html[data-theme=night] :is(.competency-explorer h4,.competency-detail-title strong,.competency-levels small,
-.matrix-weak li,.workspace-intro p,.teacher-class-banner h2,.teacher-class-banner p,.report-workspace,
+.matrix-weak li,.teacher-class-banner h2,.teacher-class-banner p,.report-workspace,
 .report-disclosure>summary,.assessment-results-tabs small,.official-highlight>span,.official-highlight small,
 .histogram-column,.practice-score-dial span) {color:var(--ink)}
 html[data-theme=night] :is(.official-highlight strong,.assessment-metrics .metric strong,.lesson-catalog .lesson-row:hover h3,
 .teacher-class-banner .eyebrow,.student-profile-head .eyebrow) {color:var(--brand-2)}
-html[data-theme=night] .hero-progress {background:var(--surface);border-color:var(--line)}
-html[data-theme=night] .hero-progress strong {color:var(--brand-2)}
 html[data-theme=night] .practice-score-dial>div {background:var(--surface);color:var(--ink)}
 html[data-theme=night] .assessment-charts .radar-stage {background:#d9e8fa}
 html[data-theme=night] :is(.main,dialog) .tabs .btn[aria-pressed=true] {background:var(--tint);color:var(--brand-2);border-color:var(--brand-2)}
@@ -189,7 +169,7 @@ html[data-theme] :is(.main,dialog) .error,
 html[data-theme] :is(.assessment-clock[data-urgent=true],.assessment-status[data-status=cancelled]) {
   background:var(--error-surface);color:var(--error-ink);
 }
-html[data-theme] .app-frame:not(.exam-frame) .page-head {align-items:center;min-height:104px}
+
 html[data-theme] :is(.teacher-class-banner,.student-profile-head,.teacher-room-card,.topic-progress-card) {
   background:linear-gradient(130deg,var(--panel-tint),var(--surface));border-color:var(--line);
 }
@@ -214,7 +194,7 @@ html[data-theme] .lesson-row-copy .topic-pill {margin-inline-end:.45em}
 [data-theme=night] :is(.main,dialog) .assessment-sample {background:var(--warn-surface);color:var(--warn-ink)}
 
 @media (max-width:620px) {
-  html[data-theme] .app-frame:not(.exam-frame) .page-head {min-height:82px}
+
   html[data-theme] .main :is(.dashboard-stats,.overview-metrics) {grid-template-columns:repeat(2,minmax(0,1fr))}
   html[data-theme] .teacher-class-banner {align-items:stretch;flex-direction:column}
   html[data-theme] .teacher-class-banner>.field {width:100%;min-width:0}

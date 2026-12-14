@@ -33,14 +33,40 @@
     }
   }
   function renderLogin() {
-    LQ.router.stop();document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    LQ.disposeShell?.();LQ.router.stop();document.querySelectorAll('dialog[open]').forEach(d => d.close());
     LQ.theme.reset();
     document.title='Đăng nhập · Learning Quizz';
-    const form=ui.form('Đăng nhập',async data => {const initial=await LQ.api('login',data);await boot(initial);},
-      ui.field('Tên đăng nhập',ui.input('username',{required:true,autocomplete:'username'})),
-      ui.field('Mật khẩu',ui.input('password',{required:true,type:'password',autocomplete:'current-password'})));
-    const art=el('div',{class:'login-art'},LQ.brand(),el('img',{class:'hero',src:'/ict12-study-hero.webp',alt:''}),el('h2',{},'Học tập và kiểm tra Tin học lớp 10–12'));
-    const right=el('section',{class:'login-form stack'},el('h1',{},'Đăng nhập'),el('p',{class:'muted'},'Sử dụng tài khoản do nhà trường cấp.'),form);
+    const {icon}=ui;
+    const username=ui.input('username',{id:'login-name',required:true,autocomplete:'username',
+      placeholder:'Nhập tên đăng nhập',autocapitalize:'none',spellcheck:'false'});
+    const password=ui.input('password',{id:'login-password',required:true,type:'password',
+      autocomplete:'current-password',placeholder:'Nhập mật khẩu'});
+    const toggle=el('button',{type:'button',class:'show-password','aria-label':'Hiện mật khẩu',
+      'aria-controls':password.id,onclick:()=>{
+        const visible=password.type==='password';
+        password.type=visible?'text':'password';
+        toggle.replaceChildren(icon(visible?'hidden':'eye'));
+        toggle.setAttribute('aria-label',visible?'Ẩn mật khẩu':'Hiện mật khẩu');
+      }},icon('eye'));
+    function credential(title,control,symbol,extra) {
+      return el('div',{class:'field'},el('label',{for:control.id},title),
+        el('div',{class:'credential'},icon(symbol),control,extra));
+    }
+    const help=el('p',{class:'login-help',id:'login-help',hidden:true},
+      'Liên hệ quản trị viên của trường để được cấp lại mật khẩu. Hãy cung cấp họ tên, lớp và tên đăng nhập.');
+    const forgot=el('button',{type:'button',class:'forgot','aria-controls':help.id,'aria-expanded':'false',
+      onclick:()=>{help.hidden=!help.hidden;forgot.setAttribute('aria-expanded',String(!help.hidden));}},'Quên mật khẩu?');
+    const form=ui.form('Đăng nhập',async data=>{
+      const initial=await LQ.api('login',data);
+      await boot(initial);
+    },credential('Tên đăng nhập',username,'account'),credential('Mật khẩu',password,'lock',toggle),forgot,help);
+    form.querySelector('[type=submit]').append(icon('arrow'));
+    const art=el('div',{class:'login-art'},LQ.brand(),
+      el('div',{class:'study-scene'},el('h2',{},'Tin học lớp 10–12'),
+        el('p',{},'Kết nối tri thức với cuộc sống'),
+        el('img',{class:'hero',src:'/common/study.svg',alt:'',fetchpriority:'high'})));
+    const right=el('section',{class:'login-form'},el('h1',{},'Đăng nhập'),
+      el('p',{class:'muted'},'Sử dụng tài khoản do nhà trường cấp.'),form);
     document.getElementById('app').replaceChildren(el('main',{class:'login-wrap'},el('div',{class:'login-panel'},art,right)));
   }
   LQ.signOut=async () => {await LQ.api('logout');history.replaceState(null,'',location.pathname);renderLogin();};

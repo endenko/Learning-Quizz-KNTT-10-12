@@ -27,9 +27,11 @@
       const response=await api('joinExamRoom',data);
       message.textContent=response.approvalStatus==='approved'?'Giáo viên đã duyệt.':'Đã gửi yêu cầu. Chờ giáo viên duyệt.';
       form.reset();await refresh(true);
-    },field('Mã phòng',input('code',{required:true,maxlength:32,autocomplete:'off',autocapitalize:'characters'})));
-    root.classList.add('assessment-page');
-    root.replaceChildren(card('Vào phòng chờ',form,message),card('Lịch kiểm tra của lớp',view,warning));
+    },field('Mã phòng',input('code',{required:true,maxlength:32,placeholder:'Nhập mã giáo viên cung cấp',autocomplete:'off',autocapitalize:'characters'})));
+    root.classList.add('assessment-page','student-rooms');
+    root.replaceChildren(ui.panel('exams','Vào phòng chờ',
+      el('p',{class:'muted'},'Gửi mã phòng rồi chờ giáo viên duyệt. Khi phòng mở, chọn Vào làm bài trong lịch bên dưới.'),
+      form,message),ui.panel('rooms','Lịch kiểm tra của lớp',view,warning));
     await refresh(true);
     const timer=setInterval(()=>refresh(),5000);
     return ()=>{stopped=true;clearInterval(timer);};
