@@ -160,7 +160,9 @@ Danh sách tài khoản có dữ liệu kiểm tra giữa kỳ (GK) và cuối k
 | 11A1 | `gv02` | `hs04`, `hs05`, `hs06` | `hs06` |
 | 12A1 | `gv03` | `hs07`, `hs08`, `hs09` | `hs09` |
 
-Tài khoản quản trị viên theo README ban đầu: `qtv-demo`. Mật khẩu demo cục bộ theo README ban đầu: `ICT12-Local-2026`. Cần xác nhận mật khẩu và tài khoản quản trị viên nếu sử dụng môi trường demo khác.
+Tài khoản quản trị viên theo README ban đầu: `qtv-demo` (chưa xác nhận lại tên đăng nhập).
+
+**Mật khẩu chung cho các tài khoản demo: `1234`.** Chỉ sử dụng mật khẩu này trong môi trường demo.
 
 Giáo viên có thể đăng nhập tài khoản phụ trách lớp để xem báo cáo kiểm tra. Học sinh có thể vào **Kết quả → Kết quả kiểm tra** để xem điểm GK và CK đã công bố.
 
@@ -234,16 +236,16 @@ Trên Windows, kiểm thử trình duyệt tìm Chrome hoặc Edge; có thể đ
 
 ### 5.2. Kết quả đã ghi nhận
 
-Theo [RELEASE_NOTES.md](RELEASE_NOTES.md) của bản tích hợp 1.0.0:
+Kết quả kiểm thử trên bản mã nguồn sau khi tối ưu, theo báo cáo kiểm thử được cung cấp:
 
-| Hạng mục | Kết quả ghi nhận |
-|---|---|
-| Kiểm thử tích hợp | 18 ca đạt; kiểm tra thêm 165 cấu hình đề gốc |
-| Hồi quy thống kê | 18 ca đạt |
-| Trình duyệt | Chromium, kích thước 1280×840 và 390×844; qua các luồng ba vai trò, học liệu, luyện tập và kiểm tra |
-| Kiểm tra thư viện | 0 lỗ hổng được báo tại thời điểm ghi nhận |
+| Hạng mục | Kết quả | Nội dung kiểm thử |
+|---|---|---|
+| Unit Test cơ bản | PASS | 165 cấu hình đề kiểm tra |
+| Assessment Test | 18/18 PASS | Thuật toán chấm điểm và đánh giá |
+| Performance Test | 7/7 PASS | Phân quyền, đăng nhập, gộp API, tải module và bảo vệ kết quả chưa công bố |
+| Bộ kiểm thử cuối | 33/36 PASS | 3 ca còn lại bị chặn do thiếu `adm-zip` và PGlite trong môi trường kiểm thử |
 
-Đây là kết quả lịch sử trong release notes, không phải kết quả chạy lại trên bản README này. Cần nghiệm thu Supabase Cloud và máy thứ hai tại môi trường của nhóm.
+Ba ca bị chặn chưa được xác nhận đạt hoặc không đạt về mặt nghiệp vụ. Cần cài đầy đủ thư viện bằng `npm ci` và chạy lại bộ kiểm thử để hoàn tất nghiệm thu. Các kết quả trên được ghi nhận từ báo cáo cung cấp, chưa được chạy lại trong lần cập nhật tài liệu này.
 
 ## 6. Cấu hình hệ thống
 
@@ -331,6 +333,7 @@ mo-local.cmd 38423
 | Nhập đề Word báo lỗi | Dùng đúng mẫu DOCX, xem lỗi theo câu và đoạn, chỉnh sửa trước khi phát hành. |
 | Không xem được SGK | Với bản local, chọn đúng PDF; với Vercel, kiểm tra biến bật ảnh, bucket và quyền truy cập. |
 | Lỗi kết nối Supabase | Kiểm tra biến môi trường, migration, tiền tố RPC và quyền DB theo tài liệu Supabase. |
+| Kiểm thử bị chặn do thiếu `adm-zip` hoặc PGlite | Chạy `npm ci` trong thư mục chứa `package.json`, bảo đảm cài cả thư viện phát triển, sau đó chạy lại bộ kiểm thử. |
 | Kiểm thử không tìm thấy trình duyệt | Cài Chrome/Edge hoặc đặt `LQ_BROWSER` đúng đường dẫn tệp thực thi. |
 | Muốn đặt lại dữ liệu demo | Giải nén ZIP vào thư mục mới để không làm mất dữ liệu đang dùng. |
 
