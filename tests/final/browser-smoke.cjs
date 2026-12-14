@@ -309,7 +309,45 @@ function executable() {
     assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.equal(await student.locator('canvas').count(),0);
     await student.getByRole('button',{name:'Xem bài',exact:true}).click();
-    await student.getByRole('columnheader',{name:'Đáp án',exact:true}).waitFor();
+
+    const officialReview=student.locator('.exam-review');
+    await officialReview.getByRole('heading',{name:'Phần I · Trắc nghiệm'}).waitFor();
+    await officialReview.getByRole('heading',{name:'Phần II · Đúng/Sai'}).waitFor();
+    const actualOrder=await officialReview.locator('section').first().locator('article[data-result]')
+      .evaluateAll(cards=>cards.map(card=>card.dataset.result));
+    assert.deepEqual(actualOrder,[...actualOrder].sort((a,b)=>['wrong','blank','correct'].indexOf(a)-['wrong','blank','correct'].indexOf(b)));
+    await student.evaluate(()=>{
+      const units=Array.from({length:40},(_,i)=>({
+        questionId:'mcq-'+i,type:'mcq',number:i+1,question:'Câu thử '+(i+1),
+        options:['Một','Hai'],answer:0,selected:i%3===1&&i<36?1:0,correct:!(i%3===1&&i<36)
+      }));
+      units.push(...[
+        {label:'a',selected:false,answer:false,correct:true},
+        {label:'b',selected:true,answer:false,correct:false},
+        {label:'c',selected:null,answer:true,correct:false},
+        {label:'d',selected:true,answer:true,correct:true}
+      ].map(part=>({...part,questionId:'tf-1',type:'tf',number:41,scenario:'Tình huống thử',statement:'Nhận định '+part.label})));
+      const fixture=document.createElement('div');
+      fixture.id='review-fixture';fixture.append(window.LQ.assessment.review(units));
+      document.querySelector('.page-body').append(fixture);
+    });
+    const fixture=student.locator('#review-fixture');
+    const multipleChoice=fixture.getByRole('region',{name:'Phần I · Trắc nghiệm'});
+    const trueFalse=fixture.getByRole('region',{name:'Phần II · Đúng/Sai'});
+    assert.equal(await multipleChoice.locator('article').first().getAttribute('data-number'),'2');
+    assert.equal(await multipleChoice.locator('article').last().getAttribute('data-number'),'40');
+    await multipleChoice.getByRole('button',{name:'Sai 12/40',exact:true}).click();
+    assert.equal(await multipleChoice.locator('article:visible[data-result=wrong]').count(),12);
+    assert.equal(await multipleChoice.locator('article:visible[data-result=correct]').count(),0);
+    await multipleChoice.getByRole('button',{name:'Đúng 28/40',exact:true}).click();
+    assert.equal(await multipleChoice.locator('article:visible[data-result=correct]').count(),28);
+    await multipleChoice.getByRole('button',{name:'Bỏ trống 0/40',exact:true}).click();
+    assert.equal(await multipleChoice.locator('article:visible').count(),0);
+    await multipleChoice.getByText('Không có câu nào thuộc bộ lọc này.').waitFor();
+    assert.equal(await trueFalse.getByRole('button').count(),0);
+    assert.deepEqual(await trueFalse.locator('li .exam-review-status').allTextContents(),['Đúng','Sai','Bỏ trống','Đúng']);
+    assert.equal(await trueFalse.locator('li').first().locator('[data-answer=chosen] dd').innerText(),'Sai');
+    assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await route(student,'Học tập');
     await student.route('https://www.youtube-nocookie.com/**',url=>url.fulfill({body:'',contentType:'text/html'}));
     await student.locator('.lesson-row[data-lesson-id="2"]').click();

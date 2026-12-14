@@ -107,6 +107,42 @@
 .assessment-review-links {list-style:none;padding:0;margin:0}
 .assessment-review-links li {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:4px}
 .review-item[hidden] {display:none}
+
+.exam-review,.exam-review-section,.exam-review-list {display:grid;gap:12px;min-width:0}
+.exam-review {gap:26px}
+.exam-review :is(h3,h4,p,dl,dd,ol) {margin:0}
+.exam-review-count {font-variant-numeric:tabular-nums}
+.exam-review-heading {display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.exam-review-filters {display:flex;gap:8px;flex-wrap:wrap}
+.exam-review-filter {display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.exam-review-filter strong {font-variant-numeric:tabular-nums}
+.exam-review-filter[data-filter="wrong"],.exam-review-item[data-result="wrong"] {--result-tone:var(--danger)}
+.exam-review-filter[data-filter="correct"],.exam-review-item[data-result="correct"] {--result-tone:var(--good)}
+.exam-review-filter[data-filter="blank"],.exam-review-item[data-result="blank"] {--result-tone:var(--muted)}
+.exam-review-filter strong {color:var(--result-tone,var(--brand-2))}
+.exam-review .exam-review-filter[aria-pressed="true"] {
+  border-color:var(--result-tone,var(--brand-2));
+  background:color-mix(in srgb,var(--result-tone,var(--brand-2)) 11%,var(--surface));
+}
+.exam-review-item,.exam-review-group {display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.exam-review-item[data-result="wrong"] {background:color-mix(in srgb,var(--danger) 5%,var(--surface))}
+.exam-review-item[hidden] {display:none}
+.exam-review-group .exam-review-list {list-style:none;padding:0}
+.exam-review-prompt {overflow-wrap:anywhere}
+.exam-review-status {
+  padding:2px 8px;border-radius:6px;font-size:.78rem;font-weight:700;color:var(--result-tone);
+  background:color-mix(in srgb,var(--result-tone) 12%,var(--surface));
+}
+.exam-review-answers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.exam-review-answers > div {padding:7px 9px;border-radius:6px;background:var(--paper);overflow-wrap:anywhere}
+.exam-review-answers dt {font-size:.78rem;color:var(--muted)}
+.exam-review-answers dd {font-weight:600}
+.exam-review-item[data-result="wrong"] [data-answer="chosen"] dd {color:var(--danger)}
+.exam-review-item [data-answer="key"] dd {color:var(--good)}
+@media (max-width:420px) {
+  .exam-review-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .exam-review-answers {grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:950px) {
   .assessment-charts {grid-template-columns:minmax(0,1fr)}
 }

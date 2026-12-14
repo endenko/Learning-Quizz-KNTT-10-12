@@ -165,9 +165,73 @@
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function review(units) {
+    const resultOf=u=>u.selected==null?'blank':u.correct?'correct':'wrong';
+    const labels={correct:'Đúng',wrong:'Sai',blank:'Bỏ trống'};
+    const badgeFor=status=>el('span',{class:'exam-review-status','data-result':status},labels[status]);
     const answer=(u,value)=>value==null?'Bỏ trống':u.type==='tf'?(value?'Đúng':'Sai'):(u.options?.[value]??'—');
-    return table(['Câu hỏi','Đã chọn','Đáp án','Kết quả'],units.map(u=>
-      [u.question,answer(u,u.selected),answer(u,u.answer),u.correct?'Đúng':'Sai']));
+    const counts=rows=>Object.fromEntries(Object.keys(labels).map(key=>[key,rows.filter(row=>row.status===key).length]));
+    const choices=row=>el('dl',{class:'exam-review-answers'},
+      el('div',{'data-answer':'chosen'},el('dt',{},'Đã chọn'),el('dd',{},answer(row.unit,row.unit.selected))),
+      el('div',{'data-answer':'key'},el('dt',{},'Đáp án đúng'),el('dd',{},answer(row.unit,row.unit.answer))));
+    const multipleChoice=[], trueFalse=new Map();
+    for (const unit of units) {
+      const row={unit,status:resultOf(unit)};
+      if (unit.type==='tf') {
+        const id=unit.questionId;
+        if (!trueFalse.has(id)) trueFalse.set(id,{number:unit.number,scenario:unit.scenario,parts:[]});
+        trueFalse.get(id).parts.push(row);
+      } else {
+        multipleChoice.push({...row,number:unit.number??multipleChoice.length+1});
+      }
+    }
+    if (!units.length) return empty('Bài làm chưa có câu trả lời để xem.');
+
+    function renderMultipleChoice() {
+      const order=['wrong','blank','correct'].flatMap(status=>multipleChoice.filter(row=>row.status===status));
+      const total=multipleChoice.length, tally=counts(multipleChoice);
+      const notice=el('p',{class:'hint exam-review-count',role:'status'});
+      const list=el('div',{class:'exam-review-list'});
+      const controls=[['all','Tất cả',total],['wrong','Sai',tally.wrong],
+        ['correct','Đúng',tally.correct],['blank','Bỏ trống',tally.blank]];
+      const buttons=controls.map(([key,label,count])=>el('button',{type:'button',class:'btn exam-review-filter',
+        'data-filter':key,onclick:()=>show(key)},el('span',{},label),el('strong',{},count+'/'+total)));
+      const cards=order.map(row=>el('article',{class:'exam-review-item','data-result':row.status,'data-number':row.number},
+        el('div',{class:'exam-review-heading'},el('h4',{},'Câu '+row.number),badgeFor(row.status)),
+        el('p',{class:'exam-review-prompt'},row.unit.question),choices(row)));
+      const noMatches=empty('Không có câu nào thuộc bộ lọc này.');
+      list.append(...cards,noMatches);
+      function show(key) {
+        buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===key)));
+        cards.forEach(card=>{card.hidden=key!=='all'&&card.dataset.result!==key;});
+        const shown=key==='all'?total:tally[key];
+        noMatches.hidden=shown!==0;
+        notice.textContent='Đang hiện '+shown+'/'+total+' câu trắc nghiệm.';
+      }
+      show('all');
+      return el('section',{class:'exam-review-section','aria-label':'Phần I · Trắc nghiệm'},
+        el('div',{class:'exam-review-heading'},el('h3',{},'Phần I · Trắc nghiệm'),el('span',{class:'hint'},total+' câu')),
+        el('div',{class:'exam-review-filters',role:'group','aria-label':'Lọc câu trắc nghiệm'},buttons),notice,list);
+    }
+
+    function renderTrueFalse() {
+      const groups=[...trueFalse.values()], parts=groups.flatMap(group=>group.parts), tally=counts(parts);
+      const results=groups.map((group,i)=>el('article',{class:'exam-review-group'},
+        el('h4',{},'Câu '+(group.number??multipleChoice.length+i+1)),
+        group.scenario&&el('p',{class:'exam-review-prompt'},group.scenario),
+        el('ol',{class:'exam-review-list'},group.parts.map(row=>el('li',{class:'exam-review-item','data-result':row.status},
+          el('div',{class:'exam-review-heading'},el('strong',{},'Ý '+row.unit.label),badgeFor(row.status)),
+          el('p',{class:'exam-review-prompt'},row.unit.statement??row.unit.question),choices(row))))));
+      return el('section',{class:'exam-review-section','aria-label':'Phần II · Đúng/Sai'},
+        el('div',{class:'exam-review-heading'},el('h3',{},'Phần II · Đúng/Sai'),
+          el('span',{class:'hint'},groups.length+' câu · '+parts.length+' ý')),
+        el('p',{class:'hint exam-review-count'},tally.correct+'/'+parts.length+' ý đúng · '+
+          tally.wrong+'/'+parts.length+' ý sai · '+tally.blank+'/'+parts.length+' ý bỏ trống'),results);
+    }
+
+    return el('div',{class:'exam-review'},
+      multipleChoice.length>0&&trueFalse.size>0&&el('p',{class:'hint exam-review-count'},
+        'Tổng cộng '+(multipleChoice.length+trueFalse.size)+' câu trong đề.'),
+      multipleChoice.length>0&&renderMultipleChoice(),trueFalse.size>0&&renderTrueFalse());
   }
   LQ.charts={renderRadar,renderMatrix,renderBars};
   LQ.assessment={badge,chartGroup,statBars,distributionChart,trendChart,points,termLabel,periodLabel,
