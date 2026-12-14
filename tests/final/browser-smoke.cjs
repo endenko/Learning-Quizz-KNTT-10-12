@@ -95,6 +95,8 @@ function executable() {
     assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await student.locator('.lesson-row').first().click();
     await student.getByText(/Sách giáo khoa/).waitFor();
+    await student.getByRole('heading',{name:'Ghi nhớ',exact:true}).waitFor();
+    await assertNoRawPlaceholders(student);
     const video=student.locator('video.lesson-video');
     await student.waitForFunction(()=>document.querySelector('video.lesson-video')?.readyState>=1);
     assert.ok(await video.evaluate(v=>v.duration>20));
@@ -314,6 +316,7 @@ function executable() {
     await student.getByRole('heading',{name:'Bài 2 · Bài giảng riêng của 12A1'}).waitFor();
     await student.getByText('So sánh hai ứng dụng nhóm đã dùng.',{exact:true}).waitFor();
     await student.getByText('Xem lý thuyết và ghi nhớ mặc định',{exact:true}).waitFor();
+    await assertNoRawPlaceholders(student);
     const embed=student.locator('iframe[src*="DWJt5krDHY8"]');
     assert.match(await embed.getAttribute('src'),/\?playsinline=1$/);
     assert.ok((await embed.boundingBox()).height>=200);

@@ -113,7 +113,7 @@
     const goals=classLesson?.goals?classLesson.goals.split(/\r?\n/).filter(line=>line.trim()):theory.goals??[];
     const standardTheory=[...theory.sections.map(s=>card(s.title,...s.blocks.map(b=>block(b,ui)))),
       card('Ghi nhớ',el('ul',{},(theory.remember||[]).map(t=>el('li',{},rich(t)))))];
-    root.replaceChildren(el('div',{class:'row'},button('Danh sách bài',() => navigate('lessons',{
+    const content=[el('div',{class:'row'},button('Danh sách bài',() => navigate('lessons',{
       track:catalogTrack,topic:params.topic,status:params.status
     }))),
       card('Bài '+lesson.number+' · '+lessonTitle,el('p',{class:'topic-pill','data-topic':lesson.topic},lesson.topic+'. '+(topics[lesson.topic]||lesson.topic)),
@@ -138,6 +138,7 @@
       materials.length===0&&classMaterials,
       el('div',{class:'row'},read?el('span',{class:'badge'},'Đã học'):button('Đánh dấu đã học',async () => {
         await api('markLessonRead',{grade,lessonId:lesson.id});await LQ.router.render();
-      }),button('Luyện tập bài này',() => navigate('practice',{lessonId:lesson.id,track:catalogTrack}),'primary')));
+      }),button('Luyện tập bài này',() => navigate('practice',{lessonId:lesson.id,track:catalogTrack}),'primary'))];
+    root.replaceChildren(...content.flat().filter(Boolean));
   });
 })();
