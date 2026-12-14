@@ -1,52 +1,219 @@
-# Learning Quizz · Học tập và kiểm tra Tin học THPT
+# Learning Quizz – Học tập và kiểm tra Tin học THPT
 
-Website học tập và kiểm tra Tin học lớp 10–12 cho quản trị viên, giáo viên và học sinh. Danh mục Kết nối tri thức với cuộc sống có 117 bài riêng biệt trong năm cuốn sách. Lớp 10 có 34 bài. Lớp 11 có 31 bài cho mỗi định hướng. Lớp 12 có 28 bài Tin học ứng dụng và 30 bài Khoa học máy tính. Hai định hướng dùng chung 16 bài đầu ở lớp 11 và 21 bài đầu ở lớp 12.
+## 1. Tổng quan giới thiệu
 
-- Trong **Học tập**, chọn định hướng để xem đúng mục lục. Demo Vercel có ảnh trang SGK trong bài, video tóm tắt và bài luyện. Bản chạy cục bộ hỗ trợ chọn PDF trên máy để mở tại trang bài.
-- Mỗi lượt luyện có 10 câu trắc nghiệm và 2 câu đúng/sai. **Tự luyện tập** đưa tiến độ và gợi ý ôn theo bài lên trước biểu đồ. Bộ lọc bài học áp dụng cho tiến độ, lượt nộp gần nhất, biểu đồ và lịch sử. Luyện theo chủ đề có thống kê riêng.
-- **Kết quả kiểm tra** có tổng hợp theo học kỳ, lọc giữa kỳ hoặc cuối kỳ và chi tiết từng đề đã công bố. **Báo cáo kiểm tra** có bảng điểm, phân bố, ma trận của lớp và bài làm từng học sinh. Năng lực chỉ có 1–2 câu hoặc ý được đánh dấu ít dữ liệu.
-- **Ngân hàng đề → Đề mẫu Kết nối tri thức** có giữa kỳ và cuối kỳ của hai học kỳ cho từng cuốn. Mỗi đề có 40 câu trắc nghiệm (20 NB, 12 TH, 8 VD) và 5 nhóm đúng/sai (10 mệnh đề NB, 6 TH, 4 VD). Phạm vi gợi ý lấy nửa đầu học kỳ cho GK và toàn bộ học kỳ cho CK. Giáo viên có thể sửa nội dung trước khi phát hành.
+Learning Quizz là website hỗ trợ học tập, tự luyện và tổ chức kiểm tra môn Tin học lớp 10–12 theo bộ sách **Kết nối tri thức với cuộc sống**, phục vụ quản trị viên, giáo viên và học sinh.
 
-## Chạy bản demo trên Windows
+### 1.1. Nội dung học tập
 
-1. Nếu máy đã có Node.js, bạn có thể mở ngay demo. Demo đã được thử với Node 22, 24 và 26. Nhóm dùng Node 24.x khi phát triển và chạy bộ kiểm thử.
-2. Giải nén toàn bộ ZIP vào một thư mục. Mở thư mục có `package.json` trong VS Code.
-3. Nhấp đúp `mo-local.cmd`. Lần đầu nút mở demo sẽ tải các thư viện cần chạy qua Internet. Nếu dùng Terminal, chạy `npm ci` rồi `npm run demo`. Nếu PowerShell chặn npm.ps1, dùng `npm.cmd ci` và `npm.cmd run demo`.
-4. Khi nhấp đúp, demo mở trình duyệt sau khi máy chủ khởi động. Bạn cũng có thể tự mở <http://127.0.0.1:38422>. Giữ cửa sổ Terminal mở trong lúc sử dụng. Nhấn Ctrl+C để dừng.
+Hệ thống có 117 bài riêng biệt trong năm cuốn sách:
 
-Demo khởi động trực tiếp bằng Node. Dữ liệu mẫu và các thay đổi trong demo lưu ở `.local-demo/state-38422.json` trên máy. Khi khởi động lại cùng thư mục và cổng, tài khoản và bài làm đã tạo vẫn còn. Muốn thử lại từ đầu có thể giải nén ZIP sang thư mục mới. Để mở một demo riêng trên cổng khác, chạy `mo-local.cmd 38423`.
+| Khối | Định hướng | Số bài |
+|---|---|---:|
+| 10 | Chương trình chung | 34 |
+| 11 | Tin học ứng dụng | 31 |
+| 11 | Khoa học máy tính | 31 |
+| 12 | Tin học ứng dụng | 28 |
+| 12 | Khoa học máy tính | 30 |
 
-| Vai trò | Tên đăng nhập | Mật khẩu demo | Nơi nên mở đầu tiên |
+Hai định hướng dùng chung 16 bài đầu lớp 11 và 21 bài đầu lớp 12. Học sinh chọn định hướng để xem đúng mục lục. Bản Vercel demo hỗ trợ ảnh trang SGK, video tóm tắt và bài luyện; bản cục bộ hỗ trợ chọn PDF trên máy để mở tại trang bài.
+
+### 1.2. Chức năng nổi bật
+
+- Quản lý tài khoản, lớp học, phân công giáo viên và học liệu theo lớp.
+- Tự luyện theo bài hoặc chủ đề; mỗi lượt gồm 10 câu trắc nghiệm và 2 nhóm đúng/sai. Hỗ trợ lưu đáp án, làm tiếp, nộp và luyện lại.
+- Theo dõi tiến độ, gợi ý ôn tập, biểu đồ và lịch sử. Bộ lọc bài áp dụng cho tiến độ, lượt nộp gần nhất, biểu đồ và lịch sử; luyện theo chủ đề có thống kê riêng.
+- Tạo đề, nhập đề Word, phát hành đề, tổ chức phòng kiểm tra và công bố kết quả.
+- Tổng hợp kết quả theo học kỳ, giữa kỳ hoặc cuối kỳ; báo cáo bảng điểm, phân bố, ma trận và bài làm từng học sinh. Năng lực chỉ có 1–2 câu hoặc ý được đánh dấu ít dữ liệu.
+
+### 1.3. Công nghệ sử dụng
+
+| Thành phần | Công nghệ |
+|---|---|
+| Giao diện | HTML, CSS, JavaScript |
+| Máy chủ | Node.js 24.x |
+| Cơ sở dữ liệu | PostgreSQL thông qua Supabase RPC |
+| Triển khai | Vercel hoặc máy chủ Node.js |
+| Xử lý tệp | adm-zip, fast-xml-parser |
+| Kiểm thử | Node.js test runner, PGlite, Playwright Core |
+
+## 2. Sơ đồ chức năng
+
+```mermaid
+flowchart TD
+    A[Learning Quizz] --> B[Quản trị viên]
+    A --> C[Giáo viên]
+    A --> D[Học sinh]
+    B --> B1[Quản lý tài khoản]
+    B --> B2[Quản lý lớp học]
+    B --> B3[Phân công giáo viên]
+    C --> C1[Lớp phụ trách]
+    C --> C2[Quản lý học liệu]
+    C --> C3[Ngân hàng đề]
+    C --> C4[Phòng kiểm tra]
+    C --> C5[Theo dõi phòng]
+    C --> C6[Báo cáo và công bố điểm]
+    D --> D1[Học tập]
+    D --> D2[Tự luyện tập]
+    D --> D3[Tham gia kiểm tra]
+    D --> D4[Kết quả học tập và kiểm tra]
+```
+
+| Vai trò | Quyền và nhiệm vụ |
+|---|---|
+| Quản trị viên | Tạo, nhập, khóa tài khoản, đặt lại mật khẩu; tạo và lưu trữ lớp; chuyển học sinh và phân công giáo viên. |
+| Giáo viên | Xem lớp phụ trách, đăng học liệu, soạn và phát hành đề, tổ chức và giám sát kiểm tra, xuất báo cáo và công bố điểm. |
+| Học sinh | Xem học liệu đúng lớp, đánh dấu đã học, tự luyện, tham gia kiểm tra và xem kết quả được công bố. |
+
+### Luồng xử lý hệ thống
+
+```mermaid
+flowchart LR
+    A[Trình duyệt] -->|POST /api| B[API Node.js]
+    B --> C[Kiểm tra phiên và phân quyền]
+    C --> D[Xử lý nghiệp vụ]
+    D --> E[Supabase RPC / PostgreSQL]
+    D --> F[Adapter dữ liệu demo cục bộ]
+    E --> D
+    F --> D
+    D -->|JSON| A
+```
+
+Hai nhánh lưu trữ tương ứng với môi trường triển khai và demo cục bộ.
+
+## 3. Sơ đồ thư mục
+
+Cây thư mục dưới đây thể hiện các thành phần chính được xác định từ README, cấu hình và mã nguồn đã cung cấp; không phải danh sách đầy đủ mọi tệp trong dự án.
+
+```text
+Learning-Quizz/
+├── api/
+│   ├── index.js                 # API nghiệp vụ
+│   └── textbook.js              # API ảnh SGK
+├── lib/
+│   ├── core/                    # Xử lý dùng chung
+│   ├── management/              # Quản lý tài khoản và lớp
+│   ├── learning/                # Nghiệp vụ học tập
+│   └── db.js                    # Kết nối cơ sở dữ liệu
+├── public/
+│   ├── index.html               # Khung giao diện
+│   ├── theory.json              # Dữ liệu lý thuyết
+│   ├── common/                  # Thành phần giao diện chung
+│   ├── management/              # Giao diện quản lý
+│   ├── learning/                # Giao diện học tập
+│   │   └── videos/              # Video bài học
+│   ├── assessment/              # Giao diện và tài nguyên kiểm tra
+│   │   └── templates/           # Mẫu đề Word
+│   └── fonts/                   # Phông chữ
+├── tests/
+│   ├── final/                   # Kiểm thử tích hợp và trình duyệt
+│   ├── unit.js                  # Kiểm thử đơn vị
+│   ├── assessment.js            # Hồi quy thống kê
+│   └── studio-demo.cjs          # Khởi động demo
+├── scripts/                     # Công cụ DB và xử lý ảnh SGK
+├── supabase/
+│   └── functions/lq-textbook-pages/
+├── docs/
+│   ├── IMPLEMENTATION_GUIDE.md
+│   ├── API_CONTRACT.md
+│   └── SUPABASE.md
+├── .local-demo/                 # Sinh khi chạy demo
+├── .env.example                 # Mẫu biến môi trường
+├── .gitignore
+├── .nvmrc
+├── .vercelignore
+├── dev.js                       # Khởi động môi trường phát triển
+├── server.js                    # Máy chủ HTTP
+├── mo-local.cmd                 # Mở demo trên Windows
+├── package.json
+├── package-lock.json
+├── vercel.json                  # Cấu hình triển khai Vercel
+├── DESIGN.md
+├── RELEASE_NOTES.md
+└── README.md
+```
+
+## 4. Hướng dẫn sử dụng website
+
+### 4.1. Chạy demo trên Windows
+
+1. Cài Node.js nếu máy chưa có. Khuyến nghị Node 24.x; demo đã được thử với Node 22, 24 và 26 theo README ban đầu.
+2. Giải nén toàn bộ ZIP, mở thư mục chứa `package.json` trong VS Code.
+3. Nhấp đúp `mo-local.cmd`. Lần đầu có thể cần Internet để tải thư viện.
+4. Trình duyệt tự mở sau khi máy chủ khởi động. Có thể truy cập [http://127.0.0.1:38422](http://127.0.0.1:38422).
+5. Giữ Terminal mở khi sử dụng; nhấn `Ctrl+C` để dừng.
+
+Có thể chạy bằng Terminal:
+
+```sh
+npm ci
+npm run demo
+```
+
+### 4.2. Tài khoản demo
+
+Danh sách tài khoản có dữ liệu kiểm tra giữa kỳ (GK) và cuối kỳ (CK):
+
+| Lớp | Giáo viên phụ trách | Học sinh đã có điểm GK và CK | Đạt 10/10 cả hai đề |
 |---|---|---|---|
-| Admin | `qtv-demo` | `ICT12-Local-2026` | Phân công → xem giáo viên của từng lớp |
-| Giáo viên | `gv-demo` | `ICT12-Local-2026` | Học liệu → chọn lớp 12A1 → Đăng học liệu |
-| Học sinh | `hs01` | `ICT12-Local-2026` | Học tập → Bài 1 → xem học liệu vừa đăng |
+| 10A1 | `gv01` | `hs01`, `hs02`, `hs03` | `hs03` |
+| 11A1 | `gv02` | `hs04`, `hs05`, `hs06` | `hs06` |
+| 12A1 | `gv03` | `hs07`, `hs08`, `hs09` | `hs09` |
 
-Lần đầu chạy demo có 25 học sinh `hs01`–`hs25`, 9 giáo viên (`gv-demo`, `gv-hai`, `gv03`–`gv09`) và hai quản trị viên (`qtv-demo`, `qtv02`). Các tài khoản dùng cùng mật khẩu demo ở bảng trên. `hs10` và `hs11` cho phép thử khối 10 và 11. `hs25` thuộc 12A1 và chưa có bài nộp. Các tài khoản còn lại có lịch sử luyện khác nhau và bài GK/CK mẫu theo lớp. Toàn bộ dữ liệu minh họa được tạo trên máy khi khởi chạy demo.
+Tài khoản quản trị viên theo README ban đầu: `qtv-demo`. Mật khẩu demo cục bộ theo README ban đầu: `ICT12-Local-2026`. Cần xác nhận mật khẩu và tài khoản quản trị viên nếu sử dụng môi trường demo khác.
 
-## Thử trọn phần Người 1
+Giáo viên có thể đăng nhập tài khoản phụ trách lớp để xem báo cáo kiểm tra. Học sinh có thể vào **Kết quả → Kết quả kiểm tra** để xem điểm GK và CK đã công bố.
 
-1. Vào Admin → **Lớp học**, tạo `12B1`. Vào **Phân công**, chọn `gv-demo` cho lớp mới và bấm **Lưu phân công**.
-2. Vào **Tài khoản → Học sinh**, chọn lớp 12B1. Dán danh sách dưới đây, bấm **Xem trước danh sách** rồi **Nhập 1 học sinh**. Ghi lại mật khẩu tạm hiện trong hộp thoại.
-3. Đăng nhập `gv-demo`, vào **Lớp phụ trách** để xem sĩ số. Trong **Học liệu**, chọn 12B1, đăng một học liệu cho Bài 1.
-4. Đăng nhập học sinh vừa tạo, vào **Học tập → Bài 1**. Mở học liệu, đánh dấu đã học, chọn **Luyện tập bài này**. Chọn đáp án, chờ báo **Đã lưu**, thử tải lại trang rồi nộp bài.
-5. Mở **Kết quả → Tự luyện tập** để xem điểm, lời giải và lịch sử. Làm lại cùng một bài để kiểm tra cả hai lượt vẫn có trong lịch sử và báo cáo chỉ lấy lượt gần nhất.
+### 4.3. Quản trị viên
+
+1. Đăng nhập Admin, vào **Lớp học**, tạo lớp `12B1`.
+2. Vào **Phân công**, chọn `gv03` cho lớp mới và lưu.
+3. Vào **Tài khoản → Học sinh**, chọn lớp 12B1 và dán danh sách CSV:
 
 ```csv
 Họ tên,Tài khoản
 Nguyễn Minh An,minhan12b1
 ```
 
-## Thử phần kiểm tra chính thức
+4. Chọn **Xem trước danh sách → Nhập 1 học sinh** và ghi lại mật khẩu tạm.
 
-1. Đăng nhập `gv-demo`. Vào **Ngân hàng đề**, tải mẫu Word hoặc chọn tệp mẫu ở thư mục `public/assessment/templates`. Nhập tệp, chọn khối 10, 11 hoặc 12 theo nội dung đề, xem lỗi, chỉnh các câu rồi lưu và **Phát hành**.
-2. Vào **Phòng kiểm tra**, chọn đề và lớp cùng khối, ví dụ 12A1, đặt giờ Việt Nam, tạo phòng và ghi mã. Mở phòng chờ từ giờ đã đặt. Đăng nhập `hs01` và `hs02` trên hai hồ sơ trình duyệt, vào **Kiểm tra**, nhập mã và gửi yêu cầu.
-3. Tại **Theo dõi phòng**, duyệt học sinh và mở đề. Học sinh chọn đáp án, chờ xác nhận đã lưu, tải lại để tiếp tục. Giáo viên có thể bù giờ hoặc cho đổi máy có lý do.
-4. Giáo viên kết thúc phòng và mở **Báo cáo kiểm tra** để xem ma trận, tải XLSX, công bố điểm và chọn quyền xem đáp án. Học sinh vào **Kết quả → Kết quả kiểm tra** để xem điểm và năng lực.
+### 4.4. Giáo viên – quản lý học liệu
 
-[Hướng dẫn triển khai](docs/IMPLEMENTATION_GUIDE.md) mô tả chỗ ghép mã nguồn. [Hợp đồng API](docs/API_CONTRACT.md) ghi dữ liệu truyền giữa các màn hình.
+1. Đăng nhập `gv03`, vào **Lớp phụ trách** để xem sĩ số.
+2. Vào **Học liệu**, chọn lớp 12B1 và Bài 1.
+3. Đăng học liệu để học sinh trong lớp truy cập.
 
-## Chạy kiểm thử
+### 4.5. Học sinh – học tập và tự luyện
+
+1. Đăng nhập tài khoản học sinh vừa tạo hoặc tài khoản demo phù hợp.
+2. Vào **Học tập**, chọn định hướng và bài học, mở học liệu và đánh dấu đã học.
+3. Chọn **Luyện tập bài này**, trả lời câu hỏi và chờ thông báo **Đã lưu**. Có thể tải lại trang để tiếp tục.
+4. Nộp bài, vào **Kết quả → Tự luyện tập** để xem điểm, lời giải, tiến độ và lịch sử.
+5. Làm lại cùng một bài để kiểm tra các lượt vẫn được giữ trong lịch sử và báo cáo theo bài lấy lượt gần nhất.
+
+### 4.6. Giáo viên – tổ chức kiểm tra chính thức
+
+1. Vào **Ngân hàng đề**, tải mẫu Word hoặc dùng tệp trong `public/assessment/templates`. Nhập đề, chọn khối, xem lỗi, chỉnh sửa, lưu và phát hành.
+2. Vào **Phòng kiểm tra**, chọn đề và lớp cùng khối (ví dụ 12A1), đặt giờ Việt Nam, tạo phòng và ghi mã.
+3. Mở phòng chờ từ giờ đã đặt. Ví dụ với lớp 12A1, học sinh `hs07` và `hs08` đăng nhập trên các hồ sơ trình duyệt riêng, vào **Kiểm tra**, nhập mã và gửi yêu cầu.
+4. Tại **Theo dõi phòng**, duyệt học sinh và mở đề. Giáo viên có thể bù giờ hoặc cho đổi máy có lý do.
+5. Kết thúc phòng, vào **Báo cáo kiểm tra**, xem bảng điểm, ma trận, tải XLSX, công bố điểm và thiết lập quyền xem đáp án.
+6. Học sinh vào **Kết quả → Kết quả kiểm tra** để xem điểm và năng lực sau khi công bố.
+
+### 4.7. Đề mẫu Kết nối tri thức
+
+Trong **Ngân hàng đề → Đề mẫu Kết nối tri thức**, mỗi cuốn sách có đề giữa kỳ và cuối kỳ của hai học kỳ.
+
+| Dạng câu hỏi | Nhận biết (NB) | Thông hiểu (TH) | Vận dụng (VD) | Tổng |
+|---|---:|---:|---:|---:|
+| Trắc nghiệm | 20 | 12 | 8 | 40 câu |
+| Đúng/sai | 10 | 6 | 4 | 20 mệnh đề (5 nhóm) |
+
+Phạm vi gợi ý: nửa đầu học kỳ cho giữa kỳ, toàn bộ học kỳ cho cuối kỳ. Giáo viên có thể chỉnh sửa trước khi phát hành.
+
+## 5. Kiểm thử
+
+### 5.1. Các lệnh kiểm thử
 
 ```sh
 npm ci
@@ -55,15 +222,116 @@ npm run test:assessment
 npm run test:browser
 ```
 
-- `npm test` kiểm tra 165 cấu hình đề gốc, sau đó chạy test tích hợp hai phần trong `tests/final`. Bài test migration dùng PostgreSQL nhúng PGlite trong bộ nhớ, với các quyền DB của môi trường kiểm thử.
-- `npm run test:assessment` chạy bộ hồi quy thống kê có sẵn từ ZIP.
-- `npm run test:browser` tự mở một máy chủ tạm và trình duyệt cục bộ. Trên Windows, test tìm Chrome hoặc Edge. Có thể đặt biến `LQ_BROWSER` bằng đường dẫn đến file chạy trình duyệt. Bộ kiểm tra trình duyệt đi cả luồng nhập Word, phòng thi và công bố.
-- [Thiết kế và yêu cầu Người 1](DESIGN.md) mô tả nghiệp vụ. [Release notes](RELEASE_NOTES.md) ghi kết quả đã kiểm tra và phần cần nghiệm thu khi ghép hai người.
+| Lệnh | Mục đích |
+|---|---|
+| `npm test` | Kiểm tra 165 cấu hình đề gốc và các test tích hợp trong `tests/final`; migration dùng PostgreSQL nhúng PGlite trong bộ nhớ. |
+| `npm run test:assessment` | Kiểm thử hồi quy thống kê. |
+| `npm run test:browser` | Kiểm thử giao diện trên trình duyệt thật, gồm nhập Word, phòng thi và công bố. |
+| `npm run test:p1` | Chạy riêng bộ test tích hợp trong `tests/final`. |
+| `npm audit` | Kiểm tra cảnh báo bảo mật của thư viện. |
 
-## Kết nối Supabase
+Trên Windows, kiểm thử trình duyệt tìm Chrome hoặc Edge; có thể đặt `LQ_BROWSER` bằng đường dẫn tệp thực thi trình duyệt.
 
-Xem [hướng dẫn cài và nghiệm thu Supabase](docs/SUPABASE.md) để chọn đúng migration cho DB mới, ICT12 v5 hoặc Learning Quizz Người 1 v6. Tài liệu có bước tạo Admin test, cấu hình máy chủ, triển khai HTTPS và kiểm tra ghi đọc theo từng vai trò...
+### 5.2. Kết quả đã ghi nhận
 
-Triển khai thông thường dùng RPC `ict12_access` và `ict12_p1_write`. Bản Vercel demo hiện có dùng `SUPABASE_RPC_PREFIX=ict12_demo` để truy cập đúng dữ liệu mẫu trong Supabase.
+Theo [RELEASE_NOTES.md](RELEASE_NOTES.md) của bản tích hợp 1.0.0:
 
-Demo dùng `TEXTBOOK_STORAGE_ENABLED=1` để bật bộ xem ảnh. Ảnh WebP nằm trong bucket riêng tư `lq-textbook-pages`. Máy chủ Vercel kiểm tra phiên, khối, định hướng và khoảng trang của bài trước khi trả ảnh. Tệp nguồn PDF, ảnh đã tải lên và khóa kết nối nằm ngoài gói ZIP. Khi cập nhật bộ sách, quản trị viên có thể chạy `scripts/render-textbook-pages.py` để tạo ảnh, rồi chạy `scripts/upload-textbook-pages.cjs` với cấu hình Supabase demo và hàm `supabase/functions/lq-textbook-pages`.
+| Hạng mục | Kết quả ghi nhận |
+|---|---|
+| Kiểm thử tích hợp | 18 ca đạt; kiểm tra thêm 165 cấu hình đề gốc |
+| Hồi quy thống kê | 18 ca đạt |
+| Trình duyệt | Chromium, kích thước 1280×840 và 390×844; qua các luồng ba vai trò, học liệu, luyện tập và kiểm tra |
+| Kiểm tra thư viện | 0 lỗ hổng được báo tại thời điểm ghi nhận |
+
+Đây là kết quả lịch sử trong release notes, không phải kết quả chạy lại trên bản README này. Cần nghiệm thu Supabase Cloud và máy thứ hai tại môi trường của nhóm.
+
+## 6. Cấu hình hệ thống
+
+### 6.1. Yêu cầu môi trường
+
+- Node.js 24.x (tệp `.nvmrc` chỉ định 24.22.3), npm.
+- Chrome hoặc Edge để sử dụng và kiểm thử trình duyệt.
+- Internet để cài thư viện lần đầu; kết nối Supabase khi triển khai trực tuyến.
+
+### 6.2. Cấu hình biến môi trường
+
+Sao chép `.env.example` thành `.env` (trên Command Prompt: `copy .env.example .env`) và điền thông tin của dự án Supabase:
+
+```dotenv
+SUPABASE_URL=
+SUPABASE_KEY=
+DB_SECRET=
+PORT=3000
+```
+
+| Biến | Ý nghĩa |
+|---|---|
+| `SUPABASE_URL` | URL dự án Supabase |
+| `SUPABASE_KEY` | Khóa kết nối Supabase theo hướng dẫn triển khai |
+| `DB_SECRET` | Khóa bí mật dùng cho truy cập DB |
+| `PORT` | Cổng máy chủ |
+| `SUPABASE_RPC_PREFIX` | Tiền tố RPC; demo Vercel dùng `ict12_demo` |
+| `TEXTBOOK_STORAGE_ENABLED` | Đặt `1` để bật bộ xem ảnh SGK |
+| `LQ_BROWSER` | Đường dẫn trình duyệt phục vụ kiểm thử (tùy chọn) |
+
+Không đưa `.env`, khóa bí mật hoặc dữ liệu thật lên kho mã nguồn công khai. Tài khoản demo không dùng cho môi trường thật.
+
+### 6.3. Chạy môi trường phát triển
+
+Sau khi cấu hình Supabase và migration phù hợp:
+
+```sh
+npm ci
+npm run dev
+```
+
+Môi trường phát triển mặc định chạy tại `http://127.0.0.1:3000`. `npm start` chạy máy chủ trực tiếp và yêu cầu các biến môi trường đã được cấp cho tiến trình; cổng mặc định khi không đặt `PORT` là 10000. Không bật `LOCAL_DEV` trong môi trường production.
+
+### 6.4. Kết nối Supabase và triển khai Vercel
+
+Tham khảo [docs/SUPABASE.md](docs/SUPABASE.md) để chọn migration phù hợp cho DB mới, ICT12 v5 hoặc Learning Quizz Người 1 v6; tạo Admin test, cấu hình máy chủ, HTTPS và kiểm tra quyền từng vai trò.
+
+- Triển khai thông thường sử dụng RPC `ict12_access` và `ict12_p1_write`.
+- Vercel demo sử dụng `SUPABASE_RPC_PREFIX=ict12_demo`.
+- `vercel.json` cấu hình thư mục đầu ra `public`, API, điều hướng và các header bảo mật.
+- Ảnh WebP của SGK nằm trong bucket riêng tư `lq-textbook-pages`. Máy chủ kiểm tra phiên, khối, định hướng và khoảng trang trước khi trả ảnh.
+- Khi cập nhật SGK, sử dụng `scripts/render-textbook-pages.py`, `scripts/upload-textbook-pages.cjs` và hàm `supabase/functions/lq-textbook-pages` theo cấu hình demo. PDF nguồn, ảnh đã tải và khóa kết nối nằm ngoài ZIP.
+
+### 6.5. Dữ liệu demo cục bộ
+
+Dữ liệu lưu trong `.local-demo/state-38422.json`. Khởi động lại cùng thư mục và cổng sẽ giữ tài khoản và bài làm. Muốn thử lại từ đầu, giải nén ZIP vào thư mục mới. Có thể mở demo riêng trên cổng khác bằng:
+
+```cmd
+mo-local.cmd 38423
+```
+
+### 6.6. Tài liệu kỹ thuật
+
+- [Hướng dẫn triển khai và tích hợp](docs/IMPLEMENTATION_GUIDE.md)
+- [Hợp đồng API](docs/API_CONTRACT.md)
+- [Thiết kế và yêu cầu Người 1](DESIGN.md)
+- [Hướng dẫn Supabase](docs/SUPABASE.md)
+- [Release notes](RELEASE_NOTES.md)
+
+## 7. Xử lí lỗi thường gặp
+
+| Hiện tượng | Cách xử lí |
+|---|---|
+| Không tìm thấy Node.js | Cài Node.js 24.x, mở Command Prompt mới, chạy `where.exe node` và `node -v`. |
+| Node.js quá cũ | Nâng cấp lên Node 24.x theo cấu hình dự án. |
+| Thiếu file dự án hoặc lỗi `Cannot find module` | Giải nén toàn bộ ZIP, mở đúng thư mục chứa `package.json`, chạy `npm ci`. |
+| PowerShell chặn `npm.ps1` | Dùng `npm.cmd ci` và `npm.cmd run demo`. |
+| Không cài được thư viện | Kiểm tra Internet và npm đi kèm Node.js, sau đó chạy lại `npm ci`. |
+| Cổng demo đã được sử dụng | Dừng tiến trình cũ hoặc chạy `mo-local.cmd 38423`, truy cập `http://127.0.0.1:38423`. |
+| Không mở được website | Kiểm tra Terminal còn chạy, địa chỉ và cổng chính xác; xem thông báo lỗi khởi động. |
+| Không đăng nhập được | Kiểm tra tài khoản, mật khẩu, đúng môi trường demo và trạng thái khóa tài khoản. |
+| Không thấy học liệu | Kiểm tra phân công giáo viên, lớp học sinh, khối và bài được chọn khi đăng. |
+| Không vào được phòng kiểm tra | Kiểm tra mã phòng, lớp, thời gian mở phòng và trạng thái duyệt của giáo viên. |
+| Không thấy điểm kiểm tra | Kiểm tra giáo viên đã công bố điểm và bộ lọc học kỳ. |
+| Nhập đề Word báo lỗi | Dùng đúng mẫu DOCX, xem lỗi theo câu và đoạn, chỉnh sửa trước khi phát hành. |
+| Không xem được SGK | Với bản local, chọn đúng PDF; với Vercel, kiểm tra biến bật ảnh, bucket và quyền truy cập. |
+| Lỗi kết nối Supabase | Kiểm tra biến môi trường, migration, tiền tố RPC và quyền DB theo tài liệu Supabase. |
+| Kiểm thử không tìm thấy trình duyệt | Cài Chrome/Edge hoặc đặt `LQ_BROWSER` đúng đường dẫn tệp thực thi. |
+| Muốn đặt lại dữ liệu demo | Giải nén ZIP vào thư mục mới để không làm mất dữ liệu đang dùng. |
+
+Khi lỗi vẫn xảy ra, lưu lại thông báo trong Terminal, phiên bản Node.js và các bước tái hiện lỗi để nhóm phát triển kiểm tra.
