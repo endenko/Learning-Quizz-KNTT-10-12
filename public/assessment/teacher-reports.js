@@ -28,14 +28,14 @@
     }
 
     if (!params.roomId) {
-      const {classes}=await api('listClasses');
+      const {classes}=await api('getReportClasses');
       const selected=classes.find(c=>c.id===params.classId)??classes[0];
       if (!selected) {root.replaceChildren(ui.empty('Chưa có lớp được phân công.'));return;}
       const index=await api('getClassExamReportIndex',{classId:selected.id});
       const periods=[...new Set(index.rooms.map(room=>room.period).filter(Boolean))].sort().reverse();
       const current=params.period==='all'?'all':periods.includes(params.period)?params.period:periods[0]??'all';
       const visible=index.rooms.filter(room=>current==='all'||room.period===current);
-      const classFilter=ui.select('report-class',classes.map(c=>[c.id,c.name]),selected.id);
+      const classFilter=ui.select('report-class',classes.map(c=>[c.id,c.name+(c.canManage?'':' · Xem báo cáo')]),selected.id);
       const periodFilter=ui.select('report-period',[['all','Tất cả học kỳ'],...periods.map(p=>[p,periodLabel(p)])],current);
       classFilter.onchange=()=>go({classId:classFilter.value,period:current});
       periodFilter.onchange=()=>go({classId:selected.id,period:periodFilter.value});
@@ -53,19 +53,19 @@
     }
 
     const {report}=await api('getExamReport',{roomId:params.roomId});
-    const {room,students,summary,assessment,coverage,distribution,questionAnalysis}=report,roomId=room.id;
+    const {room,canManage,students,summary,assessment,coverage,distribution,questionAnalysis}=report,roomId=room.id;
     const tabs=[['overview','Tổng quan'],['scores','Bảng điểm'],['analysis','Phân tích đề']];
     const tab=tabs.some(([id])=>id===params.tab)?params.tab:'overview';
     const switchTab=(id,extra={})=>detail(room,{tab:id,submitted:params.submitted,...extra});
     const refresh=()=>LQ.router.render();
     const header=el('section',{class:'assessment-report-banner'},el('div',{class:'stack'},el('h2',{},room.title),
       el('p',{},room.className+' · Tin học '+room.grade+' · '+room.durationMinutes+' phút · '+termLabel(room.term,room.semester)),badge(room.status)));
-    const toolbar=el('div',{class:'row assessment-toolbar'},button('Theo dõi phòng',()=>navigate('monitor',{roomId})),
+    const toolbar=el('div',{class:'row assessment-toolbar'},canManage&&button('Theo dõi phòng',()=>navigate('monitor',{roomId})),
       button('Xuất Excel',async()=>download(await api('exportExamReport',{roomId}))),
-      room.status==='finished'&&button('Công bố điểm',async()=>{
+      canManage&&room.status==='finished'&&button('Công bố điểm',async()=>{
         if (!ui.confirm('Công bố điểm của phòng cho học sinh?')) return;
         await api('publishResults',{roomId});await refresh();
-      },'primary'),room.status==='published'&&button(room.answersVisible?'Ẩn đáp án':'Mở xem đáp án',async()=>{
+      },'primary'),canManage&&room.status==='published'&&button(room.answersVisible?'Ẩn đáp án':'Mở xem đáp án',async()=>{
         await api('setAnswerVisibility',{roomId,visible:!room.answersVisible});await refresh();
       }));
     root.replaceChildren(button('Quay lại danh sách báo cáo',()=>go({...listState,classId:room.classId})),header,

@@ -27,14 +27,14 @@
         el('h2',{},'Bảng điều khiển giảng dạy'),
         el('p',{},'Quản lí lớp học, theo dõi tiến độ và hỗ trợ học sinh theo dữ liệu học tập.')),
         el('div',{class:'row'},button('Mở ngân hàng đề',()=>navigate('exams'),'primary'),button('Xem phòng thi',()=>navigate('rooms')))),
-      el('div',{class:'cards dashboard-stats'},ui.metric('Lớp phụ trách',classes.length),
+      el('div',{class:'cards dashboard-stats'},ui.metric('Lớp theo dõi',classes.length),
         ui.metric('Tổng học sinh',students.length),ui.metric('Học sinh đã luyện',active),
         ui.metric('Điểm luyện trung bình',mean==null?'—':ui.score(mean)+'/10')),
       el('div',{class:'dashboard-columns'},
         card('Tình hình từng lớp',classes.length?classes.map((c,i)=>{
           const list=rosters[i].students,done=list.filter(s=>s.completed).length;
           return el('div',{class:'teacher-room-card'},el('div',{},el('h3',{},c.name),
-            el('p',{class:'hint'},list.length+' học sinh · '+done+' đã luyện')),
+            el('p',{class:'hint'},list.length+' học sinh · '+done+' đã luyện'+(c.canManage===false?' · Xem báo cáo':''))),
             el('progress',{max:Math.max(1,list.length),value:done}),
             button('Mở lớp',()=>navigate('classes',{classId:c.id})));
         }):ui.empty('Chưa có lớp được phân công.')),

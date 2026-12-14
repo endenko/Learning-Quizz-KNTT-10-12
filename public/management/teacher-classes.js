@@ -1,10 +1,10 @@
 (() => {
   'use strict';
   window.LQ.registerPage('teacher','classes',async ({root,api,ui,navigate,params}) => {
-    const {classes}=await api('listClasses');
+    const {classes}=await api('getReportClasses');
     if (!classes.length) {root.replaceChildren(ui.empty('Bạn chưa được phân công lớp.'));return;}
     const selected=classes.find(c=>c.id===params.classId)||classes[0];
-    const selector=ui.select('classId',classes.map(c=>[c.id,c.name]),selected.id);
+    const selector=ui.select('classId',classes.map(c=>[c.id,c.name+(c.canManage?'':' · Xem báo cáo')]),selected.id);
     selector.onchange=()=>navigate('classes',{classId:selector.value});
     const {students}=await api('getClassLearningProgress',{classId:selected.id});
     root.classList.add('management-page','teacher-class-page');
@@ -52,7 +52,7 @@
         ui.field('Lớp phụ trách',selector)),
       ui.card('Danh sách học sinh',ui.field('Tìm học sinh',search),ui.field('Trạng thái luyện tập',filter),roster,
         ui.el('p',{class:'hint'},'Chọn tên học sinh để xem hồ sơ và lịch sử; chọn Xem năng lực để mở phân tích chi tiết.'),
-        ui.el('div',{class:'row'},ui.button('Học liệu của lớp',()=>navigate('materials',{classId:selected.id})),
+        ui.el('div',{class:'row'},selected.canManage&&ui.button('Học liệu của lớp',()=>navigate('materials',{classId:selected.id})),
           ui.button('Báo cáo kiểm tra',()=>navigate('reports',{classId:selected.id})))));
   });
 })();

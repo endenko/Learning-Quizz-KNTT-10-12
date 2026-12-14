@@ -75,6 +75,19 @@ for (const backend of backends) test(backend+' · Nhập/chia sẻ, hai HS làm,
     await call(teacher,'setAnswerVisibility',{roomId,visible:true});
     assert.equal((await call(newDevice,'getMyOfficialResults',{roomId})).results[0].units.find(u=>u.questionId==='i-1').answer,1);
     await call(owner,'getExamReport',{roomId},403);
+    const admin=await login(cloud?process.env.LQ_CLOUD_ADMIN:'qtv-demo',
+      cloud?process.env.LQ_CLOUD_ADMIN_PASSWORD:undefined);
+    const current=(await call(admin,'listClasses')).classes.find(row=>row.id===classId);
+    await call(admin,'classOwner',{classId,ownerId:teacherId,reportViewerIds:[ownerId],version:current.version});
+    const {classes:reportClasses}=await call(owner,'getReportClasses');
+    assert.equal(reportClasses.find(row=>row.id===classId).canManage,false);
+    const index=await call(owner,'getClassExamReportIndex',{classId});
+    assert.deepEqual(index.rooms.map(room=>room.id),[roomId]);
+    const {report}=await call(owner,'getExamReport',{roomId});
+    assert.equal(report.canManage,false);
+    assert.equal((await call(owner,'getAttemptDetail',{attemptId})).attempt.score,first.score);
+    await call(owner,'publishResults',{roomId},403);
+    await call(owner,'getRoomMonitor',{roomId},403);
     const {base64}=await call(teacher,'exportExamReport',{roomId});
     assert.equal(Buffer.from(base64,'base64').subarray(0,2).toString(),'PK');
     const {material}=await call(teacher,'materialSave',{classId,lessonId,title:'Học liệu kiểm thử',body:'Luyện tập sau kiểm tra.'});

@@ -62,7 +62,7 @@ function executable() {
     await route(admin,'Lớp học');await admin.getByLabel('Tên lớp',{exact:true}).fill('12B3');
     await admin.getByRole('button',{name:'Tạo lớp',exact:true}).click();await admin.getByRole('cell',{name:'12B3'}).waitFor();
     await route(admin,'Phân công');const assignment=admin.getByRole('row').filter({hasText:'12B3'});
-    await assignment.locator('select').selectOption('gv-demo');await assignment.getByRole('button',{name:'Lưu phân công'}).click();
+    await assignment.getByLabel('Giáo viên lớp 12B3',{exact:true}).selectOption('gv-demo');await assignment.getByRole('button',{name:'Lưu phân công'}).click();
     await admin.getByText('Đã lưu phân công lớp 12B3.').waitFor();
     await route(admin,'Tài khoản');await admin.getByLabel('Lớp nhận học sinh').selectOption({label:'12B3'});
     await admin.getByLabel('Hoặc dán danh sách').fill('Họ tên,Tài khoản\nHọc sinh thử,ht-demo');
