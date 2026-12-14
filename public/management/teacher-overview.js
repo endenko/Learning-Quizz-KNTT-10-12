@@ -3,8 +3,12 @@
   const LQ=window.LQ;
   LQ.registerPage('teacher','overview',async ({root,api,ui,navigate,user})=>{
     const {el,card,button}=ui;
-    const [{classes},assessment]=await Promise.all([api('listClasses'),LQ.summaryContent({ui,user})]);
-    const rosters=await Promise.all(classes.map(c=>api('getClassLearningProgress',{classId:c.id})));
+    const assessment=LQ.loadSummaryPanel({ui,user});
+    const {classes,rosters}=await api('getTeacherOverview').catch(async error=>{
+      if (error.status!==404) throw error;
+      const {classes}=await api('listClasses');
+      return {classes,rosters:await Promise.all(classes.map(c=>api('getClassLearningProgress',{classId:c.id})))};
+    });
     const students=rosters.flatMap(r=>r.students),active=students.filter(s=>s.completed>0).length;
     const averages=students.map(s=>s.average).filter(Number.isFinite);
     const mean=averages.length?averages.reduce((a,b)=>a+b,0)/averages.length:null;
@@ -40,6 +44,17 @@
         el('p',{},students.filter(s=>s.completed===0).length+' học sinh chưa có lượt luyện tập. Mở lớp để xem chi tiết.'):
         ui.empty('Các học sinh đều đã có lượt luyện tập.')));
   });
+  LQ.loadSummaryPanel=function({ui,user}) {
+    const {el,button}=ui, panel=el('div',{class:'stack',role:'status'});
+    async function load() {
+      panel.setAttribute('aria-busy','true');
+      panel.replaceChildren(el('p',{class:'loading'},'Đang tải lịch kiểm tra…'));
+      try {panel.replaceChildren(await LQ.summaryContent({ui,user}));}
+      catch(error) {panel.replaceChildren(ui.empty('Chưa tải được lịch kiểm tra.'),button('Thử lại',load));}
+      finally {panel.removeAttribute('aria-busy');}
+    }
+    void load();return panel;
+  };
   LQ.summaryContent=async function({ui,user}) {
     const {el,empty}=ui,data=await LQ.examSummary(),rooms=data?.rooms??[],recent=data?.recentResults??[];
     const status={scheduled:'Đã lên lịch',waiting:'Đang chờ',active:'Đang thi'};

@@ -236,16 +236,15 @@ Trên Windows, kiểm thử trình duyệt tìm Chrome hoặc Edge; có thể đ
 
 ### 5.2. Kết quả đã ghi nhận
 
-Kết quả kiểm thử trên bản mã nguồn sau khi tối ưu, theo báo cáo kiểm thử được cung cấp:
+Bản tối ưu hiệu năng đã được kiểm tra lại trên Node.js 24 sau khi cài đầy đủ phụ thuộc bằng `npm ci`.
 
-| Hạng mục | Kết quả | Nội dung kiểm thử |
+| Hạng mục | Kết quả | Phạm vi |
 |---|---|---|
-| Unit Test cơ bản | PASS | 165 cấu hình đề kiểm tra |
-| Assessment Test | 18/18 PASS | Thuật toán chấm điểm và đánh giá |
-| Performance Test | 7/7 PASS | Phân quyền, đăng nhập, gộp API, tải module và bảo vệ kết quả chưa công bố |
-| Bộ kiểm thử cuối | 33/36 PASS | 3 ca còn lại bị chặn do thiếu `adm-zip` và PGlite trong môi trường kiểm thử |
+| `npm test` | 45/45 ca đạt, kiểm tra thêm 165 cấu hình đề | Gồm 7 ca tối ưu, các luồng tích hợp và PostgreSQL nhúng |
+| `npm run test:assessment` | 18/18 ca đạt | Chấm điểm, thống kê và báo cáo |
+| `npm run test:browser` | Đạt trên desktop và mobile | Tự luyện, bảng điểm lớp, học kỳ và công bố điểm |
 
-Ba ca bị chặn chưa được xác nhận đạt hoặc không đạt về mặt nghiệp vụ. Cần cài đầy đủ thư viện bằng `npm ci` và chạy lại bộ kiểm thử để hoàn tất nghiệm thu. Các kết quả trên được ghi nhận từ báo cáo cung cấp, chưa được chạy lại trong lần cập nhật tài liệu này.
+Xem [tài liệu tối ưu hiệu năng](docs/PERFORMANCE-FINAL.md) để tra cứu các API và thay đổi trong luồng tải dữ liệu.
 
 ## 6. Cấu hình hệ thống
 

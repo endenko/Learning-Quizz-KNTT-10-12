@@ -4,9 +4,12 @@
   LQ.registerPage('student','home',async ({root,user,api,ui,navigate,params}) => {
     const {el,card,button}=ui,grade=ui.grade(user);
     const track=grade===10?'core':params.track==='cs'?'cs':'ict';
-    const [catalog,results,assessment]=await Promise.all([
-      api('getLessons',{grade,track}),api('getPracticeResults',{grade,track}),LQ.summaryContent({ui,user})
-    ]);
+    const assessment=LQ.loadSummaryPanel({ui,user});
+    const {catalog,results}=await api('getStudentHome',{grade,track}).catch(async error=>{
+      if (error.status!==404) throw error;
+      const [catalog,results]=await Promise.all([api('getLessons',{grade,track}),api('getPracticeResults',{grade,track})]);
+      return {catalog,results};
+    });
     const lessons=catalog.lessons,read=lessons.filter(l=>l.read),next=lessons.find(l=>!l.read)||lessons[0];
     const attempts=results.attempts.filter(a=>a.status==='submitted'),recent=attempts.slice(0,6);
     const recommendations=results.reviewSuggestions?.slice(0,3)||[];
