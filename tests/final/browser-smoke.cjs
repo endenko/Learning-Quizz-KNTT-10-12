@@ -300,6 +300,8 @@ function executable() {
     await teacher.getByRole('button',{name:'Mở bảng điểm'}).click();
     await teacher.getByRole('heading',{name:'Bảng điểm lớp 12A1'}).waitFor();
     await teacher.getByRole('columnheader',{name:'Điểm / 10',exact:true}).waitFor();
+    const roomStatus=teacher.locator('.assessment-report-banner .assessment-status');
+    assert.equal(await roomStatus.evaluate(el=>getComputedStyle(el).color),await teacher.locator('body').evaluate(el=>getComputedStyle(el).color));
     for (const name of ['Giữa kỳ / 10','Cuối kỳ / 10','Trung bình cộng / 10'])
       await teacher.getByRole('columnheader',{name,exact:true}).waitFor();
     await teacher.getByRole('cell',{name:/Thiếu điểm/}).first().waitFor();

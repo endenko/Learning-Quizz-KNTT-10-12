@@ -38,7 +38,7 @@
       const term=search.value.trim().toLocaleLowerCase('vi');
       const rows=students.filter(s=>(filter.value==='all'||Boolean(s.completed)===(filter.value==='submitted'))&&
         (!term||s.name.toLocaleLowerCase('vi').includes(term)||s.id.toLowerCase().includes(term)));
-      roster.replaceChildren(ui.table(['Họ tên','Tên đăng nhập','Bài đã học','Bài đã luyện','Lượt đã nộp','Điểm luyện / 10','Năng lực'],
+      roster.replaceChildren(ui.table(['Họ tên','Tên đăng nhập','Bài đã học','Bài đã luyện','Lượt đã nộp','Điểm TB các lượt / 10','Năng lực'],
         rows.map(s=>[ui.el('a',{class:'student-name-link',href:'#classes?'+new URLSearchParams({classId:selected.id,userId:s.id})},s.name),s.id,s.read,s.lessons,s.completed,ui.score(s.average),
           s.completed?ui.button('Xem năng lực',async()=>{
             const {assessment}=await api('getStudentLearningAssessment',{classId:selected.id,userId:s.id});
@@ -52,7 +52,7 @@
         ui.field('Lớp phụ trách',selector)),
       ui.panel('users','Danh sách học sinh',
         ui.el('div',{class:'row'},ui.field('Tìm học sinh',search),ui.field('Trạng thái luyện tập',filter)),roster,
-        ui.el('p',{class:'hint'},'Chọn tên học sinh để xem hồ sơ và lịch sử; chọn Xem năng lực để mở phân tích chi tiết.'),
+        ui.el('p',{class:'hint'},'Điểm trung bình tính trên mọi lượt luyện đã nộp. Chọn tên học sinh để xem hồ sơ và lịch sử.'),
         ui.el('div',{class:'row'},selected.canManage&&ui.button('Học liệu của lớp',()=>navigate('materials',{classId:selected.id})),
           ui.button('Báo cáo kiểm tra',()=>navigate('reports',{classId:selected.id})))));
   });

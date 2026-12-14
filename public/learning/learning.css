@@ -31,7 +31,8 @@
   .lesson-filters:has(> :nth-child(3)) {grid-template-columns:repeat(2,minmax(0,1fr))}
   .lesson-filters:has(> :nth-child(3)) > :first-child {grid-column:1/-1}
 }
-@media(max-width:380px) {
+@media(max-width:520px) {
+  .lesson-row-copy>small {display:block;margin-top:4px}
   .lesson-filters,.lesson-filters:has(> :nth-child(3)) {grid-template-columns:minmax(0,1fr)}
 }
 .learning-page p,.learning-page li,.learning-page .material-body{overflow-wrap:anywhere}.learning-page ul,.learning-page ol{padding-left:24px;margin:0}

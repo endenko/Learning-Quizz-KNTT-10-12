@@ -9,6 +9,8 @@ html[data-theme=night] {--action:#6277ce;--accent:#95a9ff}
 html[data-theme] .btn {border-radius:10px;line-height:1.4;font-size:14px}
 html[data-theme] .main .btn.primary,html[data-theme] dialog .btn.primary {color:white}
 html[data-theme] .main .btn.primary:hover,html[data-theme] dialog .btn.primary:hover {background:var(--action)}
+html[data-theme] select {text-overflow:ellipsis}
+.admin-dashboard .table-wrap th:nth-child(2) {white-space:nowrap}
 html[data-theme] .app-frame .card>h2 {margin-bottom:0;font-size:18px}
 html[data-theme] :is(input,select,textarea):focus-visible,.login-form input:focus-visible {
   outline:2px solid var(--accent,var(--brand));outline-offset:1px;

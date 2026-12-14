@@ -12,7 +12,7 @@
 .assessment-code {font-family:ui-monospace,monospace; font-size:clamp(20px,7vw,32px); overflow-wrap:anywhere}
 .assessment-clock,.assessment-score {font-size:24px}
 .assessment-clock[data-urgent="true"] {color:var(--danger)}
-.assessment-status {display:inline-block; padding:3px 9px; background:var(--paper); border:1px solid var(--line); border-radius:8px; font-size:.8rem; font-weight:600; white-space:nowrap}
+.assessment-status {color:var(--ink);display:inline-block; padding:3px 9px; background:var(--paper); border:1px solid var(--line); border-radius:8px; font-size:.8rem; font-weight:600; white-space:nowrap}
 .assessment-status:is([data-status="waiting"],[data-status="pending"]) {color:#85420c;background:#fff4da;border-color:#f1d9a6}
 .assessment-status:is([data-status="approved"],[data-status="submitted"],[data-status="published"]) {color:#155d36;background:#eaf7ee;border-color:#cee7d6}
 .assessment-status[data-status="active"] {color:var(--brand-2);background:var(--tint)}

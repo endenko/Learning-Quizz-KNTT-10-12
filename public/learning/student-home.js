@@ -39,6 +39,7 @@
     const average=results.summary.latestAverage;
     const mean=stat('results','Điểm TB theo bài',average==null?'—':ui.score(average),average==null?'':' / 10');
     mean.title='Mỗi bài chỉ tính lần luyện tập đã nộp gần nhất.';
+    mean.setAttribute('aria-description',mean.title);
     root.replaceChildren(
       ui.welcome('Chào '+(user.name||'bạn')+'!',description,
         next?button(read.length?'Tiếp tục học':'Bắt đầu học',()=>navigate('lessons',{lessonId:next.id,track}),'primary'):
