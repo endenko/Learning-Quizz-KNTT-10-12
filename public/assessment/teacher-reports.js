@@ -80,10 +80,16 @@
       filtered.onchange=()=>switchTab('scores',{submitted:filtered.value});
       const list=students.filter(s=>status==='all'||(status==='support'
         ?Number.isFinite(s.score)&&s.score<6.5:(s.status==='submitted')===(status==='done')));
-      root.append(card('Bảng điểm lớp '+room.className,field('Lọc trạng thái',filtered),
-        table(['Học sinh','Điểm / 10','Trạng thái','Nộp lúc (VN)','Báo cáo'],list.map(row=>[
+      const markCell=({score,label})=>score==null?el('span',{class:'assessment-term-missing'},label):
+        el('strong',{class:'assessment-table-score'},points(score));
+      root.append(card('Bảng điểm lớp '+room.className,
+        el('p',{class:'hint'},room.period?periodLabel(room.period)+' · Trung bình cộng tính từ hai điểm đã công bố.':
+          'Trung bình cộng tính từ hai điểm đã công bố trong cùng học kỳ.'),field('Lọc trạng thái',filtered),
+        table(['Học sinh','Điểm / 10','Giữa kỳ / 10','Cuối kỳ / 10','Trung bình cộng / 10','Trạng thái','Nộp lúc (VN)','Báo cáo'],list.map(row=>[
           el('div',{class:'assessment-name'},el('strong',{},row.name),row.username!==row.name&&el('small',{},row.username)),
-          el('strong',{class:'assessment-table-score'},points(row.score)),row.status==='absent'?'Chưa làm':badge(row.status),ui.date(row.finishedAt),
+          el('strong',{class:'assessment-table-score'},points(row.score)),
+          markCell(row.termMarks.midterm),markCell(row.termMarks.final),markCell(row.termMarks.average),
+          row.status==='absent'?'Chưa làm':badge(row.status),ui.date(row.finishedAt),
           row.attemptId&&button('Xem bài',()=>switchTab('scores',{attemptId:row.attemptId}))
         ]),'Không có học sinh ở trạng thái này.')));
       return;

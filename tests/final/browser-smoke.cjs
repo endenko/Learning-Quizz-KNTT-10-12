@@ -276,6 +276,9 @@ function executable() {
     await teacher.getByRole('button',{name:'Mở bảng điểm'}).click();
     await teacher.getByRole('heading',{name:'Bảng điểm lớp 12A1'}).waitFor();
     await teacher.getByRole('columnheader',{name:'Điểm / 10',exact:true}).waitFor();
+    for (const name of ['Giữa kỳ / 10','Cuối kỳ / 10','Trung bình cộng / 10'])
+      await teacher.getByRole('columnheader',{name,exact:true}).waitFor();
+    await teacher.getByRole('cell',{name:/Thiếu điểm/}).first().waitFor();
     await teacher.getByRole('button',{name:'Tổng quan',exact:true}).click();
     await teacher.getByRole('heading',{name:'Phân bố điểm'}).waitFor();
     assert.equal(await teacher.locator('.assessment-histogram .histogram-column').count(),4);
@@ -284,7 +287,7 @@ function executable() {
     await teacher.getByRole('button',{name:'Bảng điểm',exact:true}).click();
     assert.equal(await teacher.locator('canvas').count(),0);
     await teacher.getByLabel('Lọc trạng thái').selectOption('open');
-    await teacher.getByRole('cell',{name:'Chưa làm',exact:true}).waitFor();
+    await teacher.getByRole('cell',{name:'Chưa làm',exact:true}).first().waitFor();
     await teacher.getByLabel('Lọc trạng thái').selectOption('done');
     await teacher.getByRole('button',{name:'Xem bài',exact:true}).click();
     await teacher.getByText('Ma trận kết quả chi tiết',{exact:true}).click();

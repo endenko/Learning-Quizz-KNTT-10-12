@@ -46,6 +46,11 @@ test('demo includes 25 students, nine teachers and separated practice and exam r
   assert.equal(report.summary.lowest,Math.min(...scores));
   assert.ok(report.students.some(row=>row.id==='hs01'&&row.status==='submitted'));
   assert.ok(report.students.some(row=>row.id==='hs25'&&row.status==='absent'));
+  const marks=report.students.find(row=>row.id==='hs01').termMarks;
+  for (const term of ['midterm','final']) assert.equal(marks[term].score,
+    Number(official.find(r=>r.term===term).score.toLocaleString('en-US',{maximumFractionDigits:2})));
+  assert.equal(marks.average.score,Number(((marks.midterm.score+marks.final.score)/2).toLocaleString('en-US',{maximumFractionDigits:2})));
+  assert.equal(report.students.find(row=>row.id==='hs25').termMarks.average.label,'Thiếu điểm giữa kỳ và cuối kỳ');
   const midterm=await call(student,'getMyOfficialResults',{term:'midterm'});
   assert.equal(midterm.results.length,1);
   assert.equal(midterm.results[0].term,'midterm');

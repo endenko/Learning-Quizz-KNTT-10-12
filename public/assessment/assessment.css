@@ -98,6 +98,7 @@
 .assessment-legend {display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;font-size:.73rem}
 .assessment-legend span {border-radius:5px;padding:4px 6px}
 .assessment-name {display:grid}
+.assessment-term-missing {color:var(--muted);font-size:.82rem;line-height:1.4}
 .assessment-name small,.assessment-review-links span {color:var(--muted);font-size:.8rem}
 .assessment-period-tabs .btn {padding-inline:14px}
 .assessment-result-row .assessment-status {margin-top:4px}
