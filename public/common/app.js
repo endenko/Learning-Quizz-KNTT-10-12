@@ -13,9 +13,14 @@
       installed.add(name);
     }
   }
-  async function boot() {
+  async function boot(initial = null) {
     try {
-      const {user,modules}=await LQ.api('me');LQ.modules=modules || {};
+      const {user, modules} =
+          initial?.user && initial?.modules
+            ? initial
+            : await LQ.api('me');
+        
+        LQ.modules = modules || {};
       await loadAssessment(LQ.modules);await LQ.renderShell(user);
     } catch(error) {
       if (error.status===401) renderLogin();else ui.showError(document.getElementById('app'),error);
@@ -25,7 +30,10 @@
     LQ.router.stop();document.querySelectorAll('dialog[open]').forEach(d => d.close());
     LQ.theme.reset();
     document.title='Đăng nhập · Learning Quizz';
-    const form=ui.form('Đăng nhập',async data => {await LQ.api('login',data);await boot();},
+    const form=ui.form('Đăng nhập',async data => {
+          const initial = await LQ.api('login',data);
+          await boot(initial);
+        },
       ui.field('Tên đăng nhập',ui.input('username',{required:true,autocomplete:'username'})),
       ui.field('Mật khẩu',ui.input('password',{required:true,type:'password',autocomplete:'current-password'})));
     const art=el('div',{class:'login-art'},LQ.brand(),el('img',{class:'hero',src:'/ict12-study-hero.webp',alt:''}),el('h2',{},'Học tập và kiểm tra Tin học lớp 10–12'));
