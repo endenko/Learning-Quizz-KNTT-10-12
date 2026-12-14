@@ -210,6 +210,7 @@ input[type=file]::file-selector-button {
   font:inherit;font-weight:600;border:none;border-radius:7px;cursor:pointer
 }
 #import-students {scroll-margin-top:84px}
+.table-wrap .badge {display:inline-block;white-space:nowrap}
 .badge.enabled {background:#e1f6ec;color:#116243}
 .student-rooms .dash-panel:first-child {gap:10px}
 .student-rooms .dash-panel:first-child p {max-width:68ch}

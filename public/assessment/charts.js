@@ -80,27 +80,30 @@
         el('span',{class:'histogram-label'},row.label))));
   }
   function trendChart(rows) {
-    const canvas=el('canvas',{width:760,height:360,role:'img','aria-label':
+    // Vector text and lines follow palette changes without re-fetching marks.
+    function shape(name,attrs,text) {
+      const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+      for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+      if (text!=null) node.textContent=text;
+      return node;
+    }
+    const chart=shape('svg',{viewBox:'0 0 380 192',role:'img','aria-label':
       'Điểm qua các kỳ. '+rows.map(r=>r.label+' '+(r.score==null?'chưa công bố':points(r.score)+' trên 10')).join(', ')});
-    const g=canvas.getContext('2d'),ticks=[0,2.5,5,7.5,10];
-    if (!g) return canvas;
-    g.scale(2,2);g.font='11px "Be Vietnam Pro", sans-serif';
-    const x=i=>105+180*i,y=score=>146-12.5*score;
-    for(const value of ticks){
-      g.beginPath();g.moveTo(36,y(value));g.lineTo(362,y(value));g.strokeStyle='#d7e3ef';g.stroke();
-      g.fillStyle='#49637e';g.fillText(score(value),4,y(value)+4);
+    const x=i=>108+176*i,y=mark=>153-12.5*mark;
+    for (const mark of [0,2.5,5,7.5,10]) {
+      chart.append(shape('line',{x1:34,x2:372,y1:y(mark),y2:y(mark),class:'grid-line'}),
+        shape('text',{x:25,y:y(mark)+4,'text-anchor':'end',class:'axis'},score(mark)));
     }
-    g.strokeStyle='#1763bc';g.lineWidth=2;
-    if (rows.every(row=>row.score!=null)){
-      g.beginPath();g.moveTo(x(0),y(rows[0].score));g.lineTo(x(1),y(rows[1].score));g.stroke();
+    if (rows.every(r=>r.score!=null)) {
+      chart.append(shape('line',{x1:x(0),x2:x(1),y1:y(rows[0].score),y2:y(rows[1].score),class:'trend-line'}));
     }
-    g.textAlign='center';
     rows.forEach((row,i)=>{
-      g.fillStyle='#324f70';g.fillText(row.label,x(i),169);
+      chart.append(shape('text',{x:x(i),y:179,'text-anchor':'middle'},row.label));
       if (row.score==null) return;
-      g.fillStyle='#1763bc';g.beginPath();g.arc(x(i),y(row.score),4,0,2*Math.PI);g.fill();
+      chart.append(shape('circle',{cx:x(i),cy:y(row.score),r:5}),
+        shape('text',{x:x(i),y:y(row.score)-11,'text-anchor':'middle',class:'mark'},points(row.score)));
     });
-    return canvas;
+    return chart;
   }
   function heatCell(row) {
     return el('div',{class:'assessment-heat','data-band':band(row)},

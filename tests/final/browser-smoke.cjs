@@ -349,6 +349,7 @@ function executable() {
     await student.goto(base+'/#results?tab=official&period=2025-1');
     await average.getByText('(10,00 + 3,58) ÷ 2 = 6,79',{exact:true}).waitFor();
     await student.setViewportSize({width:1280,height:840});
+    assert.deepEqual(await student.locator('.official-trend .mark').allTextContents(),['10,00','3,58']);
     assert.ok((await average.boundingBox()).x>(await student.locator('.official-trend').boundingBox()).x);
     await student.setViewportSize({width:390,height:844});
     assert.ok((await average.boundingBox()).y>(await student.locator('.official-trend').boundingBox()).y);
@@ -357,6 +358,8 @@ function executable() {
     await average.getByText('Chưa công bố',{exact:true}).waitFor();
     await average.getByText('0,00 / 10',{exact:true}).waitFor();
     assert.equal(await average.locator('.official-average-result').count(),0);
+    assert.deepEqual(await student.locator('.official-trend .mark').allTextContents(),['0,00']);
+    assert.equal(await student.locator('.official-trend .trend-line').count(),0);
     await student.locator('select[name=period]').selectOption('all');
     await average.getByText('Chọn một học kỳ để tính điểm trung bình.',{exact:true}).waitFor();
     await student.unroute('**/api',interceptMarks);
